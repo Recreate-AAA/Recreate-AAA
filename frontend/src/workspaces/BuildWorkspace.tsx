@@ -16,7 +16,7 @@ export default function BuildWorkspace({ tasks, selection, onSelect }: {
   const footage = task?.footage?.length ? task.footage : undefined
   return <section className="experiment-development">
     <h1>Build</h1>
-    <p>Choose a task, prepare its development inputs, and start an agent build. Play and evaluate the results in Built games.</p>
+    <p>Choose a task, prepare its development inputs, and send the build to your agent. Play the results in Built games.</p>
     <label><span>New development experiment</span>
       <select value={selection.taskId} onChange={event => onSelect({ taskId: event.target.value })}>
         <option value="">Choose a task…</option>

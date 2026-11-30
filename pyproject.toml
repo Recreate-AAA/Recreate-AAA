@@ -5,6 +5,7 @@ description = "Rebuild a playable browser game from a gameplay recording, with y
 requires-python = ">=3.11"
 dependencies = [
     "certifi",
+    "fastapi>=0.115",
     "gamedev-bench-harness",
     "gamegym",
     "imageio-ffmpeg>=0.6.0",
@@ -12,6 +13,7 @@ dependencies = [
     "numpy>=2.0",
     "pillow>=11.0",
     "playwright==1.62.0",
+    "uvicorn>=0.30",
     "yt-dlp>=2026.8.19",
 ]
 

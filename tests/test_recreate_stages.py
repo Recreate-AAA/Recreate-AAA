@@ -26,8 +26,8 @@ def test_no_command_is_routed_to_code_that_starts_an_agent():
     modules = {module for module, _function in commands.COMMANDS.values()}
     assert "recreate.pipeline" not in modules
     assert set(commands.COMMANDS) == {"doctor", "init", "check", "prepare", "analyze", "handoff", "build", "tool",
-                                      "status", "deliver"}
-    for name in ("analysis", "building", "tools", "config", "doctor", "deliver"):
+                                      "status", "deliver", "wait", "inbox", "done", "serve"}
+    for name in ("analysis", "building", "tools", "config", "doctor", "deliver", "inbox", "web"):
         source = (RECREATE / f"{name}.py").read_text(encoding="utf-8")
         for started in ("subprocess.Popen", "codex login", "claude auth", "npx", "CODEX_HOME", "start_agent_build",
                         "start_video_agent_job", "poll_video_agent_job", "poll_benchmark_pipeline"):

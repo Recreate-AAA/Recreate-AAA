@@ -9,13 +9,12 @@ import { RecordingLibrary } from '../components/RecordingLibrary'
 import { TaskPackage } from '../components/TaskPackage'
 import { Tabs } from '../components/Tabs'
 
-type Section = 'overview' | 'recordings' | 'inputs' | 'entrances' | 'evaluation' | 'files'
+type Section = 'overview' | 'recordings' | 'inputs' | 'entrances' | 'files'
 
 /** Package areas that have a dedicated editor; anything else opens in All files. */
 const AREA_SECTIONS: Record<string, Section> = {
   'development/drafts/default/files': 'inputs',
   recordings: 'recordings',
-  evaluator: 'evaluation',
   'checkpoints.json': 'entrances',
 }
 

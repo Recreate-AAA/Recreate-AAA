@@ -24,14 +24,17 @@ from recreate.project import WORK, emit
 
 INBOX = WORK / ".inbox"
 KINDS = ("analyze", "build", "continue", "stop")
+CHECK = "Between steps, `uv run python -m recreate inbox` shows whether the page has asked you to stop."
 WHAT = {
-    "analyze": "Analyze the footage of {task}: study it and write its contract as skills/video-to-game-understanding "
-               "describes, with the analysis tools (`python -m recreate look`).",
-    "build": "Build {task} from its contract as skills/recording-to-game describes, until the checked requirements "
-             "reach {target}%.",
-    "continue": "Continue build {job} of {task}: read its latest review and notes, then work on what is still open "
-                "until the checked requirements reach {target}%.",
-    "stop": "Stop working on build {job} of {task} at the next safe point: save what you have and report where it stands.",
+    "analyze": "Analyze the footage of {name}: run `{command}`, then write the contract as work/{name}/ANALYZE.md "
+               "says, until `uv run python -m recreate handoff {name}` reports the handoff. " + CHECK,
+    "build": "Build {name}: run `{command}`, then build the game as work/{name}/BUILD.md says, until "
+             "`uv run python -m recreate status {name}` reports the build complete. " + CHECK,
+    "continue": "Continue {job} of {name}: read work/{name}/BUILD.md and where the build stands "
+                "(`uv run python -m recreate status {name}`), then work on what is still open until it reports the "
+                "build complete. " + CHECK,
+    "stop": "Stop working on {job} of {name}: leave the work as it stands, so a later request can go on from it, and "
+            "run `uv run python -m recreate done ID --failed stopped` for the request you were working on.",
 }
 
 
@@ -52,9 +55,11 @@ def requests() -> list[dict[str, Any]]:
     return [json.loads(path.read_text(encoding="utf-8")) for path in sorted(INBOX.glob("*.json"))]
 
 
-def send(kind: str, task_id: str, *, job_id: str = "", options: dict[str, Any] | None = None) -> dict[str, Any]:
-    """A request from the page. A second request of the same kind for the same thing while one waits replaces nothing:
-    the one already waiting is returned."""
+def send(kind: str, task_id: str, *, name: str, job_id: str = "", command: str = "",
+         options: dict[str, Any] | None = None) -> dict[str, Any]:
+    """A request from the page for the recreation ``work/NAME`` (task ``task_id``): ``command`` is what the agent runs
+    first, ``options`` what was chosen on the page. A second request of the same kind for the same thing while one
+    waits replaces nothing: the one already waiting is returned."""
     if kind not in KINDS:
         raise ValueError(f"unknown request {kind!r}")
     for request in requests():
@@ -63,8 +68,8 @@ def send(kind: str, task_id: str, *, job_id: str = "", options: dict[str, Any] |
             return request
     INBOX.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
-    request = {"id": f"{stamp}-{kind}", "kind": kind, "task_id": task_id, "job_id": job_id, "options": options or {},
-               "status": "queued", "created_at": _now(), "taken_at": None, "finished_at": None, "message": ""}
+    request = {"id": f"{stamp}-{kind}", "kind": kind, "name": name, "task_id": task_id, "job_id": job_id,
+               "command": command, "options": options or {}, "status": "queued", "created_at": _now(), "taken_at": None, "finished_at": None, "message": ""}
     _write(INBOX / f"{request['id']}.json", request)
     return request
 
@@ -76,13 +81,21 @@ def latest(kind: str, task_id: str, job_id: str = "") -> dict[str, Any] | None:
 
 
 def instruction(request: dict[str, Any]) -> str:
-    options = request.get("options") or {}
-    text = WHAT[request["kind"]].format(task=request["task_id"], job=request.get("job_id") or "",
-                                        target=options.get("completion_threshold_percent", 100))
-    chosen = {k: v for k, v in options.items() if k != "completion_threshold_percent" and v not in (None, "", [], {})}
-    if chosen:
-        text += " Chosen on the page: " + json.dumps(chosen, ensure_ascii=False) + "."
-    return text + f" When it is finished, run `python -m recreate done {request['id']}` (with --failed REASON if it could not be done)."
+    job = request.get("job_id") or ""
+    label = "the analysis" if job == "analysis" else f"build {job}" if job else "the build"
+    text = WHAT[request["kind"]].format(name=request["name"], job=label, command=request.get("command") or "")
+    return text + f" When it is finished, run `uv run python -m recreate done {request['id']}` (with --failed REASON if it could not be done)."
+
+
+def withdraw(request_id: str) -> dict[str, Any] | None:
+    """Take back a request the agent has not taken yet; returns it, or None when it was taken already."""
+    path = INBOX / f"{request_id}.json"
+    request = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+    if request is None or request["status"] != "queued":
+        return None
+    request.update(status="withdrawn", finished_at=_now(), message="withdrawn on the page before your agent took it")
+    _write(path, request)
+    return request
 
 
 def _take(request: dict[str, Any]) -> dict[str, Any]:

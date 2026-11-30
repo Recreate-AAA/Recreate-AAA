@@ -8,7 +8,7 @@ import { LoadingState, ErrorState } from '../components/feedback'
 import { humanize } from '../utils'
 import { BuildConversation } from './BuildConversation'
 import { BuildProgressHistory } from './BuildProgressHistory'
-import { builderFeaturesFromOptions, WorkflowFeatures, WorkflowFeatureSummary } from './WorkflowFeatures'
+import { builderFeaturesFromOptions, defaultFeatures, WorkflowFeatures, WorkflowFeatureSummary } from './WorkflowFeatures'
 import { defaultTaskWorkflow, TaskWorkflow } from './TaskWorkflow'
 
 /** The New Build Project draft a task's Build page reopens after a reload. */
@@ -35,7 +35,7 @@ export default function AgentBuildAction({ taskId, blocked, onChange, initialDev
   const [selectedJobId, setSelectedJobId] = useState('new')
   const [selectionInitialized, setSelectionInitialized] = useState(false)
   const [autoplayDemo, setAutoplayDemo] = useState(false)
-  const [features, setFeatures] = useState<string[]>(() => builderFeaturesFromOptions(undefined))
+  const [features, setFeatures] = useState<string[]>(() => defaultFeatures('builder'))
   const [liveJob, setLiveJob] = useState<AgentBuild | null>(null)
   const [limitsDraft, setLimitsDraft] = useState<{ key: string; value: BuildLimits } | null>(null)
   const selectedBuild = (liveJob?.jobId === selectedJobId ? liveJob : null) ?? builds.data?.find((item) => item.jobId === selectedJobId) ?? null
