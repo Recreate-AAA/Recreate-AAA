@@ -2,9 +2,9 @@
 
     uv run python tools/sync_from_bench.py PATH/TO/gamedev-bench-builder [--ref main] [--init] [--check]
 
-The build workflow is developed in gamedev-bench-builder (the benchmark's repository). RecreateAAA carries the
-part of it that a coding agent needs to rebuild a game from a recording, and none of the benchmark: no web
-interface, no build pipeline engine, no evaluation. This script decides that part and copies it, so a later
+The build workflow is developed in gamedev-bench-builder (the benchmark's repository). RecreateAAA carries its
+build pipeline (video projects, the Video Agent, Agent Build, the harness, the reconstruction and every workflow
+feature) and none of the benchmark around it: no web interface, no evaluation, no experiment management. This script decides that part and copies it, so a later
 change upstream arrives by running it again instead of by hand.
 
 What it does, reading the committed tree at ``--ref`` (never the upstream working tree, where other work may
@@ -38,10 +38,18 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 
-# Where a coding agent enters the workflow: the scripts the skills run and the tool servers they bind.
+# Where the workflow is entered: the pipeline (a video project, the Video Agent, Agent Build and its workers, the
+# harness), the scripts the skills run and the tool servers they bind.
 ENTRY_MODULES = (
+    "bench_builder.video_recreation", "bench_builder.video_agent", "bench_builder.video_agent_goal_runner",
+    "bench_builder.video_agent_harness_runner", "bench_builder.benchmark_pipeline", "bench_builder.program_bench",
+    "bench_builder.harness_plugins", "bench_builder.harness_plugins.acpx", "bench_builder.harness_plugins.dsh",
+    "bench_builder.builder_progress_tools", "bench_builder.independent_review", "bench_builder.contract_audit",
+    "bench_builder.reconstruction", "bench_builder.video_build_task", "bench_builder.workflow_features",
+    "bench_builder.task_workflow", "bench_builder.chromium_broker", "bench_builder.candidate_snapshots",
+    "bench_builder.metrics", "bench_builder.harness_settings", "bench_builder.build_progress",
     "scripts.direct_build", "scripts.splat_build", "scripts.mirror", "scripts.probe", "scripts.model",
-    "scripts.decide", "scripts.elsewhere", "scripts.sounds", "scripts.grade", "scripts.to_run",
+    "scripts.decide", "scripts.elsewhere", "scripts.sounds", "scripts.grade", "scripts.to_run", "scripts.contract_audit",
     "bench_builder.video_agent_tools", "bench_builder.reference_frames",
     "bench_builder.video_source_plugins.providers", "bench_builder.video_reference_processors.ffmpeg_frames",
     "bench_builder.tripo_tools", "bench_builder.asset_pregen", "bench_builder.glb_normalize",
@@ -49,35 +57,36 @@ ENTRY_MODULES = (
     "bench_builder.wiki_research", "bench_builder.wiki_systems", "bench_builder.wiki_sources",
     "bench_builder.wiki_storage", "bench_builder.wiki_evidence",
 )
-# Started by file path in the CV runtime, or read at run time: no import names them.
+# Started by file path, or read at run time: no import names them.
 ENTRY_FILES = ("bench_builder/cv_inventory.py", "bench_builder/cv_spatial.py", "bench_builder/cv_detect_pairs.py")
-ENTRY_DIRS = ("scripts/splat/", "bench_builder/render_kit/")
+ENTRY_DIRS = ("scripts/splat/", "bench_builder/render_kit/", "bench_builder/task_workflows/", "bench_builder/harness_scripts/",
+              "harness_runtime/")
 DATA_FILES = ("bench_builder/play_ceilings.json",)
-# The benchmark's engine and everything only it uses. Imports into these are lifted, never followed.
+# What the benchmark has besides the pipeline: the web interface, evaluation (judge cases, judges, runs), experiment
+# management and exports, and the NitroGen dataset import. Imports into these are lifted, never followed.
 CUT = (
-    "bench_builder.program_bench", "bench_builder.benchmark_pipeline", "bench_builder.independent_review",
-    "bench_builder.requirement_revisions", "bench_builder.video_agent", "bench_builder.video_recreation",
-    "bench_builder.video_agent_goal_runner", "bench_builder.video_agent_harness_runner",
-    "bench_builder.builder_progress", "bench_builder.builder_progress_tools", "bench_builder.contract_audit",
-    "bench_builder.experiments", "bench_builder.evaluation.jobs", "bench_builder.evaluation.cases",
-    "bench_builder.runtime_bootstrap", "bench_builder.harness_plugins", "bench_builder.web",
-    "bench_builder.reconstruction", "bench_builder.metrics", "bench_builder.development_inputs",
-    "bench_builder.lite_judge", "bench_builder.lite_runtime", "bench_builder.authoring_repository",
-    "bench_builder.checkpoints",       # the replay reads launch_url only; the rest is task authoring
-    "gamedev_bench_harness",
+    "bench_builder.web", "bench_builder.evaluation.jobs", "bench_builder.evaluation.cases", "bench_builder.evaluation.judge",
+    "bench_builder.evaluation.docker_judge", "bench_builder.evaluation.eval_runs", "bench_builder.evaluation.claude_judge",
+    "bench_builder.nitrogen", "bench_builder.experiments", "bench_builder.experiment_deletion", "bench_builder.lite_judge",
+    "bench_builder.metrics.backfill", "bench_builder.benchmark_export", "bench_builder.prompt_batch", "bench_builder.wiki_rubrics",
+    "bench_builder.judge_monitor", "bench_builder.reference_build_jobs", "bench_builder.authoring_repository",
 )
-# Names lifted although no kept module imports them: preparing a video's evidence package for the analysis tools.
-EXTRA_LIFT = {"bench_builder.video_agent": ("prepare_video_agent_input", "VIDEO_AGENT_DOCUMENT_NAMES")}
+# Names lifted although no kept module imports them: what recreate/ needs to start a build the way experiments.start_build does.
+EXTRA_LIFT: dict[str, tuple[str, ...]] = {"bench_builder.authoring_repository": ("RepositoryIndexRecord",)}
+# Evaluation is not carried at all: where the pipeline names something of it (its benchmark runs, the judges), a stub of
+# the same name is written instead of the code. Importing works; calling one says evaluation is not here. Simple
+# constants keep their values.
+STUBBED = ("bench_builder.evaluation", "bench_builder.lite_judge", "bench_builder.judge_monitor")
 # Copied by --init only; RecreateAAA edits its own skills from then on (the taxonomy reads one JSON of them).
-SKILLS = ("skills/recording-to-game/", "skills/video-to-game-understanding/", "skills/tripo3d/")
+SKILLS = ("skills/recording-to-game/", "skills/video-to-game-understanding/", "skills/tripo3d/", "skills/builder-progress/")
 VENDOR = ("third_party/gamegym/", "third_party/gamegym.vendor.json", "third_party/gamegym-patches/")
-TEST_SUPPORT = ("tests/fixtures/",)        # tests/conftest.py is RecreateAAA's own: upstream's patches engine modules
+TEST_SUPPORT = ("tests/conftest.py", "tests/fixtures/")
 # Tests of the benchmark itself that only look like ours: the container recipes (containers/ is not here) and the
 # evaluation's taxonomy wiring (its fixture runs the evaluation's own tests).
-EXCLUDE = ("tests/test_container_recipes.py", "tests/test_taxonomy_judge_wiring.py", "tests/fixtures/taxonomy_judge_wiring.py")
+EXCLUDE = ("tests/test_container_recipes.py", "tests/test_runtime_bootstrap.py", "tests/test_taxonomy_judge_wiring.py", "tests/fixtures/taxonomy_judge_wiring.py")
 # RecreateAAA's own files: never written or removed here, whatever an earlier manifest listed.
 OWNED = ("README.md", "pyproject.toml", "uv.lock", "setup.sh", "setup.ps1", ".gitignore", ".gitattributes",
-         "tools/", "vendor/", "tests/conftest.py")
+         "tools/", "vendor/", "recreate/", "skills/recreate-aaa/")
 # Kept code names other files of the repository in string literals (a worker started by its path, a page, a table):
 # those under these folders come along.
 REFERENCED_UNDER = ("bench_builder/", "scripts/")
@@ -101,9 +110,9 @@ def export(repo: Path, ref: str, target: Path) -> str:
 
 def modules(root: Path) -> dict[str, Path]:
     found = {}
-    for top in ("bench_builder", "scripts"):
-        for path in (root / top).rglob("*.py"):
-            name = ".".join(path.relative_to(root).with_suffix("").parts)
+    for top, base in (("bench_builder", root), ("scripts", root), ("gamedev_bench_harness", root / "harness_runtime")):
+        for path in (base / top).rglob("*.py"):
+            name = ".".join(path.relative_to(base).with_suffix("").parts)
             found[name.removesuffix(".__init__")] = path
     return found
 
@@ -205,6 +214,39 @@ def lift(path: Path, names: set[str]) -> tuple[str, set[str]]:
     return "\n".join(lines) + "\n", missing
 
 
+def stub(path: Path, names: set[str], module: str) -> str:
+    """A module with ``names`` that refuse to run: evaluation is not part of RecreateAAA."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    literal = {}
+    for node in tree.body:
+        if isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            for target in targets:
+                if isinstance(target, ast.Name) and target.id in names and node.value is not None:
+                    try:
+                        literal[target.id] = ast.literal_eval(node.value)
+                    except ValueError:
+                        pass
+    lines = [
+        '"""Stand-ins for the benchmark\'s evaluation, which RecreateAAA does not carry: the pipeline imports these',
+        'names and never needs them to build a game."""',
+        "",
+        "",
+        "class _NotCarried:",
+        "    def __init__(self, name):",
+        "        self.__name__ = name",
+        "",
+        "    def __call__(self, *args, **kwargs):",
+        "        raise RuntimeError(f\"{self.__name__} belongs to the benchmark's evaluation (" + module
+        + "), which RecreateAAA does not carry\")",
+        "",
+        "",
+    ]
+    for name in sorted(names):
+        lines.append(f"{name} = {literal[name]!r}" if name in literal else f"{name} = _NotCarried({name!r})")
+    return "\n".join(lines) + "\n"
+
+
 def wanted_tests(root: Path, known: dict[str, Path], kept: set[str], lifted: dict[str, set[str]]) -> list[str]:
     """Tests whose imports of this project's code all land in what is kept (or in names lifted), with the helper
     modules beside them that they import (``glb_samples``); a test that imports another test goes only with it."""
@@ -280,6 +322,9 @@ def main(argv=None) -> int:
                                  + "\nadd the importer's names to EXTRA_LIFT, or cut the importer")
             grown = False
             for module, names in sorted(wanted.items()):
+                if module.startswith(STUBBED):
+                    lifted_source[module] = stub(known[module], names, module)
+                    continue
                 source, missing = lift(known[module], names)
                 if missing:
                     raise SystemExit(f"{module} has no top-level {sorted(missing)}")

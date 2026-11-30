@@ -5,6 +5,7 @@ description = "Rebuild a playable browser game from a gameplay recording, with y
 requires-python = ">=3.11"
 dependencies = [
     "certifi",
+    "gamedev-bench-harness",
     "gamegym",
     "imageio-ffmpeg>=0.6.0",
     "mcp>=2,<3",
@@ -19,6 +20,7 @@ package = false
 
 [tool.uv.sources]
 gamegym = { path = "third_party/gamegym/GameDevGym", editable = true }
+gamedev-bench-harness = { path = "harness_runtime", editable = true }
 
 [dependency-groups]
 dev = [

@@ -13,3 +13,12 @@ runs/
 
 # Your own machine's GPU settings (made from scripts/splat/gpu.env.example)
 gpu.env
+
+# One folder per recreation: footage, builds, deliveries
+work/
+
+# The pipeline's tasks (video projects, the Video Agent's packages), as the benchmark keeps them
+dataset/
+
+# Editor and harness state
+.gamedevbench/
