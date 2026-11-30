@@ -43,8 +43,9 @@ One message (use your question tool where you have one):
   level", "the boss fight"): that sentence goes to the Video Agent as the gameplay brief.
 
 Then `uv run python -m recreate prepare SOURCE --name NAME --start S --end E --brief "..."`. It downloads the
-clip, makes the reference frames and the Video Agent's package, and says the title it found. `prepare` takes a
-video: a link or a file (a recording's `recording.mp4` too, without its inputs).
+clip, makes the reference frames and the Video Agent's package, and says the title it found. SOURCE is a link, a
+video file or a recording folder. A recording folder is used whole (no `--start` or `--end`: its input trace runs
+from its first frame) and goes into the task with its inputs.
 
 ## 2. Choose the features
 
@@ -132,8 +133,8 @@ build's place again, and `scripts.direct_build --place PLACE` starts from one al
     GBB_SPLAT_ENV=runs/gpu.env uv run python -m recreate build NAME --reconstruct first|third [other options]
 
 This needs the recording in the task's `recordings/` and selected in its development draft, so that every build
-freezes it into its public inputs. `recreate prepare` makes a task from a video only and does not attach a
-recording yet; until it does, a recording goes the direct way. With the recording in the task:
+freezes it into its public inputs: `recreate prepare SESSION --name NAME` on the recording folder puts it there,
+and `build` selects it. With the recording in the task:
 
 1. Before the builder's first turn the place is made from the task's recording (`<run>/reconstruction.log`, read
    it as `stages.md` says) and laid over the starter page: the candidate starts as the place with its measured

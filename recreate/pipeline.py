@@ -17,6 +17,11 @@ Three workflow features cost nothing and only help, so they are always on: repla
 (``search_gpu``). The render kit (``render_kit``) is on too unless ``--no-render-kit``: the benchmark's default
 leaves it off, so a build made here with it differs from the pipeline's default there. Everything else is an option.
 
+SOURCE may also be a recording folder: the video with what the player pressed (``input.jsonl``,
+``session_metadata.json``, as GameGym records them). Its session then goes into the task and into every build, as the
+benchmark's importer and recipe runner do it, so builds replay against it with its inputs and ``--reconstruct`` has
+cameras to work from. A link or a bare video file has no inputs.
+
 Analysis and build run in worker processes that outlive this command; ``analyze``, ``build`` and ``continue`` follow
 them until they end (Ctrl-C only stops following) and keep them alive as the web interface's polling does.
 
@@ -139,13 +144,16 @@ def prepare(argv: list[str]) -> int:
     if (base / "project.json").is_file():
         raise SystemExit(f"{args.name} exists already: choose another --name")
     local = Path(args.source)
+    session = local.resolve() if local.is_dir() else None       # a recording folder: the video with what the player pressed
+    if session:
+        local = _session_video(session, args)
     if local.is_file():
         project = create_video_project(task_root=_task_root(), name=args.name, engine="webgame", upload_name=local.name,
-                                       upload_bytes=local.read_bytes(), plugin_id="upload_mp4")
+                                       upload_bytes=local.read_bytes(), plugin_id="upload_mp4", recording_footage=bool(session))
     elif args.source.startswith(("http://", "https://")):
         project = create_video_project(task_root=_task_root(), name=args.name, engine="webgame", source_url=args.source)
     else:
-        raise SystemExit(f"{args.source} is neither a URL nor a video file")
+        raise SystemExit(f"{args.source} is neither a URL, a video file nor a recording folder")
     _log(f"video project {project.task_id}: {project.title} ({project.duration_seconds:.0f} s)")
     start = args.start or 0.0
     end = min(args.end or project.duration_seconds, project.duration_seconds)
@@ -157,14 +165,50 @@ def prepare(argv: list[str]) -> int:
         text = Path(args.brief[1:]).read_text(encoding="utf-8") if args.brief.startswith("@") else args.brief
         project = update_gameplay_brief(project, text)
     _package(project)
+    recording = _add_recording(project, session) if session else None
     save(args.name, {"name": args.name, "task_id": project.task_id, "title": project.title,
-                     "source": {"value": args.source, "start": start, "end": end}, "status": "prepared"})
+                     "source": {"value": args.source, "start": start, "end": end}, "status": "prepared",
+                     **({"recording": recording} if recording else {})})
     emit({"name": args.name, "task_id": project.task_id, "title": project.title, "clip_seconds": round(end - start, 2),
           "task_folder": str(project.package_dir), "next": f"python -m recreate analyze {args.name}"})
     return 0
 
 
 # ------------------------------------------------------------------ analyze
+
+def _session_video(session: Path, args) -> Path:
+    """The video of a recording folder, after checking the folder is a complete session with an input trace."""
+    from bench_builder.evaluation.optional_backend import validate_browser_session
+    from bench_builder.recording_media import session_video
+
+    if args.start or args.end:
+        raise SystemExit("a recording with its inputs is used whole: the input trace runs from its first frame")
+    if not ((session / "input.jsonl").is_file() and (session / "session_metadata.json").is_file()):
+        raise SystemExit(f"{session} has no input trace: a recording folder holds the video, input.jsonl and "
+                         "session_metadata.json (give the video file itself to build from a video alone)")
+    try:
+        validate_browser_session(session)
+        if json.loads((session / "session_metadata.json").read_text(encoding="utf-8")).get("status") != "complete":
+            raise ValueError("session_metadata.json does not say the session is complete")
+        return session_video(session)
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"{session} is not a recording the pipeline can replay: {exc}") from exc
+
+
+def _add_recording(project, session: Path) -> str:
+    """Copy a recording folder into the video project as the session its builds replay against (the benchmark's
+    importer puts it in the same place). Returns the recording's id."""
+    import shutil
+
+    from bench_builder.development_inputs import recordings
+    from bench_builder.program_bench import load_task
+
+    shutil.copytree(session, project.package_dir / "recordings" / "session", symlinks=False, dirs_exist_ok=True)
+    if "imported-session" not in recordings(load_task(project.package_dir)):
+        raise SystemExit(f"{session} was copied into the task but is not listed as a playable recording")
+    _log("recording with inputs added: builds replay against it")
+    return "imported-session"
+
 
 def _follow_analysis(job_id: str) -> Any:
     from bench_builder.video_agent import poll_video_agent_job
@@ -284,6 +328,21 @@ def _cinematic_draft(task_id: str) -> str | None:
     return "default"
 
 
+def _recording_draft(task_id: str, recording: str | None) -> str | None:
+    """A gameplay source prepared from a recording folder: its session, the contract, the measurements and the
+    instruction go into the default draft, as scripts/video2game.py's recording stage does. Returns that draft."""
+    if not recording:
+        return None
+    from bench_builder.video_build_task import VideoBuildTaskError, prepare_gameplay_task
+
+    try:
+        prepare_gameplay_task(_task_root() / task_id, recording)
+    except VideoBuildTaskError as exc:
+        raise SystemExit(f"the recording cannot be given to the build: {exc}") from exc
+    _log(f"recording {recording}: the session, the contract and the measurements are in the default draft")
+    return "default"
+
+
 def build(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="python -m recreate build")
     parser.add_argument("name")
@@ -314,7 +373,7 @@ def build(argv: list[str]) -> int:
         options["reconstruction_view"] = args.reconstruct
     selection = {**BUILDER, "options": options, "model": args.model or None, "timeout_seconds": args.idle_minutes * 60}
     snapshot = HarnessConfiguration.model_validate(selection).model_dump()
-    draft = _cinematic_draft(project.task_id)
+    draft = _cinematic_draft(project.task_id) or _recording_draft(project.task_id, data.get("recording"))
     job = start_agent_build(_source_record(task), task_id=project.task_id, mode="lite", model=snapshot["model"],
                             goal_mode=True, autoplay_demo=False, completion_threshold_percent=args.target,
                             timeout_seconds=snapshot["timeout_seconds"], agent_backend="acpx", harness_options=options,
