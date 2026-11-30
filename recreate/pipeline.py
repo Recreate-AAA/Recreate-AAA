@@ -19,8 +19,10 @@ Three workflow features cost nothing and only help, so they are always on: repla
 Analysis and build run in worker processes that outlive this command; ``analyze``, ``build`` and ``continue`` follow
 them until they end (Ctrl-C only stops following) and keep them alive as the web interface's polling does.
 
-Agents see only this repository's skills: Codex runs with its own home, ``runs/codex-home``, holding nothing but
-a copy of the local Codex sign-in (as the Video Agent's own job homes do).
+Agents see only this repository's skills: Codex runs with its own home, ``runs/codex-home``, holding a copy of the
+local Codex sign-in and a config that turns off the user's skills (``~/.agents/skills``, which Codex reads whatever
+its home), Codex's bundled skills and the account's plugins. The Video Agent's own job homes do the same through
+their command line.
 """
 
 from __future__ import annotations
@@ -54,10 +56,23 @@ def codex_home() -> Path:
     target = home / "auth.json"
     if source.is_file() and (not target.is_file() or source.stat().st_mtime > target.stat().st_mtime):
         shutil.copy2(source, target)
-    config = home / "config.toml"
-    if not config.is_file():
-        config.write_text("# RecreateAAA's own Codex home: only this repository's skills and the job's own tools.\n", encoding="utf-8")
+    (home / "config.toml").write_text(_isolated_config(), encoding="utf-8")
     return home
+
+
+def _isolated_config() -> str:
+    """Codex reads ~/.agents/skills whatever CODEX_HOME says, and syncs the account's plugins into any home.
+
+    Turn those off, with Codex's bundled skills, so the agents see only the skills of this repository and of their
+    own workspace. Rewritten on every start, so skills the user adds later are off too.
+    """
+    lines = ["# RecreateAAA's own Codex home, rewritten on every start: only this repository's skills and the job's own tools.",
+             "[features]", "plugins = false", "remote_plugin = false", "apps = false", "memories = false", "",
+             "[skills.bundled]", "enabled = false", ""]
+    user_skills = Path.home() / ".agents" / "skills"
+    for skill in sorted(user_skills.rglob("SKILL.md")) if user_skills.is_dir() else ():
+        lines += ["[[skills.config]]", f"path = {json.dumps(skill.as_posix())}", "enabled = false", ""]
+    return "\n".join(lines)
 
 
 def isolate() -> None:
