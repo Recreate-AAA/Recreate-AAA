@@ -21,7 +21,10 @@ When nothing is pending:
 
     uv run python -m recreate handoff NAME
 
-It runs the pipeline's completion check and marks the contract ready. Before going on, read your contract as the
+It runs the pipeline's completion check and marks the contract ready. With strict completion (`review` in the
+file) it audits the contract first: run it in the background and answer its `REVIEWER` lines as you answer a
+review's (step 2); the requirements your subagents find the footage cannot show are left out of what the build's
+reviewers must confirm. Before going on, read your contract as the
 user would: does `GAMEPLAY.md` describe the game they asked for, and does it hold what they care about most? What
 the contract leaves out is not built, so a boss's moves, a rule, a place that matters to them must be in it.
 

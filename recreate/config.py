@@ -37,15 +37,15 @@ wiki = false         # Wiki research: the game's documented rules, numbers and m
 game_name = ""       # the game's name, for Wiki research
 tripo = false        # Tripo models for characters, weapons, vehicles and props (Tripo credits; needs a Tripo key)
 reconstruct = ""     # "first" or "third": the place as Gaussian splats, seen in first or third person (needs inputs)
-audit = false        # contract audit: the camera the recorded inputs can reach is measured before the build
-review = false       # strict completion: fresh reviewers (your subagents) decide completion on replays, not your own record
+review = false       # strict completion: your subagents mark what the footage cannot show before the build, then
+                     # fresh ones decide completion on replays, not your own record (your tokens, each round)
 render_kit = true    # physically based rendering, the material library and look fitting
 target = 100         # percent of the requirements that must pass for the build to count as complete
 '''
 
 DEFAULTS: dict[str, dict[str, Any]] = {
     "footage": {"source": "", "start": 0, "end": 0, "inputs": "", "brief": ""},
-    "options": {"wiki": False, "game_name": "", "tripo": False, "reconstruct": "", "audit": False, "review": False,
+    "options": {"wiki": False, "game_name": "", "tripo": False, "reconstruct": "", "review": False,
                 "render_kit": True, "target": 100},
 }
 # What an option needs of the machine, by the name `recreate.doctor` checks it under.
@@ -165,7 +165,7 @@ def _flags(command: str, name: str, settings: dict[str, dict[str, Any]]) -> list
                 *value("--brief", footage["brief"].strip())]
     if command == "analyze":
         return [*switch("--wiki", options["wiki"]), *(value("--game-name", options["game_name"]) if options["wiki"] else []),
-                *switch("--tripo", options["tripo"]), *switch("--audit", options["audit"])]
+                *switch("--tripo", options["tripo"]), *switch("--review", options["review"])]
     if command == "build":
         return [*switch("--tripo", options["tripo"]), *value("--reconstruct", options["reconstruct"]),
                 *switch("--review", options["review"]), *switch("--no-render-kit", not options["render_kit"]),

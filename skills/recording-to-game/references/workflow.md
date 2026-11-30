@@ -8,7 +8,7 @@ behind, and which features exist. Read it once before setting anything up.
 ```
 footage ──► the contract ──► contract audit ──► the build ──────────────► deliver
             what the game   can it be met?     build, replay, compare    checks, then
-            is (+ Wiki)     (option)           with the footage, fix     the game folder
+            is (+ Wiki)     (strict)           with the footage, fix     the game folder
                                                     ▲             │
                                                     └── what does not match yet
 ```
@@ -108,8 +108,7 @@ Chosen in setup ([setup](setup.md#4-the-options) has what each costs):
 | Wiki research | analyze | the game's documented rules, numbers and maps go into the contract, with rule probes |
 | Tripo models | analyze, build | textured, rigged 3D models with preset animations for what the contract lists |
 | Reconstruction | build | the place itself as Gaussian splats, with a controller measured from the inputs |
-| Contract audit | analyze | at the handoff, the camera the recorded inputs can reach is measured and unreachable requirements are marked |
-| Strict completion | build | fresh reviewers, your subagents, decide completion on replays instead of the builder's own record (step 5) |
+| Strict completion | analyze, build | at the handoff your subagents mark the requirements the footage cannot show and the camera the recorded inputs can reach is measured (the contract audit); in the build fresh reviewers, your subagents, decide completion on replays instead of the builder's own record (step 5) |
 | Target | build | how complete is complete: the share of requirements that must pass |
 
 ## What no step covers

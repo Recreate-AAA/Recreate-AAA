@@ -23,7 +23,7 @@ brief = "the boss fight"
 wiki = true
 game_name = "Some Game"
 tripo = true
-audit = true
+review = true
 render_kit = false
 target = 90
 '''
@@ -67,6 +67,7 @@ def test_an_empty_file_says_what_is_needed():
     ("[footage]\nsorce = 'x'\n", "has no setting `sorce`"),
     ("[extras]\na = 1\n", r"\[extras\] is not a section"),
     ("[options]\ntripo = 'yes'\n", "should be true or false"),
+    ("[options]\naudit = true\n", "has no setting `audit`"),          # it is part of `review`
     ("[options]\ntarget = '90'\n", "should be a number"),
     ("[footage]\nsource = 3\n", "should be text in quotes"),
     ("[footage\n", "not valid TOML"),
@@ -82,9 +83,9 @@ def test_settings_become_each_commands_options():
     assert config.problems(config.read("demo")) == []
     assert config.expand("prepare", ["demo"]) == [
         "https://example.com/watch?v=1", "--name", "demo", "--start", "70", "--end", "183.5", "--brief", "the boss fight"]
-    assert config.expand("analyze", ["demo"]) == ["demo", "--wiki", "--game-name", "Some Game", "--tripo", "--audit"]
+    assert config.expand("analyze", ["demo"]) == ["demo", "--wiki", "--game-name", "Some Game", "--tripo", "--review"]
     assert config.expand("build", ["demo", "--target", "80"]) == [
-        "demo", "--tripo", "--no-render-kit", "--target", "90", "--target", "80"]              # typed last, so it wins
+        "demo", "--tripo", "--review", "--no-render-kit", "--target", "90", "--target", "80"]              # typed last, so it wins
 
 
 def test_without_a_file_a_command_is_left_as_typed():

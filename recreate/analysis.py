@@ -1,12 +1,15 @@
 """The Video Agent's part, done by the agent that runs these commands: no agent is started here.
 
-    python -m recreate analyze NAME [--wiki] [--game-name TEXT] [--tripo] [--audit]
+    python -m recreate analyze NAME [--wiki] [--game-name TEXT] [--tripo] [--review]
     python -m recreate handoff NAME
 
 ``analyze`` sets the package up as the pipeline does for an analysis (its Wiki research, the asset list and the
 Wiki table it owes, the skill as this recreation gets it) and writes ``work/NAME/ANALYZE.md``: what to do, with the
 pipeline's tools as commands. Whoever reads that file writes the contract. ``handoff`` runs the pipeline's own
 completion check; when nothing is pending it binds the contract to the task, where the build takes it from.
+With strict completion (``--review``) it audits the contract first: fresh reviewers, your subagents, mark the
+requirements the footage cannot show. A build's reviewers can only fail such a requirement, so without the marks
+a strict build cannot reach its target.
 
 What is chosen and done is kept in ``work/NAME/project.json`` under ``analysis``.
 """
@@ -32,7 +35,7 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def instructions(name: str, skill: Path, package, wiki: bool) -> str:
+def instructions(name: str, skill: Path, package, wiki: bool, audit: bool = False) -> str:
     """What the reader of ANALYZE.md does: the Video Agent's task, with its tools as commands."""
     from bench_builder.asset_manifest import asset_manifest_pinned
 
@@ -46,6 +49,13 @@ def instructions(name: str, skill: Path, package, wiki: bool) -> str:
         if wiki else
         "Only the footage, its overview frames and the samples you take are evidence. Do not bring in what you know "
         "about the game from anywhere else, and do not look it up.")
+    audited = (
+        "\n\nStrict completion is on, so the handoff audits the contract before it binds it: run it in the "
+        "background. It prints a line starting with `REVIEWER` for each brief: give the brief file to a fresh "
+        "subagent of yours (the file alone; it only reads), save its whole reply where the line says, then create "
+        "the `.done` file it names. The reviewers mark the requirements the footage cannot show, and those are "
+        "left out of what the build's reviewers must confirm."
+        if audit else "")
     return f"""# Analyze {name}: write the contract
 
 You do the Video Agent's part yourself: study the footage and write the contract the game is built from. Nothing
@@ -82,7 +92,7 @@ Do not change the source videos or the records the tools keep (`samples/`, `wiki
 
     uv run python -m recreate handoff {name}
 
-It runs the same check, and binds the contract to the task for the build.
+It runs the same check, and binds the contract to the task for the build.{audited}
 """
 
 
@@ -102,7 +112,8 @@ def analyze(argv: list[str]) -> int:
     parser.add_argument("--wiki", action="store_true", help="Wiki research: the game's documented rules into the contract")
     parser.add_argument("--game-name", default="", help="the game's name, for Wiki research")
     parser.add_argument("--tripo", action="store_true", help="the contract comes with an asset list for Tripo models")
-    parser.add_argument("--audit", action="store_true", help="contract audit at the handoff: the camera the inputs can reach")
+    parser.add_argument("--review", action="store_true",
+                        help="strict completion: at the handoff your subagents mark what the footage cannot show (the contract audit)")
     args = parser.parse_args(argv)
     from bench_builder import video_agent
     from bench_builder.wiki_research import normalize_wiki_options, prepare_wiki_research
@@ -113,7 +124,7 @@ def analyze(argv: list[str]) -> int:
         raise SystemExit(f"{args.name}'s contract is handed off already; its build goes on from it "
                          f"(python -m recreate build {args.name})")
     package = footage.package(project)
-    features = normalize_features([f for f, on in (("contract_audit", args.audit), ("tripo_assets", args.tripo)) if on],
+    features = normalize_features([f for f, on in (("contract_audit", args.review), ("tripo_assets", args.tripo)) if on],
                                   stage="video_agent")
     wiki = normalize_wiki_options({"enabled": True, **({"game_name": args.game_name} if args.game_name else {})}
                                   if args.wiki else None)
@@ -122,7 +133,8 @@ def analyze(argv: list[str]) -> int:
     video_agent._bind_wiki_systems(package, bool(wiki["enabled"]))
     skill = _skill(args.name, package)
     file = folder(args.name) / INSTRUCTIONS
-    file.write_text(instructions(args.name, skill, package, bool(wiki["enabled"])), encoding="utf-8")
+    file.write_text(instructions(args.name, skill, package, bool(wiki["enabled"]), "contract_audit" in features),
+                    encoding="utf-8")
     before = data.get("analysis") or {}
     data["analysis"] = {"features": list(features), "wiki": dict(wiki) if wiki["enabled"] else None,
                         "skill": str(skill), "started_at": before.get("started_at") or _now(), "updated_at": _now(),
@@ -166,11 +178,28 @@ def bind(task, package) -> None:
     load_task(task.package_dir)                       # the manifest still reads as a task
 
 
+def audit(package, *, ask=None, **options: Any) -> str:
+    """The pipeline's contract audit with your subagents as its reviewers (``recreate.review.handover``, as a review's
+    are): the requirements no frame shows are marked, which takes them out of what a strict build's reviewers must
+    confirm, and the camera the recorded inputs can reach is measured. An audited, unchanged contract is left as it
+    is. Returns the audit's summary line."""
+    from bench_builder.contract_audit import audit_video_agent_job, summary_line
+    from bench_builder.independent_review import ReviewerCommand, parse_reviewer_reply
+    from recreate.review import REPLY_MINUTES, REVIEWERS, handover
+
+    ask = ask or handover()
+    record = audit_video_agent_job(
+        SimpleNamespace(input_package=package.package_dir, analysis_dir=package.analysis_dir), mode="on",
+        command=ReviewerCommand(acpx=(), agent=REVIEWERS, timeout_seconds=REPLY_MINUTES * 60),
+        reviewer_runner=lambda command, folder, prompt: parse_reviewer_reply(ask(command, folder, prompt)),
+        progress=footage.log, **options)
+    return summary_line(record) if record else ""
+
+
 def handoff(argv: list[str]) -> int:
     if len(argv) != 1 or argv[0].startswith("-"):
         raise SystemExit("python -m recreate handoff NAME")
     name = argv[0]
-    from bench_builder.contract_audit import audit_video_agent_job
     from bench_builder.program_bench import load_task
 
     data, project = footage.video_project(name)
@@ -183,9 +212,8 @@ def handoff(argv: list[str]) -> int:
               "next": "finish what is pending, then hand off again"})
         return 1
     package = footage.package(project)
-    if "contract_audit" in record.get("features", []):          # what is measured; the audit's reviewers are agents
-        audit_video_agent_job(SimpleNamespace(input_package=package.package_dir, analysis_dir=package.analysis_dir),
-                              mode="checks")
+    if "contract_audit" in record.get("features", []):          # strict completion: the reviewers are your subagents
+        footage.log(audit(package))
     bind(load_task(project.package_dir), package)
     record.update(handed_off_at=record.get("handed_off_at") or _now(), updated_at=_now())
     data["analysis"] = record
