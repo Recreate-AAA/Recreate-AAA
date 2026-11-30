@@ -1,6 +1,6 @@
 ---
 name: recording-to-game
-description: Recreate gameplay footage as a playable browser game, start to finish, from a YouTube or Bilibili link, a video file, or a recording with its keyboard, mouse or gamepad input trace. Ask the user which footage and which part, whether they have its original inputs, and which optional features they want; run and follow the build pipeline (the Video Agent's contract, then Agent Build), or for a recording with inputs the Gaussian-splat reconstruction; hand over a checked game folder with its report. Also improves a game already built from a recording with the reconstruction, reads a reconstruction's log, and decides what to do when a stage goes wrong. Use when someone wants to recreate, remake, rebuild or clone a game from gameplay footage (复刻游戏视频, 照着这段视频做一个游戏).
+description: Turn a gameplay recording into a AAA-quality playable browser game, from any video URL or file. Asks which part to build, whether the original keyboard, mouse or gamepad inputs exist, and which options to use; runs the Video Agent's contract and Agent Build, or the Gaussian-splat reconstruction when the inputs come with the footage, and hands over a checked game folder with its report. Use for a gameplay video, a YouTube or Bilibili link or a recording, to improve a game built from one, or to read a reconstruction's log (复刻游戏视频, 照着这段视频做一个游戏).
 ---
 
 # Recording to game
