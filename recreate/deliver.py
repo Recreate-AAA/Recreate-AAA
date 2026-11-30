@@ -57,7 +57,8 @@ def _load_page(game: Path, out: Path, moments=(1.0, 4.0, 8.0)) -> dict[str, Any]
                 page.screenshot(path=str(shot)); shots.append(shot)
             browser.close()
     finally:
-        server.shutdown()
+        server.terminate()              # controls_probe._serve runs http.server in its own process
+        server.wait(timeout=10)
     return {"errors": errors, "shots": shots}
 
 
