@@ -1,6 +1,6 @@
 {
   "version": "gamedev-requirements-v2-draft",
-  "description": "Classification for single-player, short-session game recreation. Labels describe explicit requirements; they are not scores or proof that a video can establish a claim.",
+  "description": "Classification for turning single-player, short-session gameplay video into games playable on the web. Labels describe explicit requirements; they are not scores or proof that a video can establish a claim.",
   "levels": {
     "structure": "Required content or configuration is present.",
     "transition": "A specified action or event produces a required change.",

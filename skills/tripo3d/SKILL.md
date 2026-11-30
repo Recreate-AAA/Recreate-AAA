@@ -1,6 +1,6 @@
 ---
 name: tripo3d
-description: Generate textured, rigged and animated 3D models (GLB) with the host-side Tripo3D tools for a browser game recreation — characters/NPCs with walk/run/idle/shoot/hurt clips, first-person weapons, vehicles and hero props. Use when primitives or hand-written geometry cannot match the reference footage.
+description: Generate textured, rigged and animated 3D models (GLB) with the host-side Tripo3D tools for a AAA-quality web game turned from gameplay video — characters/NPCs with walk/run/idle/shoot/hurt clips, first-person weapons, vehicles and hero props. Use when primitives or hand-written geometry cannot match the reference footage.
 ---
 
 # Tripo3D asset skill

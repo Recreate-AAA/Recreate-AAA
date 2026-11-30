@@ -14,11 +14,11 @@
 <p align="center">
   <a href="https://recreate-aaa.github.io/">Website</a> ·
   <a href="docs/media/recreateaaa-promo.mp4">Promo film</a> ·
-  <a href="https://recreate-aaa.github.io/games/elden/">Play the Elden Ring recreation</a>
+  <a href="https://recreate-aaa.github.io/games/elden/">Play Elden Ring, turned from its gameplay video into a web game</a>
 </p>
 
 <p align="center">
-  <a href="docs/media/recreateaaa-promo.mp4"><img src="docs/media/promo-poster.jpg" alt="The promo film: the original Elden Ring beside its recreation, replayed with the same controller input" width="820"></a>
+  <a href="docs/media/recreateaaa-promo.mp4"><img src="docs/media/promo-poster.jpg" alt="The promo film: the original Elden Ring beside the AAA-quality web game turned from its gameplay video, replayed with the same controller input" width="820"></a>
   <br>
   <sub>The promo film (41 s, with sound). Click to play.</sub>
 </p>
@@ -41,7 +41,7 @@ Only use footage you own or are licensed to copy: the game is built from it.
 - **Built in rounds until it passes.** Agent Build edits the game turn after turn, replaying it against the
   footage as it goes; what does not match yet goes into the next round, until the checked requirements reach the
   target.
-- **Replayed with the same input.** When the footage comes with its recorded controller input, the recreation is
+- **Replayed with the same input.** When the footage comes with its recorded controller input, the web game is
   driven by that same input and set beside the original moment by moment, aligned the way evaluation aligns them.
 - **AAA-looking scenes.** A physically based render kit with colour grading by default; as options, Tripo 3D models and a
   Gaussian-splat reconstruction of the place from the footage itself.
@@ -66,10 +66,10 @@ Only use footage you own or are licensed to copy: the game is built from it.
 
 ## What it has made
 
-The website shows each recreation beside its original: Elden Ring (Promised Consort Radahn), GTA VI,
-NieR:Automata, Assassin's Creed Odyssey, Black Myth: Wukong, Sekiro, Street Fighter 6, Celeste and Plants vs.
-Zombies. Elden Ring, NieR:Automata and Black Myth: Wukong can be played in the browser:
-[recreate-aaa.github.io](https://recreate-aaa.github.io/).
+The website shows each gameplay video turned into a AAA-quality web game, beside its original: Elden Ring
+(Promised Consort Radahn), GTA VI, NieR:Automata, Assassin's Creed Odyssey, Black Myth: Wukong, Sekiro, Street
+Fighter 6, Celeste and Plants vs. Zombies. Elden Ring, NieR:Automata and Black Myth: Wukong can be played in the
+browser: [recreate-aaa.github.io](https://recreate-aaa.github.io/).
 
 ## Set up
 
@@ -90,14 +90,14 @@ them; another agent reads `skills/recording-to-game/SKILL.md` directly.
 
 ## Use
 
-Open this folder with your coding agent and say what you want, for example "recreate this gameplay video as a
-game: <link>". The `recording-to-game` skill takes it from there. Its setup asks which part, whether you have the
-original inputs, what you want from it and which options, and writes every answer into one file,
-`work/NAME/recreate.toml`. Then your agent writes the contract, builds the game and hands over
-`work/NAME/delivery/` with the game, a report of its checks and pictures of the game beside the footage.
+Open this folder with your coding agent and say what you want, for example "turn this gameplay video into a
+AAA-quality game that is playable on the web: <link>". The `recording-to-game` skill takes it from there. Its
+setup asks which part, whether you have the original inputs, what you want from it and which options, and writes
+every answer into one file, `work/NAME/recreate.toml`. Then your agent writes the contract, builds the game and
+hands over `work/NAME/delivery/` with the game, a report of its checks and pictures of the game beside the footage.
 
 The file is yours too: fill it in yourself and the questions are answered, and the same file sets the same
-recreation up again. The commands prepare, serve the pipeline's tools and check; none of them starts an agent:
+game up again. The commands prepare, serve the pipeline's tools and check; none of them starts an agent:
 
 ```sh
 uv run python -m recreate doctor            # what this machine can do

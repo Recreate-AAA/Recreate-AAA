@@ -150,7 +150,7 @@ def _find_video_project(task_id: str) -> VideoProject:
 
 
 def _recreations() -> dict[str, dict[str, Any]]:
-    """Task id -> ``project.json`` of the recreation in ``work/`` that holds it."""
+    """Task id -> ``project.json`` of the game in ``work/`` that holds it."""
     found: dict[str, dict[str, Any]] = {}
     for path in sorted(WORK.glob("*/project.json")):
         try:
@@ -163,7 +163,7 @@ def _recreations() -> dict[str, dict[str, Any]]:
 
 
 def _work_name(project: VideoProject) -> str:
-    """The recreation in ``work/`` that the commands know this project by. A project opened on the page gets one,
+    """The game in ``work/`` that the commands know this project by. A project opened on the page gets one,
     as ``recreate prepare`` writes it, so the agent runs the same commands for it."""
     record = _recreations().get(project.task_id)
     if record:

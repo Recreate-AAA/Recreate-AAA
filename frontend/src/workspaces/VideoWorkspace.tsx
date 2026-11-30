@@ -24,7 +24,7 @@ function restoredProjectId(): string | null {
 
 type TaskEntry = { taskId: string; name: string; video: boolean }
 
-/** Tasks recreated from footage: one gameplay video, or recordings with input traces. */
+/** Tasks that turn footage into a game playable on the web: one gameplay video, or recordings with input traces. */
 export default function VideoWorkspace({ data, initialTaskId, onOpenTask, onBuild }: { data: Bootstrap; initialTaskId?: string | null; onOpenTask: (taskId: string) => void; onBuild: (taskId: string) => void }) {
   const queryClient = useQueryClient()
   const projects = useQuery({ queryKey: ['video-projects'], queryFn: api.videoProjects })

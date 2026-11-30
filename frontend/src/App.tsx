@@ -18,7 +18,7 @@ const VideoWorkspace = lazy(() => import('./workspaces/VideoWorkspace'))
 const workspaceCopy: Record<WorkspaceId, { label: string; summary: string }> = {
   video: {
     label: 'Video to Game',
-    summary: 'Turn a gameplay video or recordings with input traces into a playable recreation.',
+    summary: 'Turn any gameplay video, or recordings with input traces, into a AAA-quality game that is playable on the web.',
   },
   build: {
     label: 'Build',

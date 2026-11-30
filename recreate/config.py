@@ -1,4 +1,4 @@
-"""One recreation's settings in one file, ``work/NAME/recreate.toml``: the footage and every choice about the build.
+"""One game's settings in one file, ``work/NAME/recreate.toml``: the footage and every choice about the build.
 
     python -m recreate init NAME        write the file with every setting at its default
     python -m recreate check NAME       what the file still lacks, and what this machine lacks for it
@@ -49,7 +49,7 @@ DEFAULTS: dict[str, dict[str, Any]] = {
 }
 # What an option needs of the machine, by the name `recreate.doctor` checks it under.
 OPTION_NEEDS = {"tripo": ("Tripo key",), "reconstruct": ("CV runtime", "splat trainer", "graphics card for replays")}
-STAGES = ("prepare", "analyze", "build")       # doctor's routes every recreation goes through, by how they start
+STAGES = ("prepare", "analyze", "build")       # doctor's routes every game goes through, by how they start
 
 
 def path(name: str) -> Path:
@@ -101,7 +101,7 @@ def source(settings: dict[str, dict[str, Any]]) -> str:
 
 
 def problems(settings: dict[str, dict[str, Any]]) -> list[str]:
-    """What the settings still lack or contradict, one line each; ``[]`` when a recreation can start from them."""
+    """What the settings still lack or contradict, one line each; ``[]`` when a build can start from them."""
     footage, options = settings["footage"], settings["options"]
     found: list[str] = []
     if footage["inputs"]:
@@ -136,7 +136,7 @@ def problems(settings: dict[str, dict[str, Any]]) -> list[str]:
 
 def machine(settings: dict[str, dict[str, Any]], doctor: dict[str, Any]) -> list[str]:
     """What this machine lacks for these settings, from ``recreate.doctor.check``'s result: the stages every
-    recreation goes through, and what the chosen options add."""
+    game goes through, and what the chosen options add."""
     checks, routes = doctor["checks"], doctor["routes"]
     optional = {name for names in OPTION_NEEDS.values() for name in names}
     missing = []

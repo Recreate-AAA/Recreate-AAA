@@ -1,4 +1,4 @@
-# Running a recreation: the contract, the build, the delivery
+# Turning a gameplay video into a AAA-quality web game: the contract, the build, the delivery
 
 Setup is done ([setup](setup.md)): `work/NAME/recreate.toml` is filled, `check NAME` says ready and the footage is
 prepared. You do the two parts of the work yourself, each from a file its command writes. The commands read their
@@ -9,7 +9,7 @@ stage is for and what it leaves behind is in [workflow](workflow.md#stages).
 
     uv run python -m recreate analyze NAME
 
-It sets the analysis up (the Wiki research and the asset list when chosen, the skill as this recreation gets it)
+It sets the analysis up (the Wiki research and the asset list when chosen, the skill as this game gets it)
 and writes `work/NAME/ANALYZE.md`. Read that file and do what it says: it points to the Video Agent's skill, and
 its tools are commands.
 
@@ -65,7 +65,7 @@ Tell the user, briefly:
   graphics card, click in first;
 - the verdict with its main numbers;
 - the two or three biggest differences from the footage that you saw;
-- what no check covered for this recreation ([workflow](workflow.md#what-no-step-covers)).
+- what no check covered for this game ([workflow](workflow.md#what-no-step-covers)).
 
 ## When something fails
 

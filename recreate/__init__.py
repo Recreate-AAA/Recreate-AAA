@@ -17,6 +17,6 @@ No command starts an agent. The agent that runs them does the Video Agent's part
 (BUILD.md) itself, with the pipeline's instructions and tools. A button on the pages writes a request that the
 same agent takes with `wait`.
 
-Each recreation's own notes live in work/NAME/project.json; the pipeline's task is under dataset/task/ and its runs
+Each game's own notes live in work/NAME/project.json; the pipeline's task is under dataset/task/ and its runs
 under runs/, where the benchmark keeps them.
 """

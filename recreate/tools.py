@@ -26,7 +26,7 @@ POLL = {"replay_compare": "replay_result"}  # a tool whose `status: running` ans
 
 
 def footage_server(name: str) -> dict[str, Any] | None:
-    """The Video Agent's tool server on this recreation's package."""
+    """The Video Agent's tool server on this game's package."""
     from bench_builder.program_bench import TASK_ROOT
 
     package = TASK_ROOT / load(name)["task_id"] / "video_agent"
@@ -39,7 +39,7 @@ def footage_server(name: str) -> dict[str, Any] | None:
 
 
 def build_servers(name: str) -> list[dict[str, Any]]:
-    """The tool servers of this recreation's build, or [] before there is one."""
+    """The tool servers of this game's build, or [] before there is one."""
     run = (load(name).get("build") or {}).get("run")
     file = Path(run) / "agent" / SERVERS_FILE if run else None
     if not file or not file.is_file():
@@ -108,7 +108,7 @@ def _value(result: Any) -> Any:
 
 
 def catalogue(name: str) -> dict[str, dict[str, Any]]:
-    """Every tool of the recreation: ``{tool: {"server", "about", "arguments"}}``."""
+    """Every tool of the game: ``{tool: {"server", "about", "arguments"}}``."""
     async def listing(session):
         return (await session.list_tools()).tools
 

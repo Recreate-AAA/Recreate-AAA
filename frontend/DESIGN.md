@@ -2,8 +2,9 @@
 
 ## Product polish / September 2026
 
-The workbench serves game recreation: choose a source, build, then play and
-compare retained versions. Keep every governed authoring and legacy operation.
+The workbench serves turning any gameplay video into a AAA-quality game that is
+playable on the web: choose a source, build, then play and compare retained
+versions. Keep every governed authoring and legacy operation.
 The distinctive element is the playable stage, framed like a quiet game console.
 
 - Midnight `#17243B`: navigation and the game surround.

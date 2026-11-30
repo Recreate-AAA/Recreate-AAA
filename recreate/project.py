@@ -1,4 +1,4 @@
-"""One recreation's folder, ``work/NAME/``, and what is recorded about it in ``project.json``.
+"""One game's folder, ``work/NAME/``, and what is recorded about it in ``project.json``.
 
     session/    the recording the judge replays: recording.mp4, input.jsonl (empty when the video came without
                 one), session_metadata.json, and frame_timestamps.jsonl or nitrogen/gamepad.jsonl when given

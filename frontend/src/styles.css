@@ -788,7 +788,7 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 /* Fixed height, natural width: a wide HUD screenshot stays readable next to tall character sprites. */
 .case-rubric-images img { display: block; width: auto; max-width: 100%; height: 140px; object-fit: contain; background: var(--workbench); border: 1px solid var(--line); border-radius: 4px; }
 .case-rubric-images figcaption { margin-top: 3px; color: var(--ink-soft); font-size: 11px; overflow-wrap: anywhere; }
-/* A Visual question's image pair: original frame, wiki images, then recreation frames, the one judged on marked. */
+/* A Visual question's image pair: original frame, wiki images, then the built game's frames, the one judged on marked. */
 .visual-pair { display: grid; gap: 10px; margin: 6px 0; }
 .visual-pair-moment { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
 .visual-pair figure { margin: 0; max-width: 320px; }

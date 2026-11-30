@@ -18,7 +18,7 @@ const AREA_SECTIONS: Record<string, Section> = {
   'checkpoints.json': 'entrances',
 }
 
-/** Recreate a game from recorded footage and input traces, starting from an empty Web project. */
+/** Turn recorded footage and input traces into a AAA-quality game that is playable on the web, starting from an empty Web project. */
 export function RecordingTaskCreator({ onCreated, onCancel }: { onCreated: (taskId: string) => void; onCancel?: () => void }) {
   const client = useQueryClient()
   const [id, setId] = useState('')
@@ -28,7 +28,7 @@ export function RecordingTaskCreator({ onCreated, onCancel }: { onCreated: (task
     onSuccess: async task => { await client.invalidateQueries({ queryKey: ['bootstrap'] }); onCreated(task.taskId) } })
   return <div className="recording-task-workspace"><section className="evaluator-console"><div className="evaluator-head"><div><strong>Create a task from recordings</strong></div>{onCancel && <button className="button ghost compact" onClick={onCancel}>Cancel</button>}</div>
     <div className="structured-form">
-      <p>Recreate a game from recorded footage and input traces. Builds start from an empty Web project with no supplied game assets.</p>
+      <p>Turn recorded footage and input traces into a AAA-quality game that is playable on the web. Builds start from an empty Web project with no supplied game assets.</p>
       <div className="form-grid two">
         <label><span>Task ID</span><input value={id} onChange={event => setId(event.target.value)} placeholder="my-game" /></label>
         <label><span>Task name</span><input value={name} onChange={event => setName(event.target.value)} /></label>

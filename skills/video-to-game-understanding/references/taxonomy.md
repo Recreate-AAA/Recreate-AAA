@@ -7,7 +7,7 @@ coverage, difficulty or player experience.
 
 ## Current benchmark scope
 
-The active v2 vocabulary covers single-player, short-session game recreation:
+The active v2 vocabulary covers turning single-player, short-session gameplay video into games playable on the web:
 controls, space, rules, resources, agents, flow, world, interface and visuals.
 It has 27 leaves and three levels: structure, transition and sequence.
 Multiplayer interaction, narrative systems, audio, subjective player experience

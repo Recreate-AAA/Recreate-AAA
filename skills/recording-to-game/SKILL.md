@@ -49,4 +49,4 @@ behind it. Beside it: [the machine it needs](references/reconstruction-setup.md)
 - The file decides: what the user chose is in `recreate.toml`, and a change of mind goes into the file first.
 - The checks decide. Do not call a build good beyond what they and the pictures show.
 - Ask before downloading for the user, and do not sign in, install or spend credits for them.
-- One recreation at a time: replays and builds share the graphics card.
+- One game at a time: replays and builds share the graphics card.

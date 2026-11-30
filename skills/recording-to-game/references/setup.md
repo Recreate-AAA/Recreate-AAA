@@ -4,8 +4,8 @@ Setup ends with one file, `work/NAME/recreate.toml`, that holds the footage and 
 with `check` saying the file and the machine are ready. Nothing is analysed or built before that.
 
 **A file instead of the questions.** A user who hands you a filled `recreate.toml` has answered already: put it at
-`work/NAME/recreate.toml`, run step 5, and ask only about what `check` lists. The same file runs the same
-recreation again on another machine.
+`work/NAME/recreate.toml`, run step 5, and ask only about what `check` lists. The same file builds the same
+game again on another machine.
 
 Run every command from the repository root as `uv run python -m recreate ...`.
 
@@ -76,7 +76,7 @@ Say what each chosen option will cost before the user agrees to it.
 
 `check NAME` reads the file and the machine together. `problems` are settings to fix in the file; `machine` is
 what the user still has to install for these settings. Go round until it says `ready`, then show the
-user the file's settings in a few lines and get their go-ahead: a recreation takes hours of your work, so their
-tokens, and Tripo credits with that option.
+user the file's settings in a few lines and get their go-ahead: turning a gameplay video into a AAA-quality web
+game takes hours of your work, so their tokens, and Tripo credits with that option.
 
 Then [run it](running.md).

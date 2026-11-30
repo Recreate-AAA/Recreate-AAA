@@ -57,7 +57,7 @@ def requests() -> list[dict[str, Any]]:
 
 def send(kind: str, task_id: str, *, name: str, job_id: str = "", command: str = "",
          options: dict[str, Any] | None = None) -> dict[str, Any]:
-    """A request from the page for the recreation ``work/NAME`` (task ``task_id``): ``command`` is what the agent runs
+    """A request from the page for the game ``work/NAME`` (task ``task_id``): ``command`` is what the agent runs
     first, ``options`` what was chosen on the page. A second request of the same kind for the same thing while one
     waits replaces nothing: the one already waiting is returned."""
     if kind not in KINDS:

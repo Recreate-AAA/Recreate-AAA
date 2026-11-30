@@ -1,4 +1,4 @@
-"""Check a recreation's build and hand it over: work/NAME/delivery/ with the game, its report, pictures of the game
+"""Check a game's build and hand it over: work/NAME/delivery/ with the game, its report, pictures of the game
 beside the footage, and a script that serves it.
 
     python -m recreate deliver NAME
@@ -157,8 +157,8 @@ def main(argv: list[str]) -> int:
 
     verdict = all(c["pass"] for c in checks)
     lines = [f"# {data.get('title', name)}: {'PASS' if verdict else 'NOT YET'}", "",
-             f"Recreated from {data['source']['value']} ({data['source'].get('start') or 0:g}-{data['source'].get('end'):g} s) "
-             f"by the build pipeline: features {', '.join(data['build'].get('features') or [])}; analysis "
+             f"Turned from {data['source']['value']} ({data['source'].get('start') or 0:g}-{data['source'].get('end'):g} s) "
+             f"into a web game by the build pipeline: features {', '.join(data['build'].get('features') or [])}; analysis "
              f"{', '.join((data.get('analysis') or {}).get('features') or []) or 'default'}"
              + (", Wiki research" if (data.get("analysis") or {}).get("wiki") else "") + ".", "",
              "| check | value | needed | result | what it means |", "|---|---|---|---|---|"]
