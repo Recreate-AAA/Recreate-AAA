@@ -1,4 +1,4 @@
-"""The commands the recreate-aaa skill runs: the build pipeline, from a gameplay video to a checked game folder.
+"""The commands the recording-to-game skill runs: the build pipeline, from a gameplay video to a checked game folder.
 
     python -m recreate doctor                         what this machine can do
     python -m recreate prepare SOURCE --name NAME [--start S --end E] [--brief TEXT|@FILE]

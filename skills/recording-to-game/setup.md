@@ -33,8 +33,8 @@ second environment with SAM 2.1 and its weights. Then:
 source runs/gpu.env && $GBB_GPU_SSH true && echo reached        # (zsh: ${=GBB_GPU_SSH} true)
 ```
 
-For the scripts, `source runs/gpu.env` first. For the pipeline, start its server with `GBB_SPLAT_ENV=runs/gpu.env`
-(the `backend-reconstruction` entry of `.claude/launch.json` does), and it is sourced for each reconstruction.
+For the scripts, `source runs/gpu.env` first. For the pipeline, run `recreate build` with `GBB_SPLAT_ENV=runs/gpu.env`
+in its environment, and it is sourced for each reconstruction.
 On a shared cluster: one card per job, no work on the login node, and do not touch jobs that are not yours.
 
 ## A first run that proves the setup

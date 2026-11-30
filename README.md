@@ -91,7 +91,8 @@ them.
 ## Use
 
 Open this folder with your coding agent and say what you want, for example "recreate this gameplay video as a
-game: <link>". The `recreate-aaa` skill takes it from there: it asks which part and what you want from it, lets
+game: <link>". The `recording-to-game` skill takes it from there: it asks which part, whether you have the
+original inputs and what you want from it, lets
 you choose the options, runs and follows the pipeline, and hands over `work/NAME/delivery/` with the game, a
 report of its checks and pictures of the game beside the footage.
 
@@ -112,10 +113,9 @@ With no options this is the benchmark pipeline's default run, plus three things 
 
 | Skill | What it covers |
 |---|---|
-| `recreate-aaa` | The whole way from a video to a checked game, with the user |
 | `video-to-game-understanding` | What the Video Agent follows to write the contract |
 | `builder-progress`, `tripo3d` | What the builder is given: its progress tool, and Tripo models when that option is on |
-| `recording-to-game` | Gaussian-splat reconstruction in depth: its stages and logs, figures, third person |
+| `recording-to-game` | The one entry: the whole way from a video or a recording to a checked game, with the user, and the Gaussian-splat reconstruction in depth |
 
 ## Where the code comes from
 
@@ -124,7 +124,7 @@ its build pipeline from a commit there (video projects, the Video Agent, Agent B
 reconstruction, every workflow feature) and leaves out the rest of the benchmark: the web interface, evaluation
 and experiment management. Where the pipeline names something of evaluation, a stand-in of the same name is written
 that refuses to run. `upstream.json` records the commit and every file. Change those files upstream and sync again;
-README, setup, `tools/`, `vendor/`, `recreate/` and the `recreate-aaa` skill belong to this repository.
+README, setup, `tools/`, `vendor/`, `recreate/` and the `recording-to-game` skill belong to this repository.
 
 ```sh
 uv run python tools/sync_from_bench.py ../gamedev-bench-builder --ref main --check

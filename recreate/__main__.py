@@ -1,4 +1,4 @@
-"""python -m recreate COMMAND ...: see recreate/__init__.py and skills/recreate-aaa/SKILL.md."""
+"""python -m recreate COMMAND ...: see recreate/__init__.py and skills/recording-to-game/SKILL.md."""
 
 from __future__ import annotations
 
