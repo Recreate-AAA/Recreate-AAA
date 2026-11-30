@@ -1,5 +1,5 @@
-"""The stages as the agent that runs the skill does them: nothing here starts an agent, and the pipeline's own
-preparation is reused through the few places these tests pin."""
+"""The stages as the agent that runs the skill does them: nothing here starts an agent, the harness is not in the
+repository, and the pipeline's own preparation is called step by step through the functions these tests pin."""
 
 from __future__ import annotations
 
@@ -24,65 +24,104 @@ def work(tmp_path, monkeypatch):
 
 def test_no_command_is_routed_to_code_that_starts_an_agent():
     modules = {module for module, _function in commands.COMMANDS.values()}
-    assert "recreate.pipeline" not in modules
+    assert not (RECREATE / "pipeline.py").exists()
     assert set(commands.COMMANDS) == {"doctor", "init", "check", "prepare", "analyze", "handoff", "build", "tool",
                                       "status", "deliver", "wait", "inbox", "done", "serve"}
-    for name in ("analysis", "building", "tools", "config", "doctor", "deliver", "inbox", "web"):
+    for name in ("analysis", "building", "footage", "tools", "config", "doctor", "deliver", "inbox", "web", "project"):
         source = (RECREATE / f"{name}.py").read_text(encoding="utf-8")
         for started in ("subprocess.Popen", "codex login", "claude auth", "npx", "CODEX_HOME", "start_agent_build",
-                        "start_video_agent_job", "poll_video_agent_job", "poll_benchmark_pipeline"):
+                        "run_agent_build(", "start_video_agent_job", "load_video_agent_job", "poll_benchmark_pipeline",
+                        "harness_plugins", "gamedev_bench_harness", "harness_settings", "benchmark_pipeline"):
             assert started not in source, f"recreate/{name}.py: {started}"
 
 
-def test_the_pipeline_still_has_the_places_the_build_preparation_stands_in():
-    from bench_builder import program_bench
+def test_the_harness_is_not_carried():
+    root = RECREATE.parent
+    assert not (root / "harness_runtime").exists()
+    for gone in ("harness_plugins/dsh.py", "harness_plugins/registry.py", "harness_settings.py", "harness_conversation.py"):
+        assert not (root / "bench_builder" / gone).exists(), gone
+    from bench_builder import benchmark_pipeline, video_agent_goal_runner, video_agent_harness_runner
+    from bench_builder.harness_plugins import acpx, get_harness_plugin
 
-    hand_over = inspect.signature(program_bench._run_lite_harness_plugin).parameters
-    assert {"workspace", "prompt_path", "agent_dir", "mcp_servers"} <= set(hand_over)
-    assert list(inspect.signature(program_bench._agent_workspace_lifecycle).parameters) == ["candidate", "mode", "engine"]
-    assert list(inspect.signature(program_bench._new_run_dir).parameters) == ["root", "task_id", "agent_name"]
-    assert {"task", "profile", "mode", "goal_mode", "harness_plugin_id", "harness_options", "timeout_seconds",
-            "completion_threshold_percent"} <= set(inspect.signature(program_bench.run_agent_build).parameters)
-    for name in ("_remove_unfinished_round_leftovers", "_write_json", "ProcessOutcome", "AgentProfile", "load_task"):
-        assert hasattr(program_bench, name), name
+    for stand_in in (get_harness_plugin, acpx._resolve_acpx_command, benchmark_pipeline._process_alive,
+                     video_agent_goal_runner.run_video_agent_goal_loop, video_agent_harness_runner.run_video_agent_harness):
+        with pytest.raises(RuntimeError, match="does not carry"):
+            stand_in()
+    assert "gamedev-bench-harness" not in (root / "pyproject.toml").read_text(encoding="utf-8")
+
+
+def test_the_pipeline_still_has_the_steps_the_build_preparation_calls():
+    from bench_builder import program_bench as pb
+    from bench_builder.asset_pregen import prepare_asset_pregeneration
+    from bench_builder.builder_progress_tools import LOCAL_BUILDER_PROGRESS_HARNESSES, prepare_builder_progress_prompt
+    from bench_builder.reconstruction import prepare_reconstruction
+    from bench_builder.replay_compare_tools import prepare_replay_compare
+    from bench_builder.tripo_tools import TRIPO_HARNESSES, prepare_tripo_skill
+
+    for name in ("load_task", "validate_agent_build_inputs", "_require_indexed_workflow", "_new_run_dir", "_reject_links",
+                 "is_local_task", "_prepare_workspace_assets", "_make_unprivileged_tree_writable", "_container_user",
+                 "_prepare_public_inputs", "_write_json", "_prepare_shell_workspace", "agent_harness_prompt_text",
+                 "_component_scores", "RUN_ROOT", "RESULT_NAME", "SCHEMA_VERSION"):
+        assert hasattr(pb, name), name
+    assert {"shell_workspace", "goal_mode", "completion_threshold_percent", "progress_tools_available",
+            "independent_review"} <= set(inspect.signature(pb.agent_harness_prompt_text).parameters)
+    for prepare in (prepare_builder_progress_prompt, prepare_tripo_skill, prepare_asset_pregeneration, prepare_replay_compare):
+        assert "plugin_id" in inspect.signature(prepare).parameters
+    assert building.SERVED_AS_LOCAL_TOOLS in LOCAL_BUILDER_PROGRESS_HARNESSES and building.SERVED_AS_LOCAL_TOOLS in TRIPO_HARNESSES
+    assert {"run_dir", "candidate", "public", "fresh", "figures", "view"} <= set(inspect.signature(prepare_reconstruction).parameters)
 
 
 def test_the_pipeline_still_has_what_the_analysis_uses():
-    from bench_builder import video_agent, video_agent_inventory
+    from bench_builder import video_agent, video_agent_inventory, video_agent_skill
+    from bench_builder.contract_audit import audit_video_agent_job
 
-    assert {"package", "job_id", "run_root", "model", "timeout_seconds", "harness_config", "wiki", "features"} <= set(
-        inspect.signature(video_agent._new_video_agent_job).parameters)
-    for name in ("load_video_agent_job", "_replace_job", "_save_video_agent_job", "_now", "_audit_contract",
-                 "sync_video_agent_task_binding", "VIDEO_AGENT_RUN_ROOT"):
+    for name in ("_bind_asset_manifest", "_bind_wiki_systems", "_atomic_write_text", "prepare_video_agent_input",
+                 "VIDEO_AGENT_DOCUMENT_NAMES"):
         assert hasattr(video_agent, name), name
     assert list(inspect.signature(video_agent_inventory.inventory_status).parameters) == ["samples_dir", "analysis_dir"]
+    assert {"analysis_dir", "codex_home", "run_dir", "native_codex"} <= set(inspect.signature(video_agent_skill.snapshot_skill).parameters)
+    assert "mode" in inspect.signature(audit_video_agent_job).parameters
 
 
-def test_the_workspace_stays_open_after_the_preparation(tmp_path):
-    candidate = tmp_path / "run" / "candidate"
-    candidate.mkdir(parents=True)
-    with building._open_workspace(candidate, mode="lite", engine="webgame"):
-        state = json.loads((tmp_path / "run" / "workspace-state.json").read_text(encoding="utf-8"))
-        assert state["status"] == "preparing"
-        (candidate / "reference_screenshots").mkdir()                           # what the preparation lays out
-        (candidate / "reference_screenshots" / "frame.png").write_bytes(b"png")
-    assert json.loads((tmp_path / "run" / "workspace-state.json").read_text(encoding="utf-8"))["status"] == "open"
-    assert (candidate / "reference_screenshots" / "frame.png").is_file()        # the pipeline's own lifecycle removes it
+def test_handoff_binds_the_contract_where_the_build_reads_it(tmp_path):
+    from bench_builder.program_bench import _video_agent_document_inputs
+
+    package_dir = tmp_path / "task" / "video_agent"
+    (package_dir / "analysis").mkdir(parents=True)
+    (package_dir / "overview").mkdir()
+    for name in ("GAMEPLAY.md", "game_design.json"):
+        (package_dir / "analysis" / name).write_text("{}" if name.endswith(".json") else "# Game\n", encoding="utf-8")
+    (package_dir / "input-manifest.json").write_text("{}", encoding="utf-8")
+    manifest = {"inputs": {"starter": "task"}, "video_agent": {"status": "prepared"}}
+    (tmp_path / "task" / "benchmark.json").write_text(json.dumps(manifest), encoding="utf-8")
+    task = SimpleNamespace(package_dir=tmp_path / "task", manifest=manifest, manifest_path=tmp_path / "task" / "benchmark.json")
+    package = SimpleNamespace(package_dir=package_dir, analysis_dir=package_dir / "analysis",
+                              manifest_path=package_dir / "input-manifest.json")
+    import bench_builder.program_bench as pb
+
+    loaded = []
+    original = pb.load_task
+    pb.load_task = lambda path: loaded.append(path)
+    try:
+        analysis.bind(task, package)
+    finally:
+        pb.load_task = original
+    written = json.loads(task.manifest_path.read_text(encoding="utf-8"))
+    assert written["inputs"]["video_agent_documents"] == ["video_agent/analysis/GAMEPLAY.md", "video_agent/analysis/game_design.json"]
+    assert written["inputs"]["video_agent_evidence"] == ["video_agent/overview"] and written["inputs"]["starter"] == "task"
+    assert written["video_agent"]["status"] == "completed" and loaded == [tmp_path / "task"]
+    assert _video_agent_document_inputs(SimpleNamespace(manifest=written)) == tuple(written["inputs"]["video_agent_documents"])
 
 
-def test_the_tool_servers_are_kept_where_a_harness_would_be_started(tmp_path):
-    captured: dict = {}
-    workspace = SimpleNamespace(candidate=tmp_path / "candidate", public=tmp_path / "candidate" / "reference_screenshots")
-    workspace.public.mkdir(parents=True)
-    (workspace.public / "source_clip.mp4").write_bytes(b"clip")
-    progress = {"name": "builder_progress", "command": "python", "args": ["progress.py", "--stdio"], "env": []}
-    outcome, events, artifacts = building._hand_over(captured)(
-        None, workspace=workspace, prompt_path=tmp_path / "prompt.md", agent_dir=tmp_path / "agent",
-        mcp_servers=(progress,), plugin_id="x", profile=None, goal_mode=True)
-    assert outcome.succeeded and outcome.duration_seconds == 0.0 and artifacts == {}
-    saved = json.loads((tmp_path / "agent" / tools.SERVERS_FILE).read_text(encoding="utf-8"))["mcpServers"]
-    assert [server["name"] for server in saved] == ["video_reference", "builder_progress"]
-    assert captured["tools"] == ["video_reference", "builder_progress"] and captured["candidate"] == workspace.candidate
+def test_the_analysis_state_comes_from_the_recreations_own_record():
+    project.save("demo", {"name": "demo", "task_id": "video-demo"})
+    assert analysis.state("demo")["status"] == "not_started"
+    project.save("demo", {"name": "demo", "task_id": "video-demo", "analysis": {
+        "features": ["tripo_assets"], "wiki": None, "started_at": "t0", "updated_at": "t1", "handed_off_at": None}})
+    assert analysis.state("demo") == {"status": "running", "handedOff": False, "features": ["tripo_assets"],
+                                      "wiki": {"enabled": False}, "startedAt": "t0", "updatedAt": "t1"}
+    project.save("demo", {"name": "demo", "task_id": "video-demo", "analysis": {"handed_off_at": "t2"}})
+    assert analysis.state("demo")["handedOff"] is True
 
 
 def test_build_instructions_turn_tool_names_into_commands(tmp_path):
@@ -100,18 +139,16 @@ def test_build_instructions_turn_tool_names_into_commands(tmp_path):
 
 
 def test_analysis_instructions_name_the_skill_the_tools_and_the_handoff(tmp_path):
-    run = tmp_path / "job"
-    run.mkdir()
-    (run / "instructions.json").write_text(json.dumps({"skill_directory": str(run / "skills" / "video")}), encoding="utf-8")
+    skill = tmp_path / "analysis" / "skills" / "video"
     package = SimpleNamespace(package_dir=tmp_path / "package", manifest_path=tmp_path / "package" / "input-manifest.json",
                               overview_dir=tmp_path / "package" / "overview", analysis_dir=tmp_path / "package" / "analysis")
     package.package_dir.mkdir()
     package.manifest_path.write_text("{}", encoding="utf-8")
-    plain = analysis.instructions("demo", SimpleNamespace(run_dir=run, wiki={"enabled": False}), package)
-    assert str(run / "skills" / "video" / "SKILL.md") in plain
+    plain = analysis.instructions("demo", skill, package, wiki=False)
+    assert str(skill / "SKILL.md") in plain
     assert "uv run python -m recreate tool demo TOOL" in plain and "uv run python -m recreate handoff demo" in plain
     assert "do not look it up" in plain and "search_wiki" not in plain and "draft_asset_manifest" not in plain
-    researched = analysis.instructions("demo", SimpleNamespace(run_dir=run, wiki={"enabled": True}), package)
+    researched = analysis.instructions("demo", skill, package, wiki=True)
     assert "search_wiki" in researched and "get_wiki_status" in researched
 
 

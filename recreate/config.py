@@ -200,10 +200,10 @@ def attach_inputs(name: str) -> Path | None:
     session = read(name)["footage"]["inputs"]
     if not session:
         return None
-    from recreate.pipeline import _task_root
+    from recreate.footage import task_root
 
     data = load(name)
-    target = _task_root() / data["task_id"] / "recordings" / RECORDED
+    target = task_root() / data["task_id"] / "recordings" / RECORDED
     if not target.is_dir():
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(session, target)
@@ -245,10 +245,10 @@ def check(argv: list[str]) -> int:
 
 
 def prepare(argv: list[str]) -> int:
-    from recreate import pipeline
+    from recreate import footage
 
     by_file = bool(argv) and not argv[0].startswith("-") and "--name" not in argv
-    code = pipeline.prepare(expand("prepare", argv))
+    code = footage.prepare(expand("prepare", argv))
     if code == 0 and by_file and attach_inputs(argv[0]):
         print(f"the footage's original inputs are in the task as recordings/{RECORDED}", flush=True)
     return code

@@ -6,7 +6,6 @@ requires-python = ">=3.11"
 dependencies = [
     "certifi",
     "fastapi>=0.115",
-    "gamedev-bench-harness",
     "gamegym",
     "imageio-ffmpeg>=0.6.0",
     "mcp>=2,<3",
@@ -22,7 +21,6 @@ package = false
 
 [tool.uv.sources]
 gamegym = { path = "third_party/gamegym/GameDevGym", editable = true }
-gamedev-bench-harness = { path = "harness_runtime", editable = true }
 
 [dependency-groups]
 dev = [
@@ -32,3 +30,10 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# Tests that come over with the pipeline's test files but test the harness, which RecreateAAA does not carry
+# (tools/sync_from_bench.py: HARNESS). Their modules are stand-ins here, so these would only test the stand-ins.
+addopts = [
+    "--deselect=tests/test_render_kit.py::test_the_feature_is_a_builder_switch",   # acpx's option check
+    "--deselect=tests/test_video_agent_inventory.py::test_runner_continues_same_session_when_native_goal_finishes_before_inventory",
+    "--deselect=tests/test_video_agent_inventory.py::test_runner_repairs_missing_taxonomy_before_handoff_in_same_session",
+]

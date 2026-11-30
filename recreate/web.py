@@ -46,7 +46,7 @@ from bench_builder.program_bench import (
     start_candidate_play_session,
     stop_candidate_play_session,
 )
-from bench_builder.video_agent import VIDEO_AGENT_DOCUMENT_NAMES, VideoAgentError, load_video_agent_job
+from bench_builder.video_agent import VIDEO_AGENT_DOCUMENT_NAMES, VideoAgentError
 from bench_builder.video_recreation import (
     VideoProject,
     VideoRecreationError,
@@ -127,12 +127,6 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
-def _tail(path: Path, lines: int) -> list[str]:
-    if not path.is_file() or path.is_symlink():
-        return []
-    return path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:]
-
-
 # ------------------------------------------------------------------ tasks, video projects and work/ folders
 
 def _find_task(task_id: str) -> ProgramBenchTask:
@@ -173,9 +167,10 @@ def _work_name(project: VideoProject) -> str:
     while (WORK / name).exists():
         name, index = f"{base}-{index}", index + 1
     clip, source = project.clip, project.source
+    binding = project.package_dir / "benchmark.json"
     try:
-        analyzed = load_video_agent_job(_video_agent_job_id(project)).status == "completed"
-    except Exception:  # noqa: BLE001 - no analysis yet
+        analyzed = (json.loads(binding.read_text(encoding="utf-8")).get("video_agent") or {}).get("status") == "completed"
+    except (OSError, ValueError):
         analyzed = False
     save(name, {"name": name, "task_id": project.task_id, "title": project.title,
                 "source": {"value": source.url or str(source.path or project.preview_source),
@@ -257,10 +252,6 @@ def _video_response(path: Path) -> FileResponse:
 
 # ------------------------------------------------------------------ the Video Agent's part
 
-def _video_agent_job_id(project: VideoProject) -> str:
-    return f"video-agent-{project.task_id}"[:128].rstrip("-_ .")
-
-
 def _wiki_state(package: Path, options: dict[str, Any]) -> dict[str, Any]:
     """bench_builder/web/wiki_api.py's wiki_research_state, without links to the saved articles."""
     empty = {"enabled": bool(options.get("enabled")), "sources": [], "failures": [], "sourceCount": 0,
@@ -286,49 +277,33 @@ def _documents(project: VideoProject, analysis_dir: Path) -> list[dict[str, Any]
 
 
 def _video_agent_record(project: VideoProject) -> dict[str, Any]:
-    """api.py's _video_agent_state without polling: the job record as ``recreate analyze`` and ``handoff`` keep it."""
+    """api.py's _video_agent_state, read from what ``recreate analyze`` and ``handoff`` keep in work/NAME/project.json:
+    there is no Video Agent job, since the agent that runs the skill writes the contract."""
     from bench_builder.contract_audit import video_agent_audit_summary
     from bench_builder.wiki_research import normalize_wiki_options
+    from recreate import analysis
 
-    job_id = _video_agent_job_id(project)
-    try:
-        job = load_video_agent_job(job_id)
-    except VideoAgentError as exc:
-        if "does not exist" not in str(exc).casefold():
-            raise
-        job = None
-    if job is None:
-        analysis_dir = project.package_dir / "video_agent" / "analysis"
-        return {"jobId": job_id, "status": "not_started", "goalStatus": "",
+    package_dir = project.package_dir / "video_agent"
+    analysis_dir = package_dir / "analysis"
+    record = _recreations().get(project.task_id)
+    state = analysis.state(record["name"]) if record else {"status": "not_started"}
+    if state["status"] == "not_started":
+        return {"jobId": "", "status": "not_started", "goalStatus": "",
                 "message": "Analyze the prepared clip to write the contract the build starts from", "errors": [],
                 "attempt": 0, "model": "", "wiki": normalize_wiki_options(None), "features": [],
-                "wikiStatus": _safe_tree(_wiki_state(analysis_dir.parent, {})), "startedAt": "", "updatedAt": "",
+                "wikiStatus": _safe_tree(_wiki_state(package_dir, {})), "startedAt": "", "updatedAt": "",
                 "builderReady": False, "documents": _documents(project, analysis_dir), "events": [], "terminal": ""}
-    events = []
-    for line in _tail(job.events_path, 100):
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if isinstance(event, dict):
-            events.append(_safe_tree(event))
-    metrics = None
-    try:
-        metrics = _safe_tree(json.loads((Path(job.run_dir) / "metrics.json").read_text(encoding="utf-8")))
-    except (OSError, ValueError):
-        pass
+    done = state["handedOff"]
+    wiki = normalize_wiki_options(state["wiki"] if state["wiki"].get("enabled") else None)
     return {
-        "jobId": job.job_id, "status": job.status, "goalStatus": job.goal_status or "",
-        "message": _safe_text(job.message), "errors": [_safe_text(item) for item in job.errors[-10:]],
-        "attempt": job.attempt, "model": job.model or "your agent", "wiki": dict(job.wiki),
-        "features": list(getattr(job, "features", ())),
-        "wikiStatus": _safe_tree(_wiki_state(job.input_package, job.wiki)),
-        "startedAt": job.started_at, "updatedAt": job.updated_at,
-        "builderReady": job.status == "completed" and job.goal_status == "complete",
-        "documents": _documents(project, job.analysis_dir),
-        "contractAudit": _safe_tree(video_agent_audit_summary(job.input_package, job.analysis_dir)),
-        "metrics": metrics if isinstance(metrics, dict) else None, "events": events,
-        "terminal": _safe_text("\n".join(_tail(job.terminal_log_path, 400))),
+        "jobId": record["name"], "status": state["status"], "goalStatus": "complete" if done else "",
+        "message": "The contract is handed off" if done else "Your agent is writing the contract",
+        "errors": [], "attempt": 1, "model": "your agent", "wiki": wiki, "features": state["features"],
+        "wikiStatus": _safe_tree(_wiki_state(package_dir, wiki)),
+        "startedAt": state["startedAt"], "updatedAt": state["updatedAt"], "builderReady": done,
+        "documents": _documents(project, analysis_dir),
+        "contractAudit": _safe_tree(video_agent_audit_summary(package_dir, analysis_dir)),
+        "metrics": None, "events": [], "terminal": "",
     }
 
 

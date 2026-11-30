@@ -3,116 +3,217 @@
     python -m recreate build NAME [--tripo] [--reconstruct first|third] [--no-render-kit] [--target PERCENT]
     python -m recreate status NAME
 
-``build`` prepares the run exactly as the pipeline prepares it for a builder it starts: the workspace with the
-contract, the footage's frames and the toolchain, the Tripo models and the reconstruction when chosen, the render
-kit, the pipeline's own build instructions and its tool servers. Then it stops where the pipeline would start an
-agent, leaves the workspace open, and writes ``work/NAME/BUILD.md``. Whoever reads that file builds the game, with
-the tools as commands (``python -m recreate tool``). ``status`` says how far the build's own record has come.
+``build`` makes the run the way the pipeline's Agent Build does before it would hand it to an agent: the
+workspace with the contract, the footage's frames and the toolchain, the Tripo models and the reconstruction when
+chosen, the render kit, the pipeline's own build instructions and its tool servers. It uses the pipeline's own
+functions for each of those steps (``bench_builder/program_bench.py``'s ``run_agent_build`` calls the same ones, in
+this order) and none of the harness. Then it writes ``work/NAME/BUILD.md``. Whoever reads that file builds the game,
+with the tools as commands (``python -m recreate tool``). ``status`` says how far the build's own record has come.
 """
 
 from __future__ import annotations
 
 import argparse
-import contextlib
 import json
-import os
 import re
+import shutil
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from recreate import footage
 from recreate.project import emit, folder, load, save
 from recreate.tools import SERVERS_FILE
 
 INSTRUCTIONS = "BUILD.md"
 CORE_FEATURES = ("replay_tools", "align_videos", "search_gpu")
-# The pipeline's name for a build whose tools are local tool servers. It selects that preparation (the progress,
-# replay and Tripo tools); nothing of this name is started, and no agent is named anywhere in a build made here.
-LOCAL_TOOLS = "acpx"
+# The pipeline gives a build its progress, replay and Tripo tools as local tool servers only for the builders of the
+# harness it calls "acpx" (builder_progress_tools.LOCAL_BUILDER_PROGRESS_HARNESSES, tripo_tools.TRIPO_HARNESSES,
+# replay_compare_tools.prepare_replay_compare). That name is passed to those preparations so that they hand the
+# servers over; no harness is loaded or started, and the tools run from `recreate tool`.
+SERVED_AS_LOCAL_TOOLS = "acpx"
 RUN_LABEL = "own-agent"     # the run folder's suffix, where the pipeline puts the name of the agent it started
 MCP_TOOL = re.compile(r"mcp__[a-z0-9]+(?:_[a-z0-9]+)*?__([a-z0-9_]+)")
+STARTER_PAGE = "<!doctype html><html><body><canvas></canvas></body></html>"   # program_bench's starter, for a draft
 
 
-@contextlib.contextmanager
-def _open_workspace(candidate: Path, *, mode: str, engine: str):
-    """The pipeline's workspace lifecycle without its end: the footage's frames, the toolchain and the screenshot
-    folders stay, because the builder works in the workspace after this command has returned."""
-    from bench_builder import program_bench
-
-    state = candidate.parent / "workspace-state.json"
-    program_bench._remove_unfinished_round_leftovers(candidate, state)
-    program_bench._write_json(state, {"status": "preparing", "pid": os.getpid(),
-                                      "started_at": datetime.now(timezone.utc).isoformat()})
-    yield
-    program_bench._write_json(state, {"status": "open", "opened_at": datetime.now(timezone.utc).isoformat()})
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 
-def _hand_over(captured: dict[str, Any]):
-    """Stands where the pipeline hands the prepared build to a harness: keeps the tool servers and starts nothing."""
-    from bench_builder import program_bench
-    from bench_builder.harness_plugins import get_harness_plugin
-    from bench_builder.video_agent_tools import builder_video_mcp_servers
+def _freeze(task, draft: str) -> str:
+    from bench_builder.development_inputs import freeze
 
-    def hand_over(task, *, workspace, prompt_path, agent_dir, mcp_servers=(), **_):
-        agent_dir.mkdir(parents=True, exist_ok=True)
-        servers = [*builder_video_mcp_servers(workspace.public, workspace.candidate / "verification" / "reference-frames"),
-                   *(dict(server) for server in mcp_servers)]
-        (agent_dir / SERVERS_FILE).write_text(json.dumps({"mcpServers": servers}, indent=2) + "\n", encoding="utf-8")
-        captured.update(candidate=workspace.candidate, prompt=prompt_path, tools=[s["name"] for s in servers])
-        outcome = program_bench.ProcessOutcome(command=("prepared for the agent that runs the build",), returncode=0,
-                                               stdout="", stderr="", duration_seconds=0.0)
-        return outcome, get_harness_plugin(LOCAL_TOOLS).descriptor.events_name, {}
+    return freeze(task, draft).name
 
-    return hand_over
+
+def _draft(task_id: str) -> str | None:
+    """The development draft the build starts from, when the task has a recording for it to replay: a cinematic
+    source (a trailer, edited footage) gets an empty-input recording, so its builds replay against the footage, as
+    the benchmark's recipe runner does for it. None: the task's own inputs."""
+    root = footage.task_root() / task_id
+    try:
+        mode = json.loads((root / "video_agent" / "analysis" / "game_design.json").read_text(encoding="utf-8")).get("source_mode")
+    except (OSError, ValueError):
+        return None
+    if mode != "cinematic":
+        return None
+    from bench_builder.video_build_task import prepare_cinematic_task
+
+    if not (root / "recordings" / "trailer").is_dir():
+        prepare_cinematic_task(root)
+        footage.log("cinematic source: an empty-input recording and trailer-mode instruction are in the default draft")
+    return "default"
 
 
 def prepare(name: str, features: list[str], *, view: str = "", target: int = 100) -> dict[str, Any]:
     """Make the run. Returns ``{"run", "candidate", "prompt", "tools", "gl_backend"}``."""
-    from dataclasses import replace
-
-    from bench_builder import program_bench
-    from bench_builder.development_inputs import verify
+    from bench_builder import program_bench as pb
+    from bench_builder.builder_progress_tools import prepare_builder_progress_prompt
+    from bench_builder.development_inputs import prepare_progress_contract, verify
     from bench_builder.gl_backend import searched_gpu
-    from bench_builder.harness_plugins import get_harness_plugin
-    from bench_builder.workflow_features import builder_options
-    from recreate import pipeline
+    from bench_builder.usage_policy import BUILDER_DISCIPLINE
+    from bench_builder.video_agent_tools import builder_video_mcp_servers
+    from bench_builder.workflow_features import builder_options, option_on, replay_tools_enabled
 
-    _data, project = pipeline._project(name)
-    task = program_bench.load_task(pipeline._task_root() / project.task_id)
-    draft = (getattr(pipeline, "_draft", None) or pipeline._cinematic_draft)(project.task_id)   # which recording the build replays
+    data, project = footage.video_project(name)
+    if not (data.get("analysis") or {}).get("handed_off_at"):
+        raise SystemExit(f"{name}'s contract is not handed off yet: python -m recreate handoff {name}")
+    task = pb.load_task(footage.task_root() / project.task_id)
+    draft = _draft(project.task_id)                               # which recording the build replays
     if draft:
-        inputs = task.package_dir / "development" / "revisions" / pipeline._freeze(task, draft)
+        inputs = task.package_dir / "development" / "revisions" / _freeze(task, draft)
         verify(inputs)
         task = replace(task, development_inputs=inputs)
-    elif task.manifest.get("requires_video_agent") is True:
-        from bench_builder.video_agent import require_video_agent_complete
+        task = replace(task, manifest={**task.manifest, "inputs": {"starter": task.manifest["inputs"]["starter"]}})
+    options = {**builder_options({}, features), **({"reconstruction_view": view} if view else {})}
+    errors = pb.validate_agent_build_inputs(task.package_dir, task.manifest)
+    if errors:
+        raise SystemExit("the build's inputs are invalid: " + "; ".join(errors))
+    pb._require_indexed_workflow(task)
+    engine = task.engine.casefold()
+    run_id, run = pb._new_run_dir(pb.RUN_ROOT, task.task_id, RUN_LABEL)
+    candidate, public_inputs, prompt_path = run / "candidate", run / "public-inputs", run / "prompt.md"
+    pb._write_json(run / "workspace-state.json", {"status": "preparing", "started_at": _now()})
+    with searched_gpu(option_on(options, "search_gpu") or option_on(options, "reconstruction")) as gpu:
+        # the workspace: the starter, or an empty page and the draft's assets
+        if task.development_inputs is None:
+            pb._reject_links(task.starter_dir, label="public starter")
+            shutil.copytree(task.starter_dir, candidate, symlinks=True)
+        else:
+            candidate.mkdir(parents=True)
+            (candidate / "index.html").write_text(STARTER_PAGE)
+        pb._reject_links(candidate, label="materialized candidate")
+        if task.development_inputs is not None or not pb.is_local_task(task):
+            pb._prepare_workspace_assets(task, candidate)
+        pb._make_unprivileged_tree_writable(candidate, user=pb._container_user())
+        pb._prepare_public_inputs(task, public_inputs)
+        if task.development_inputs is not None:
+            shutil.copy2(task.development_inputs / "inputs.json", run / "development-inputs.json")
+        pb._write_json(run / "progress-policy.json", {"version": 2, "reporting": "versioned"})
+        if task.development_inputs is not None:
+            prepare_progress_contract(run)
+        workspace = pb._prepare_shell_workspace(task, candidate=candidate, public_inputs=public_inputs, root=pb.RUN_ROOT)
+        # the instructions, and a tool server for each tool the build gets
+        prompt = pb.agent_harness_prompt_text(task, mode="lite", build_round=1, goal_mode=True, autoplay_demo=False,
+                                              shell_workspace=workspace, browser_broker_available=False,
+                                              completion_threshold_percent=target, progress_tools_available=True,
+                                              independent_review=False)
+        prompt, servers = prepare_builder_progress_prompt(prompt, run_dir=run, candidate=candidate, public=workspace.public,
+                                                          plugin_id=SERVED_AS_LOCAL_TOOLS, resume=False)
+        servers, pregenerate = list(servers), None
+        if option_on(options, "tripo_assets"):
+            from bench_builder.asset_pregen import prepare_asset_pregeneration
+            from bench_builder.tripo_tools import prepare_tripo_skill
 
-        require_video_agent_complete(task)
-    plugin = get_harness_plugin(LOCAL_TOOLS)
-    options = plugin.validate_options({**builder_options({}, features), **({"reconstruction_view": view} if view else {})})
-    spec = plugin.profile(runtime_engine=task.engine, model="", options=options)
-    profile = program_bench.AgentProfile(profile_id=spec.profile_id, display_name=spec.display_name, image=spec.image,
-                                         argv=spec.argv, enabled=True, runtime_engines=spec.runtime_engines)
-    captured: dict[str, Any] = {}
-    new_run_dir = program_bench._new_run_dir
-    patched = {"_run_lite_harness_plugin": _hand_over(captured), "_agent_workspace_lifecycle": _open_workspace,
-               "_new_run_dir": lambda root, task_id, _agent: new_run_dir(root, task_id, RUN_LABEL)}
-    kept = {key: getattr(program_bench, key) for key in patched}
-    try:
-        for key, value in patched.items():
-            setattr(program_bench, key, value)
-        with searched_gpu(True) as gpu:                  # replays and screenshots draw on the card found now
-            run = program_bench.run_agent_build(task, profile=profile, mode="lite", goal_mode=True, timeout_seconds=1800,
-                                                harness_plugin_id=LOCAL_TOOLS, harness_options=options,
-                                                completion_threshold_percent=target)
-    finally:
-        for key, value in kept.items():
-            setattr(program_bench, key, value)
-    if run.result.get("status") != "agent_complete" or not captured:
-        raise SystemExit("the build could not be prepared: " + "; ".join(map(str, run.result.get("diagnostics") or ["no reason given"])))
-    program_bench._write_json(run.result_path, {**run.result, "agent": {
-        **run.result["agent"], "name": "the agent that ran `recreate build`", "note": "no agent was started for this build"}})
-    return {"run": run.run_dir, "gl_backend": (gpu or {}).get("backend"), **captured}
+            prompt, tripo = prepare_tripo_skill(prompt, run_dir=run, candidate=candidate, plugin_id=SERVED_AS_LOCAL_TOOLS,
+                                                quality_profile="manifest")
+            servers += tripo
+            if tripo:
+                prompt, pregenerate = prepare_asset_pregeneration(
+                    prompt, run_dir=run, candidate=candidate, plugin_id=SERVED_AS_LOCAL_TOOLS, runs_root=pb.RUN_ROOT,
+                    fallback_game=task.task_id, quality_profile="manifest", original_characters=False)
+        prompt += BUILDER_DISCIPLINE
+        if option_on(options, "render_kit"):
+            from bench_builder.render_kit import prepare_render_kit
+
+            prompt = prepare_render_kit(prompt, candidate=candidate)
+        if option_on(options, "reconstruction") and engine == "webgame":
+            from bench_builder.reconstruction import prepare_reconstruction
+
+            prompt = prepare_reconstruction(prompt, run_dir=run, candidate=candidate, public=public_inputs, fresh=True,
+                                            figures=option_on(options, "tripo_assets"), view=view)
+        if replay_tools_enabled(options) and engine == "webgame":
+            prompt = _spatial(prompt, run, candidate)
+        if replay_tools_enabled(options):
+            from bench_builder.replay_compare_tools import prepare_replay_compare
+
+            prompt, replay = prepare_replay_compare(prompt, run_dir=run, candidate=candidate,
+                                                    plugin_id=SERVED_AS_LOCAL_TOOLS, engine=task.engine,
+                                                    align_videos=option_on(options, "align_videos"))
+            servers += replay
+        prompt_path.write_text(prompt, encoding="utf-8")
+        pb._reject_links(prompt_path, label="agent prompt")
+        _write_result(pb, task, run, run_id, options, target)
+        if pregenerate is not None:
+            footage.log("generating the Tripo models the contract lists (one to three minutes each)")
+            outcome = pregenerate(None)
+            if outcome.get("status") == "failed":
+                footage.log(f"Tripo pre-generation failed: {outcome.get('error')}")
+    servers = [*builder_video_mcp_servers(workspace.public, candidate / "verification" / "reference-frames"), *servers]
+    (run / "agent").mkdir(exist_ok=True)
+    (run / "agent" / SERVERS_FILE).write_text(json.dumps({"mcpServers": servers}, indent=2) + "\n", encoding="utf-8")
+    pb._write_json(run / "workspace-state.json", {"status": "open", "opened_at": _now()})
+    return {"run": run, "candidate": candidate, "prompt": prompt_path, "tools": [s["name"] for s in servers],
+            "gl_backend": (gpu or {}).get("backend")}
+
+
+def _spatial(prompt: str, run: Path, candidate: Path) -> str:
+    """The spatial helpers and, for gameplay, the measured space (program_bench.run_agent_build's own text)."""
+    from bench_builder.independent_review import _base_contract
+    from bench_builder.render_kit import install_spatial
+    from bench_builder.video_build_task import _space_lines
+
+    install_spatial(candidate)
+    prompt += (
+        "\n\n## Spatial helpers\n\n`lib/render-kit/spatial.js` (see `lib/render-kit/README.md`) places "
+        "cameras from measured rigs (`placeShotCamera`, `rigAt`), builds roads, frontage, vehicle "
+        "cabins and floor plans to contract dimensions (`buildRoad`, `buildFrontage`, `buildCabin`, "
+        "`buildRooms` with `resolveWalls` for collision) and publishes the scene probe "
+        "(`installSceneProbe`, `tagObject`) and a top-down capture (`installTopDownProbe`). "
+        "With the probe installed, every replay measures your camera and tagged objects against the "
+        "contract's camera rigs and reference boxes (`spatial` in the replay_compare report).\n")
+    if "## Space (build it to size" not in prompt:
+        try:
+            base = _base_contract(run)
+            measured = json.loads(base.read_text(encoding="utf-8-sig")) if base else {}
+        except (OSError, ValueError):
+            measured = {}
+        if isinstance(measured, dict) and (measured.get("places") or measured.get("player_camera")
+                                           or measured.get("rule_probes") or measured.get("wiki_research")):
+            prompt += "\n\n" + _space_lines(measured)
+    return prompt
+
+
+def _write_result(pb, task, run: Path, run_id: str, options: dict[str, str], target: int) -> None:
+    """The run's record, in the pipeline's shape (pages and the progress reader read it)."""
+    result = {
+        "schema_version": pb.SCHEMA_VERSION, "run_id": run_id, "task_id": task.task_id, "task_name": task.name,
+        "status": "open", "mode": "lite", "calibration_id": "", "display_name": "",
+        "build": {"round": 1, "continuation": False, "conversation_id": run_id, "goal_mode": True,
+                  "completion_threshold_percent": target, "autoplay_demo": False, "parent_run_id": "",
+                  "harness_options": dict(options)},
+        "agent": {"profile_id": RUN_LABEL, "name": "the agent that runs the skill",
+                  "note": "no agent is started for this build: the agent that ran `recreate build` builds it"},
+        "candidate": None, "scores": {"overall": 0.0, "components": pb._component_scores({})}, "diagnostics": [],
+        "artifacts": {"candidate": "candidate", "prompt": "prompt.md", "public_inputs": "public-inputs",
+                      "tool_servers": f"agent/{SERVERS_FILE}"},
+        "timestamps": {"started_at": _now()},
+    }
+    if task.development_inputs is not None:
+        result["development_inputs"] = json.loads((task.development_inputs / "inputs.json").read_text(encoding="utf-8"))
+    pb._write_json(run / pb.RESULT_NAME, result)
 
 
 def instructions(name: str, prepared: dict[str, Any], target: int) -> str:
@@ -156,10 +257,6 @@ def build(argv: list[str]) -> int:
     parser.add_argument("--no-render-kit", action="store_true", help="leave out the physically based render kit and its look fitting (on by default)")
     parser.add_argument("--target", type=int, default=100, help="the requirement pass target in percent (default 100)")
     args = parser.parse_args(argv)
-    data = load(args.name)
-    if data.get("status") != "analyzed" and not (data.get("build") or {}).get("run"):
-        raise SystemExit(f"{args.name} has no contract handed off yet (status: {data.get('status')}): "
-                         f"python -m recreate analyze {args.name}, then handoff")
     features = [*CORE_FEATURES, *(f for f, on in (("tripo_assets", args.tripo), ("render_kit", not args.no_render_kit),
                                                   ("reconstruction", bool(args.reconstruct))) if on)]
     prepared = prepare(args.name, features, view=args.reconstruct or "", target=args.target)

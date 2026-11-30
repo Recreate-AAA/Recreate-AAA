@@ -148,16 +148,16 @@ All of this is on without asking:
 ## Where the code comes from
 
 The pipeline is developed in gamedev-bench-builder, the benchmark's repository. `tools/sync_from_bench.py` takes
-its build pipeline from a commit there (video projects, the Video Agent, Agent Build, the harness the benchmark
-starts its agents with, the
-reconstruction, every workflow feature) and leaves out the rest of the benchmark: the web interface, evaluation
-and experiment management. Where the pipeline names something of evaluation, a stand-in of the same name is written
-that refuses to run. `upstream.json` records the commit and every file. Change those files upstream and sync again;
+its build pipeline from a commit there (video projects, the Video Agent's package, tools and contract, Agent
+Build's workspace, instructions and tools, the reconstruction, every workflow feature) and leaves out the rest of
+the benchmark: the web interface, evaluation, experiment management, and the harness that starts the benchmark's
+agents (acpx and the other harness plugins, the Video Agent's runners, the build jobs). Where the pipeline names
+something of evaluation or of the harness, a stand-in of the same name is written that refuses to run. `upstream.json` records the commit and every file. Change those files upstream and sync again;
 README, setup, `tools/`, `vendor/`, `recreate/` and the `recording-to-game` skill belong to this repository.
 
 ```sh
 uv run python tools/sync_from_bench.py ../gamedev-bench-builder --ref main --check
 ```
 
-`third_party/gamegym` is the replay backend; `harness_runtime/` the agent harness; `vendor/three` is three.js
+`third_party/gamegym` is the replay backend; `vendor/three` is three.js
 0.185.1 (MIT). `docs/media/` holds the logo, the promo film and the workflow figure shown above.

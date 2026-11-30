@@ -117,9 +117,9 @@ def test_original_inputs_are_checked_and_needed_for_the_reconstruction(tmp_path)
 
 
 def test_the_inputs_are_copied_into_the_task(tmp_path, monkeypatch):
-    from recreate import pipeline
+    from recreate import footage
 
-    monkeypatch.setattr(pipeline, "_task_root", lambda: tmp_path / "tasks")
+    monkeypatch.setattr(footage, "task_root", lambda: tmp_path / "tasks")
     write("demo", f'[footage]\nsource = "https://example.com/v"\ninputs = {json.dumps(str(SESSION))}\nbrief = "x"\n')
     project.save("demo", {"name": "demo", "task_id": "video-demo", "source": {"value": "https://example.com/v"}})
     target = config.attach_inputs("demo")

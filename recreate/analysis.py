@@ -3,46 +3,39 @@
     python -m recreate analyze NAME [--wiki] [--game-name TEXT] [--tripo] [--audit]
     python -m recreate handoff NAME
 
-``analyze`` prepares what the pipeline prepares for a Video Agent it starts (the package's Wiki research, the asset
-list and Wiki table it owes, the skill as this job gets it, the job's record) and writes ``work/NAME/ANALYZE.md``:
-what to do, with the pipeline's tools as commands. Whoever reads that file writes the contract. ``handoff`` is
-the pipeline's own completion check; when nothing is pending it marks the contract ready for the build.
+``analyze`` sets the package up as the pipeline does for an analysis (its Wiki research, the asset list and the
+Wiki table it owes, the skill as this recreation gets it) and writes ``work/NAME/ANALYZE.md``: what to do, with the
+pipeline's tools as commands. Whoever reads that file writes the contract. ``handoff`` runs the pipeline's own
+completion check; when nothing is pending it binds the contract to the task, where the build takes it from.
+
+What is chosen and done is kept in ``work/NAME/project.json`` under ``analysis``.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
+import shutil
+from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
+from recreate import footage
 from recreate.project import emit, folder, load, save
 
 INSTRUCTIONS = "ANALYZE.md"
+SKILL_FOLDER = "analysis"           # work/NAME/analysis/: the skill as this recreation gets it, and its provenance
 
 
-def _job(project):
-    from bench_builder import video_agent
-    from recreate import pipeline
-
-    job_id = pipeline._video_agent_job_id(project.task_id)
-    try:
-        return video_agent.load_video_agent_job(job_id)
-    except Exception:  # noqa: BLE001 - no job yet
-        return None
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def _skill(job) -> Path:
-    record = json.loads((job.run_dir / "instructions.json").read_text(encoding="utf-8"))
-    return Path(record["skill_directory"])
-
-
-def instructions(name: str, job, package) -> str:
+def instructions(name: str, skill: Path, package, wiki: bool) -> str:
     """What the reader of ANALYZE.md does: the Video Agent's task, with its tools as commands."""
     from bench_builder.asset_manifest import asset_manifest_pinned
 
-    skill = _skill(job)
-    wiki = bool(job.wiki.get("enabled"))
     tool = f"uv run python -m recreate tool {name}"
     sources = (
         f"Wiki research is on, and its results are part of the handoff: `wiki_research.systems` and "
@@ -89,8 +82,18 @@ Do not change the source videos or the records the tools keep (`samples/`, `wiki
 
     uv run python -m recreate handoff {name}
 
-It runs the same check, and marks the contract ready for the build.
+It runs the same check, and binds the contract to the task for the build.
 """
+
+
+def _skill(name: str, package) -> Path:
+    """The Video Agent's skill as this recreation gets it: without the asset-list and Wiki sections it does not owe."""
+    from bench_builder.video_agent_skill import SKILL_NAME, snapshot_skill
+
+    run = folder(name) / SKILL_FOLDER
+    shutil.rmtree(run / "skills" / SKILL_NAME, ignore_errors=True)        # a new choice of options gets a new copy
+    run.mkdir(parents=True, exist_ok=True)
+    return snapshot_skill(package.analysis_dir, run, run, native_codex=False).parent
 
 
 def analyze(argv: list[str]) -> int:
@@ -102,69 +105,102 @@ def analyze(argv: list[str]) -> int:
     parser.add_argument("--audit", action="store_true", help="contract audit at the handoff: the camera the inputs can reach")
     args = parser.parse_args(argv)
     from bench_builder import video_agent
-    from recreate import pipeline
+    from bench_builder.wiki_research import normalize_wiki_options, prepare_wiki_research
+    from bench_builder.workflow_features import normalize_features
 
-    data, project = pipeline._project(args.name)
-    package = pipeline._package(project)
-    features = tuple(f for f, on in (("contract_audit", args.audit), ("tripo_assets", args.tripo)) if on)
-    wiki = {"enabled": True, **({"game_name": args.game_name} if args.game_name else {})} if args.wiki else None
-    job = _job(project)
-    if job is None:                                   # the record and the package's settings, and nothing started
-        from recreate.building import LOCAL_TOOLS
-
-        job = video_agent._new_video_agent_job(
-            package, job_id=pipeline._video_agent_job_id(project.task_id), run_root=video_agent.VIDEO_AGENT_RUN_ROOT,
-            model="", timeout_seconds=3600, wiki=wiki, features=features,
-            harness_config={"id": "", "name": "the agent that runs the skill", "plugin_id": LOCAL_TOOLS, "model": None,
-                            "options": {}, "goal_mode": True, "timeout_seconds": 3600})
+    data, project = footage.video_project(args.name)
+    if (data.get("analysis") or {}).get("handed_off_at"):
+        raise SystemExit(f"{args.name}'s contract is handed off already; its build goes on from it "
+                         f"(python -m recreate build {args.name})")
+    package = footage.package(project)
+    features = normalize_features([f for f, on in (("contract_audit", args.audit), ("tripo_assets", args.tripo)) if on],
+                                  stage="video_agent")
+    wiki = normalize_wiki_options({"enabled": True, **({"game_name": args.game_name} if args.game_name else {})}
+                                  if args.wiki else None)
+    prepare_wiki_research(package.package_dir, wiki)
+    video_agent._bind_asset_manifest(package, "tripo_assets" in features)
+    video_agent._bind_wiki_systems(package, bool(wiki["enabled"]))
+    skill = _skill(args.name, package)
     file = folder(args.name) / INSTRUCTIONS
-    file.write_text(instructions(args.name, job, package), encoding="utf-8")
+    file.write_text(instructions(args.name, skill, package, bool(wiki["enabled"])), encoding="utf-8")
+    before = data.get("analysis") or {}
+    data["analysis"] = {"features": list(features), "wiki": dict(wiki) if wiki["enabled"] else None,
+                        "skill": str(skill), "started_at": before.get("started_at") or _now(), "updated_at": _now(),
+                        "handed_off_at": None}
     if data.get("status") in (None, "prepared"):
-        data.update(status="analyzing")
-    data["analysis"] = {"job_id": job.job_id, "wiki": dict(job.wiki) if job.wiki.get("enabled") else None,
-                        "features": list(job.features)}
+        data["status"] = "analyzing"
     save(args.name, data)
-    emit({"instructions": str(file), "contract": str(package.analysis_dir),
-          "features": list(job.features), "wiki": bool(job.wiki.get("enabled")),
+    emit({"instructions": str(file), "contract": str(package.analysis_dir), "features": list(features),
+          "wiki": bool(wiki["enabled"]),
           "next": f"read {file.name} and write the contract, then python -m recreate handoff {args.name}"})
     return 0
 
 
 def pending(name: str) -> list[str]:
     """What the contract still owes, as the pipeline checks it before a build may start."""
-    from bench_builder.program_bench import TASK_ROOT
     from bench_builder.video_agent_inventory import inventory_status
 
-    package = TASK_ROOT / load(name)["task_id"] / "video_agent"
+    package = footage.task_root() / load(name)["task_id"] / "video_agent"
     return [str(item) for item in inventory_status(package / "samples", package / "analysis")["pending"]]
+
+
+def bind(task, package) -> None:
+    """The handed-off contract in the task's manifest, where the build's preparation reads it: the documents and the
+    evidence folders the builder gets (as the pipeline's bind_video_agent_to_task writes them)."""
+    from bench_builder.program_bench import load_task
+    from bench_builder.video_agent import VIDEO_AGENT_DOCUMENT_NAMES, _atomic_write_text
+
+    root = task.package_dir.resolve()
+    relative = lambda path: Path(path).resolve().relative_to(root).as_posix()
+    documents = [relative(package.analysis_dir / n) for n in VIDEO_AGENT_DOCUMENT_NAMES if (package.analysis_dir / n).is_file()]
+    manifest = dict(task.manifest)
+    manifest["inputs"] = {**(manifest.get("inputs") or {}), "video_agent_documents": documents,
+                          "video_agent_evidence": [relative(package.package_dir / n) for n in ("overview", "samples")
+                                                   if (package.package_dir / n).is_dir()]}
+    manifest["requires_video_agent"] = True
+    manifest["video_agent"] = {"job_id": "", "status": "completed", "goal_status": "complete",
+                               "written_by": "the agent that ran the skill",
+                               "input_manifest": relative(package.manifest_path),
+                               "analysis_dir": relative(package.analysis_dir), "documents": documents}
+    _atomic_write_text(task.manifest_path, json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+    load_task(task.package_dir)                       # the manifest still reads as a task
 
 
 def handoff(argv: list[str]) -> int:
     if len(argv) != 1 or argv[0].startswith("-"):
         raise SystemExit("python -m recreate handoff NAME")
     name = argv[0]
-    from bench_builder import video_agent
-    from recreate import pipeline
+    from bench_builder.contract_audit import audit_video_agent_job
+    from bench_builder.program_bench import load_task
 
-    data, project = pipeline._project(name)
-    job = _job(project)
-    if job is None:
+    data, project = footage.video_project(name)
+    record = data.get("analysis") or {}
+    if not record:
         raise SystemExit(f"{name} has no analysis yet: python -m recreate analyze {name}")
     owed = pending(name)
     if owed:
         emit({"handoff": False, "pending": owed[:30], "more": max(0, len(owed) - 30),
               "next": "finish what is pending, then hand off again"})
         return 1
-    if job.status != "completed":
-        if "contract_audit" in job.features:
-            os.environ["GBB_CONTRACT_AUDIT"] = "checks"          # what is measured; reviewers are not started here
-            video_agent._audit_contract(job, job.job_id, job.run_dir.parent)
-        job = video_agent._replace_job(job, status="completed", goal_status="complete", worker_pid=None,
-                                       updated_at=video_agent._now(), message="The contract is written and checked")
-        video_agent._save_video_agent_job(job)
-    video_agent.sync_video_agent_task_binding(job)
+    package = footage.package(project)
+    if "contract_audit" in record.get("features", []):          # what is measured; the audit's reviewers are agents
+        audit_video_agent_job(SimpleNamespace(input_package=package.package_dir, analysis_dir=package.analysis_dir),
+                              mode="checks")
+    bind(load_task(project.package_dir), package)
+    record.update(handed_off_at=record.get("handed_off_at") or _now(), updated_at=_now())
+    data["analysis"] = record
     if not (data.get("build") or {}).get("run"):
-        data.update(status="analyzed")
-        save(name, data)
-    emit({"handoff": True, "contract": str(job.analysis_dir), "next": f"python -m recreate build {name}"})
+        data["status"] = "analyzed"
+    save(name, data)
+    emit({"handoff": True, "contract": str(package.analysis_dir), "next": f"python -m recreate build {name}"})
     return 0
+
+
+def state(name: str) -> dict[str, Any]:
+    """The analysis as the pages show it: ``not_started``, ``running`` (set up, not handed off) or ``completed``."""
+    data = load(name)
+    record = data.get("analysis") or {}
+    status = "completed" if record.get("handed_off_at") else "running" if record else "not_started"
+    return {"status": status, "handedOff": status == "completed", "features": list(record.get("features") or []),
+            "wiki": record.get("wiki") or {"enabled": False}, "startedAt": record.get("started_at") or "",
+            "updatedAt": record.get("updated_at") or ""}
