@@ -102,7 +102,7 @@ def test_the_video_agent_status_asks_for_the_timeline(tmp_path, monkeypatch):
 
 def test_the_inferred_session_is_prepared_like_a_recorded_one(tmp_path):
     from bench_builder.video_build_task import prepare_gameplay_task
-    from tests.video_tasks import CONTRACT, _video_task
+    from tests.test_video_build_task import CONTRACT, _video_task
 
     contract = {**CONTRACT, **GAMEPLAY, "shot_list": [], "input_timeline": TIMELINE}
     package = _video_task(tmp_path, contract)

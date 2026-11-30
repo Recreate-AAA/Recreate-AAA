@@ -93,7 +93,9 @@ CUT = (
 # Names lifted although no kept module imports them: what recreate/ needs to start a build the way experiments.start_build does.
 EXTRA_LIFT: dict[str, tuple[str, ...]] = {"bench_builder.authoring_repository": ("RepositoryIndexRecord",),
                                           # tests/conftest.py patches it for every test: its stand-in must exist
-                                          "bench_builder.harness_plugins.acpx": ("_claude_signed_out",)}
+                                          "bench_builder.harness_plugins.acpx": ("_claude_signed_out",),
+                                          # tests/test_builder_progress_tools.py imports them at the top (CARRIED_TESTS)
+                                          "bench_builder.harness_plugins": ("HarnessRunResult", "get_harness_plugin")}
 # Evaluation is not carried at all: where the pipeline names something of it (its benchmark runs, the judges), a stub of
 # the same name is written instead of the code. Importing works; calling one says evaluation is not here. Simple
 # constants keep their values.
@@ -103,6 +105,11 @@ STUBBED = ("bench_builder.evaluation", "bench_builder.lite_judge", "bench_builde
 SKILLS = ("skills/video-to-game-understanding/", "skills/tripo3d/", "skills/builder-progress/")
 VENDOR = ("third_party/gamegym/", "third_party/gamegym.vendor.json", "third_party/gamegym-patches/")
 TEST_SUPPORT = ("tests/conftest.py", "tests/fixtures/")
+# Test files carried although some of their tests reach the harness, which is not here: the rest test kept code
+# (preparing a video project and a build's draft, the review, the progress tools, Tripo pre-generation, the replay
+# clock). Their harness tests are deselected by name in pyproject.toml.
+CARRIED_TESTS = ("tests/test_video_recreation.py", "tests/test_video_build_task.py", "tests/test_independent_review.py",
+                 "tests/test_builder_progress_tools.py", "tests/test_asset_pregen.py", "tests/test_replay_clock.py")
 # Tests of the benchmark itself that only look like ours: the container recipes (containers/ is not here) and the
 # evaluation's taxonomy wiring (its fixture runs the evaluation's own tests).
 EXCLUDE = ("tests/test_container_recipes.py", "tests/test_runtime_bootstrap.py", "tests/test_taxonomy_judge_wiring.py", "tests/fixtures/taxonomy_judge_wiring.py")
@@ -110,7 +117,7 @@ EXCLUDE = ("tests/test_container_recipes.py", "tests/test_runtime_bootstrap.py",
 OWNED = ("README.md", "README_zh.md", "pyproject.toml", "uv.lock", "setup.sh", "setup.ps1", ".gitignore", ".gitattributes",
          "tools/", "vendor/", "recreate/", "skills/recording-to-game/",
          "bench_builder/self_check.py", "tests/test_self_check.py",
-         "bench_builder/inferred_input.py", "tests/test_inferred_input.py", "tests/video_tasks.py")
+         "bench_builder/inferred_input.py", "tests/test_inferred_input.py")
 # Synced files that carry RecreateAAA's own changes (the Wiki checklist, inputs read from footage without a
 # recorded trace, and the build's own checks: see bench_builder/self_check.py and inferred_input.py): never copied
 # over. When upstream changes one, the sync names it and the change is merged by hand.
@@ -119,7 +126,8 @@ LOCAL = ("bench_builder/wiki_systems.py", "bench_builder/builder_progress.py", "
          "bench_builder/builder_progress_tools.py", "bench_builder/tripo_tools.py",     # their tools go to own-agent builds
          "tests/test_wiki_systems.py", "tests/test_replay_compare_tools.py",
          "tests/test_video_agent_inventory.py", "tests/test_wiki_evidence.py", "tests/test_source_evidence_io.py",
-         "tests/test_fast_verification.py", "tests/test_tripo_tools.py")
+         "tests/test_fast_verification.py", "tests/test_tripo_tools.py",
+         "tests/test_asset_pregen.py", "tests/test_builder_progress_tools.py", "tests/test_independent_review.py")
 # Kept code names other files of the repository in string literals (a worker started by its path, a page, a table):
 # those under these folders come along.
 REFERENCED_UNDER = ("bench_builder/", "scripts/")
@@ -316,7 +324,7 @@ def wanted_tests(root: Path, known: dict[str, Path], kept: set[str], lifted: dic
                 if sub and sub != target and (is_cut(sub) or sub not in kept):
                     ok = False
         own_ok[stem], siblings[stem] = ok, near & local.keys()
-    eligible = {stem for stem, ok in own_ok.items() if ok}
+    eligible = {stem for stem, ok in own_ok.items() if ok or f"tests/{stem}.py" in CARRIED_TESTS}
     while True:                                     # a file whose sibling is not eligible is not eligible either
         dropped = {stem for stem in eligible if not siblings[stem] <= eligible}
         if not dropped:

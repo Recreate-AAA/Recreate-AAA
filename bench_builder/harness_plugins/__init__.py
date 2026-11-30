@@ -14,4 +14,5 @@ class _NotCarried:
 HarnessMetricsUpdate = _NotCarried('HarnessMetricsUpdate')
 HarnessPluginError = _NotCarried('HarnessPluginError')
 HarnessRunRequest = _NotCarried('HarnessRunRequest')
+HarnessRunResult = _NotCarried('HarnessRunResult')
 get_harness_plugin = _NotCarried('get_harness_plugin')
