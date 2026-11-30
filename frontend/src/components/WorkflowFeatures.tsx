@@ -8,7 +8,8 @@ type Feature = { id: string; label: string; stages: WorkflowStage[]; description
 export const ALIGN_VIDEOS_HELP = 'On: wait until the build has loaded, then replay frame by frame on the reference’s clock from input time 0, so both videos show the same input moment in every frame (slower). Off: replay on a fixed-step clock from two frames after the page is ready, which gives the same game on any machine and runs faster.'
 
 // Mirrors bench_builder/workflow_features.py, as `recreate analyze` and `recreate build` offer them: the pipeline's
-// strict completion and no-network options start reviewers or need a particular harness, so they are not here.
+// no-network option needs a particular harness, so it is not here. Strict completion's reviewers are the subagents
+// of the agent that runs the build (`recreate review`).
 export const WORKFLOW_FEATURES: Feature[] = [
   { id: 'contract_audit', label: 'Contract audit', stages: ['video_agent'], description: {
     video_agent: 'After the analysis, label each requirement clear, weak or not visible from its frames and measure how much of the camera the recorded inputs explain.',
@@ -19,6 +20,9 @@ export const WORKFLOW_FEATURES: Feature[] = [
   } },
   { id: 'replay_tools', label: 'Replay comparison tools', stages: ['builder'], fixed: true, description: {
     builder: 'replay_compare, beat_timeline and grade_match: replay against the reference, check story beats and fit a colour grade.',
+  } },
+  { id: 'strict_completion', label: 'Strict completion', stages: ['builder'], description: {
+    builder: 'Fresh reviewers decide when the build is complete, not the builder’s own record: subagents of your agent that never saw its notes replay the build beside the footage, read every comparison sheet and grade every requirement (recreate review). Best with Contract audit ticked for the analysis, which leaves out what the footage cannot show. Costs your agent’s tokens for each review.',
   } },
   { id: 'align_videos', label: 'Align videos', stages: ['builder'], fixed: true, description: {
     builder: `${ALIGN_VIDEOS_HELP} Applies to the build’s own replays (replay_compare).`,
@@ -91,6 +95,7 @@ export function builderFeaturesFromOptions(options: Record<string, string> = {})
   const on = (key: string) => (options[key] ?? '').trim().toLowerCase() === 'on'
   return normalizeWorkflowFeatures('builder', [
     ...(on('tripo_assets') ? ['tripo_assets'] : []), ...(on('replay_tools') ? ['replay_tools'] : []),
+    ...(on('independent_review') ? ['strict_completion'] : []),
     ...(on('align_videos') ? ['align_videos'] : []), ...(on('render_kit') ? ['render_kit'] : []),
     ...(on('search_gpu') ? ['search_gpu'] : []), ...(on('reconstruction') ? ['reconstruction'] : []),
   ])

@@ -31,14 +31,22 @@ it('builds by default as recreate build does: replays, aligned, on the graphics 
 
 it('offers no option the recreate commands cannot do', () => {
   render(<Harness stage="builder" />)
-  expect(screen.queryByLabelText(/Strict completion/)).toBeNull()
   expect(screen.queryByLabelText(/No network access/)).toBeNull()
   fireEvent.change(screen.getByLabelText('Workflow configuration'), { target: { value: 'full' } })
-  expect(selected()).toBe('tripo_assets,replay_tools,align_videos,render_kit,search_gpu')
+  expect(selected()).toBe('tripo_assets,replay_tools,strict_completion,align_videos,render_kit,search_gpu')
+})
+
+it('turns strict completion on for a build, off by default', () => {
+  render(<Harness stage="builder" />)
+  const strict = screen.getByLabelText(/Strict completion/) as HTMLInputElement
+  expect(strict.checked).toBe(false)
+  fireEvent.click(strict)
+  expect(selected()).toBe('replay_tools,strict_completion,align_videos,render_kit,search_gpu')
 })
 
 it('reads the builder features back from harness options', () => {
   expect(builderFeaturesFromOptions({ tripo_assets: 'off', render_kit: 'on' }))
     .toEqual(['replay_tools', 'align_videos', 'render_kit', 'search_gpu'])
   expect(builderFeaturesFromOptions({ reconstruction: 'on' })).toEqual(['replay_tools', 'align_videos', 'search_gpu', 'reconstruction'])
+  expect(builderFeaturesFromOptions({ independent_review: 'on' })).toEqual(['replay_tools', 'strict_completion', 'align_videos', 'search_gpu'])
 })

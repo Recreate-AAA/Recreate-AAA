@@ -207,6 +207,13 @@ def test_a_strict_handoff_has_subagents_mark_what_the_footage_cannot_show(tmp_pa
         package_dir=folder, manifest_path=folder / "input-manifest.json", overview_dir=folder, analysis_dir=folder), False, True)
 
 
+def test_the_build_page_turns_strict_completion_on():
+    from recreate import web
+
+    assert "build demo --review" in web._build_command("demo", ["replay_tools", "strict_completion", "render_kit"], 90)
+    assert "--review" not in web._build_command("demo", ["replay_tools", "render_kit"], 90)
+
+
 def test_review_is_an_option_of_the_file_and_of_build(tmp_path):
     settings = {"footage": dict(config.DEFAULTS["footage"]), "options": {**config.DEFAULTS["options"], "review": True}}
     assert "--review" in config._flags("build", "demo", settings)
