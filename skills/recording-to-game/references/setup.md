@@ -1,0 +1,83 @@
+# Setup: everything decided before anything runs
+
+Setup ends with one file, `work/NAME/recreate.toml`, that holds the footage and every choice about the build, and
+with `check` saying the file and the machine are ready. Nothing is analysed or built before that.
+
+**A file instead of the questions.** A user who hands you a filled `recreate.toml` has answered already: put it at
+`work/NAME/recreate.toml`, run step 5, and ask only about what `check` lists. The same file runs the same
+recreation again on another machine.
+
+Run every command from the repository root as `uv run python -m recreate ...`.
+
+## 1. The machine
+
+`doctor` says what this machine can do. Tell the user in a sentence or two; what is missing is theirs to install or
+sign in to, so name the step and wait.
+
+| `doctor` says | What the user does |
+|---|---|
+| `ffmpeg`, `ffprobe`, `node`, `npx` not on PATH | install FFmpeg and Node.js |
+| `three.js`, `browser` | run `setup.sh` (`setup.ps1` on Windows) |
+| `Tripo key` | put the key in `TRIPO_API_KEY` or `~/.config/gamedevbench/tripo.env`, only for Tripo models |
+| `CV runtime` | run setup with `--cv` (`-Cv` on Windows): camera measurements, depth, the reconstruction |
+| `splat trainer`, `graphics card for replays` | only for the reconstruction: [reconstruction-setup](reconstruction-setup.md) |
+
+Step 5's `check` names exactly what the chosen settings still need, each with what to do about it.
+
+## 2. The file
+
+Ask for a short name (letters, digits, dashes), then `init NAME`. It writes `work/NAME/recreate.toml` with every
+setting at its default and a comment on each. Write each answer below into the file as you get it; the file is what
+runs, not your memory of the conversation.
+
+## 3. The footage
+
+One message (use your question tool where you have one). Each answer has its place in `[footage]`:
+
+| Ask | Setting | Notes |
+|---|---|---|
+| Which footage | `source` | a YouTube, Bilibili or direct video link, or a video file. Only footage they own or may use: the game is made from it |
+| Which part | `start`, `end` | seconds. 20 seconds to 3 minutes of continuous play builds best; cutscenes in the part become cutscenes in the game |
+| Do they have the original inputs | `inputs` | the keys, mouse or gamepad recorded with this footage: a recording folder with `recording.mp4`, `input.jsonl` and `session_metadata.json`, as GameGym records it |
+| What they want from it | `brief` | one sentence ("the boss fight", "the chase as a playable level"); the analysis reads it as the brief |
+
+The inputs question has two answers:
+
+- **Yes, here they are.** Write the folder into `inputs`; they are used as they are. The camera, the controls and
+  their timing are measured from them instead of read off the pictures, builds are replayed with the same inputs
+  against the footage, and the reconstruction becomes possible ([reconstruction](reconstruction.md)).
+- **No.** Leave `inputs` empty: the inputs are to be read from the footage during the analysis. Until that is in
+  the pipeline, a build without inputs is not replayed against the footage, so the features that need a replay
+  (below) do nothing for it.
+
+Then `prepare NAME`: it fetches the part, makes the reference frames and says the title and length it found. Look
+at the footage yourself before recommending anything:
+
+    uv run python -m recreate look NAME sample_frames '{"video": "video-0001", "start_seconds": 0, "end_seconds": END, "count": 6, "height": 360}'
+
+## 4. The options
+
+Ask once, with your recommendation for this footage, and write the answers into `[options]`. What is on by
+default is not a question; [workflow](workflow.md#features) lists it.
+
+| Option | Setting | What it adds | What it costs or needs |
+|---|---|---|---|
+| Wiki research | `wiki`, `game_name` | the game's documented rules, numbers and maps in the contract | network access; a longer analysis |
+| Tripo models | `tripo` | characters, weapons, vehicles and props as textured 3D models with preset animations | Tripo credits (tens per model); a Tripo key |
+| Reconstruction | `reconstruct = "first"` or `"third"` | the place itself, as Gaussian splats made from the footage | the original inputs, the CV runtime, a splat trainer, a graphics card; half an hour before the first turn |
+| Strict completion | `review` | fresh reviewers judge every requirement on replays, instead of the builder's own checks | the reviewers' tokens every round; a recording to replay |
+| Contract audit | `audit` | reviewers mark what the footage cannot show, before the build | the reviewers' tokens |
+| How complete | `target` | the share of requirements that must pass for the build to count as complete | default 100 |
+
+Recommend from what you saw: a named game with documented rules wants Wiki research; people, weapons or vehicles
+close to the camera want Tripo models; a recording with inputs in first or third person wants the reconstruction.
+Say what each chosen option will cost before the user agrees to it.
+
+## 5. Ready
+
+`check NAME` reads the file and the machine together. `problems` are settings to fix in the file; `machine` is
+what the user still has to install or sign in to for these settings. Go round until it says `ready`, then show the
+user the file's settings in a few lines and get their go-ahead: a recreation spends hours and tokens and, with
+the options above, credits and reviewers' tokens.
+
+Then [run it](running.md).

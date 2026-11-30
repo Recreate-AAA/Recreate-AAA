@@ -91,21 +91,38 @@ them.
 ## Use
 
 Open this folder with your coding agent and say what you want, for example "recreate this gameplay video as a
-game: <link>". The `recording-to-game` skill takes it from there: it asks which part, whether you have the
-original inputs and what you want from it, lets
-you choose the options, runs and follows the pipeline, and hands over `work/NAME/delivery/` with the game, a
-report of its checks and pictures of the game beside the footage.
+game: <link>". The `recording-to-game` skill takes it from there. Its setup asks which part, whether you have the
+original inputs, what you want from it and which options, and writes every answer into one file,
+`work/NAME/recreate.toml`. Then it runs the stages from that file and hands over `work/NAME/delivery/` with the
+game, a report of its checks and pictures of the game beside the footage.
 
-The commands it runs are yours too:
+The file is yours too: fill it in yourself and the questions are answered, and the same file runs the same
+recreation again. So are the commands:
 
 ```sh
-uv run python -m recreate doctor                                   # what this machine can do
-uv run python -m recreate prepare LINK_OR_FILE --name demo --start 10 --end 70 --brief "the chase as a level"
-uv run python -m recreate analyze demo --wiki --game-name "..."    # the Video Agent's contract
-uv run python -m recreate build demo --tripo                       # Agent Build
-uv run python -m recreate status demo                              # where it is
-uv run python -m recreate continue demo                            # another round, when it stopped short
-uv run python -m recreate deliver demo                             # checks, then work/demo/delivery/
+uv run python -m recreate doctor            # what this machine can do
+uv run python -m recreate init demo         # work/demo/recreate.toml: the footage and every option, with defaults
+uv run python -m recreate check demo        # what the file and this machine still lack
+uv run python -m recreate prepare demo      # fetch the part, sample the reference frames
+uv run python -m recreate analyze demo      # the Video Agent's contract
+uv run python -m recreate build demo        # Agent Build
+uv run python -m recreate status demo       # where it is
+uv run python -m recreate continue demo     # another round, when it stopped short
+uv run python -m recreate deliver demo      # checks, then work/demo/delivery/
+```
+
+```toml
+[footage]
+source = "https://www.youtube.com/watch?v=..."
+start = 10
+end = 70
+inputs = ""            # a recording folder with the original inputs, when you have them
+brief = "the chase as a playable level"
+
+[options]
+wiki = true            # the game's documented rules, numbers and maps in the contract
+game_name = "..."
+tripo = true           # 3D models for characters, weapons, vehicles and props
 ```
 
 With no options this is the benchmark pipeline's default run, plus what costs nothing and only helps. All of
@@ -125,7 +142,7 @@ this is on without asking:
 |---|---|
 | `video-to-game-understanding` | What the Video Agent follows to write the contract |
 | `builder-progress`, `tripo3d` | What the builder is given: its progress tool, and Tripo models when that option is on |
-| `recording-to-game` | The one entry: the whole way from a video or a recording to a checked game, with the user, and the Gaussian-splat reconstruction in depth |
+| `recording-to-game` | The one entry: setup with the user into `recreate.toml`, the stages from a video or a recording to a checked game, the workflow and its features as context, and the Gaussian-splat reconstruction in depth |
 
 ## Where the code comes from
 
