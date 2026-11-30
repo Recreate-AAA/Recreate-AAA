@@ -69,7 +69,7 @@ def check(gpu: bool = True) -> dict:
     checks["CV runtime"] = {"ok": cv_ok, "why": "" if cv_ok else "run setup with --cv (-Cv on Windows)"}
     trainer = os.environ.get("GBB_SPLAT_TRAINER") or os.environ.get("GBB_SPLAT_REMOTE") or shutil.which("brush") or shutil.which("brush_app")
     checks["splat trainer"] = {"ok": bool(trainer), "why": "" if trainer else
-                               "no trainer: install Brush, or set GBB_SPLAT_TRAINER / GBB_SPLAT_REMOTE (skills/recording-to-game/setup.md)"}
+                               "no trainer: install Brush, or set GBB_SPLAT_TRAINER / GBB_SPLAT_REMOTE (skills/recording-to-game/references/reconstruction-setup.md)"}
     checks["geometry model (videos without inputs)"] = {"ok": bool(os.environ.get("GBB_SPLAT_GEOMETRY")),
                                                         "why": "" if os.environ.get("GBB_SPLAT_GEOMETRY") else "GBB_SPLAT_GEOMETRY is not set: a video without inputs is built without a measured camera"}
     from bench_builder import tripo_tools
