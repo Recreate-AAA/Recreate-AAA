@@ -16,6 +16,9 @@ COMMANDS = {
     "tool": ("recreate.tools", "main"),
     "status": ("recreate.building", "status"),
     "deliver": ("recreate.deliver", "main"),
+    "wait": ("recreate.inbox", "wait"),               # what the page asks the agent to do (recreate/inbox.py)
+    "inbox": ("recreate.inbox", "inbox"),
+    "done": ("recreate.inbox", "done"),
 }
 
 
