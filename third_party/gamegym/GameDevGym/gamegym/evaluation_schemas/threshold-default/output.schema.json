@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["recreated_within_threshold", "categories", "reason"],
+  "properties": {
+    "recreated_within_threshold": {"type": "boolean"},
+    "categories": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["visual", "semantic", "gameplay"],
+      "properties": {
+        "visual": {"$ref": "#/$defs/category"},
+        "semantic": {"$ref": "#/$defs/category"},
+        "gameplay": {"$ref": "#/$defs/category"}
+      }
+    },
+    "reason": {"type": "string", "pattern": "\\S"}
+  },
+  "$defs": {
+    "category": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sufficiently_similar", "reason"],
+      "properties": {
+        "sufficiently_similar": {"type": "boolean"},
+        "reason": {"type": "string", "pattern": "\\S"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "categories": {
+            "properties": {
+              "visual": {"properties": {"sufficiently_similar": {"const": true}}},
+              "semantic": {"properties": {"sufficiently_similar": {"const": true}}},
+              "gameplay": {"properties": {"sufficiently_similar": {"const": true}}}
+            }
+          }
+        }
+      },
+      "then": {"properties": {"recreated_within_threshold": {"const": true}}},
+      "else": {"properties": {"recreated_within_threshold": {"const": false}}}
+    }
+  ]
+}

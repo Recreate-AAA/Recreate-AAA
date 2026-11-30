@@ -1,0 +1,6 @@
+{
+  "version": "gamegym.evaluation_schema.v1",
+  "name": "threshold-default",
+  "prompt": "prompt.md",
+  "output_schema": "output.schema.json"
+}

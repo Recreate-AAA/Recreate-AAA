@@ -1,0 +1,18 @@
+# Persistent runtime state stays at the repository root.
+/runs/
+/recordings/
+/experiment_data/
+/reference_repo/
+
+# Retained local artifacts from the pre-GameDevGym root layout.
+.DS_Store
+/.venv/
+/__pycache__/
+/evaluation/
+/example_gdbench_task/
+/gamegym.egg-info/
+/gamegym_cli/
+/gameplayrecorder/
+/output/
+/tasks/
+/tests/

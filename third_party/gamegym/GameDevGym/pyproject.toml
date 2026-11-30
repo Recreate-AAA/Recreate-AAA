@@ -1,0 +1,31 @@
+[project]
+name = "gamegym"
+version = "0.2.0"
+description = "Browser-based recording and evaluation utilities for GameGym."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "jsonschema>=4.23",
+    "numpy>=2.0",
+    "pillow>=10.0",
+    "playwright==1.62.0",
+]
+
+[project.scripts]
+gamegym = "gamegym_cli.parser:main"
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.uv]
+package = true
+
+[tool.setuptools]
+py-modules = ["cli"]
+
+[tool.setuptools.packages.find]
+include = ["gamegym*", "evaluation*"]
+
+[tool.setuptools.package-data]
+gamegym = ["evaluation_schemas/*/*.json", "evaluation_schemas/*/*.md"]

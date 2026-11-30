@@ -1,0 +1,7 @@
+# LF everywhere: the shell scripts run on the GPU machine, and synced files keep upstream's bytes.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.glb binary
+*.bin binary

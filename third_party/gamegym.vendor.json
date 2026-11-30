@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/treefds/gamegym",
+  "branch": "main",
+  "revision": "4aa06258e09766d8ea7970b0a93489ea1a36db6c",
+  "patches": {
+    "0001-record-late-input-time.patch": "065630793477373cb8b796e2d89d52b34384ed9b9fa8537a61ebad4381fdf3f2"
+  }
+}

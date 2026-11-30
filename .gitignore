@@ -1,0 +1,15 @@
+# Environments and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Everything a run makes: places, builds, replays, the CV runtime, the three.js the scripts copy from
+runs/
+
+# Written by setup from skills/
+.claude/skills/
+.agents/skills/
+
+# Your own machine's GPU settings (made from scripts/splat/gpu.env.example)
+gpu.env

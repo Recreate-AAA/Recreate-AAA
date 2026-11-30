@@ -1,0 +1,37 @@
+diff --git a/GameDevGym/gamegym/browser.py b/GameDevGym/gamegym/browser.py
+index b00449b..92288a0 100644
+--- a/GameDevGym/gamegym/browser.py
++++ b/GameDevGym/gamegym/browser.py
+@@ -1228,7 +1228,7 @@ REPLAY_SCHEDULER = r'''
+     const state = {events, index:0, start:performance.now(), done:false, stopped:false,
+       heldKeys:new Map(), heldButtons:new Map(), pointerLocked:false,
+       useGodotBridge:!!useGodotBridge, counts:{}, sum_dx:0, sum_dy:0,
+-      maxEventLatenessNs:0, maxFrameIntervalNs:0, lastFrameNow:null,
++      maxEventLatenessNs:0, worstEventTimeNs:null, eventsOver33Ms:0, maxFrameIntervalNs:0, lastFrameNow:null,
+       physicsTicksPerSecond:Number(options.physicsTicksPerSecond || 60),
+       durationTick:Number(options.durationTick || 0)};
+     window.__gamegymReplayState = state;
+@@ -1237,8 +1237,13 @@ REPLAY_SCHEDULER = r'''
+     window.__gamegymGodotReplayTimeline = [];
+     const dispatch = (event, elapsedNs) => {
+       state.counts[event.event] = (state.counts[event.event] || 0) + 1;
+-      state.maxEventLatenessNs = Math.max(state.maxEventLatenessNs,
+-        Math.max(0, elapsedNs - Number(event.time_ns || 0)));
++      const scheduledNs = Number(event.time_ns || 0);
++      const latenessNs = Math.max(0, elapsedNs - scheduledNs);
++      if (latenessNs > 1e9 / 30) state.eventsOver33Ms++;
++      if (latenessNs > state.maxEventLatenessNs) {
++        state.maxEventLatenessNs = latenessNs;
++        state.worstEventTimeNs = scheduledNs;
++      }
+       if (event.event === "key_press") state.heldKeys.set(event.code || event.key, event);
+       if (event.event === "key_release") state.heldKeys.delete(event.code || event.key);
+       if (event.event === "mouse_press") state.heldButtons.set(event.button || 0, event);
+@@ -1328,6 +1333,7 @@ REPLAY_SCHEDULER = r'''
+       released_key_count:state.heldKeys.size, released_button_count:state.heldButtons.size,
+       released_pointer_lock:state.pointerLocked,
+       max_event_lateness_ns:state.maxEventLatenessNs,
++      worst_event_time_ns:state.worstEventTimeNs, events_over_33ms:state.eventsOver33Ms,
+       max_frame_interval_ns:state.maxFrameIntervalNs,
+       stop_performance_ms:performance.now()};
+     state.heldKeys.clear(); state.heldButtons.clear(); state.pointerLocked = false;
