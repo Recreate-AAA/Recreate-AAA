@@ -67,7 +67,9 @@ def test_the_pipeline_still_has_the_steps_the_build_preparation_calls():
             "independent_review"} <= set(inspect.signature(pb.agent_harness_prompt_text).parameters)
     for prepare in (prepare_builder_progress_prompt, prepare_tripo_skill, prepare_asset_pregeneration, prepare_replay_compare):
         assert "plugin_id" in inspect.signature(prepare).parameters
-    assert building.SERVED_AS_LOCAL_TOOLS in LOCAL_BUILDER_PROGRESS_HARNESSES and building.SERVED_AS_LOCAL_TOOLS in TRIPO_HARNESSES
+    assert LOCAL_BUILDER_PROGRESS_HARNESSES == TRIPO_HARNESSES == {building.RUN_LABEL}
+    source = inspect.getsource(prepare_replay_compare)
+    assert f'plugin_id != "{building.RUN_LABEL}"' in source and '"acpx"' not in source
     assert {"run_dir", "candidate", "public", "fresh", "figures", "view"} <= set(inspect.signature(prepare_reconstruction).parameters)
 
 

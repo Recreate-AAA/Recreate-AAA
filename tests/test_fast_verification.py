@@ -425,28 +425,28 @@ def test_mcp_server_exposes_the_beat_timeline(tmp_path):
 
 def test_prompt_asks_for_beats_and_checkpoint_restores(tmp_path):
     run, candidate = _run(tmp_path)
-    prompt, servers = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="acpx",
+    prompt, servers = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="own-agent",
                                                 engine="webgame")
     assert "window.__gameBeats" in prompt and "first_missed_beat" in prompt and "beat_timeline" in prompt
     assert "reference_checkpoints" in prompt and "segments: true" in prompt and "authoritative" in prompt
     assert [server["name"] for server in servers] == ["reference_replay"]
     (run / "public-inputs" / "video_agent" / "analysis" / "game_design.json").write_text(json.dumps(
         {"observable_requirements": [{"id": "r1"}]}))
-    prompt, _ = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="acpx", engine="webgame")
+    prompt, _ = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="own-agent", engine="webgame")
     assert "window.__gameBeats" in prompt and "reference_checkpoints" not in prompt
     # A malformed contract never blocks the build launch or a replay.
     (run / "public-inputs" / "video_agent" / "analysis" / "game_design.json").write_text(json.dumps(
         {"input_videos": {"id": "v"}, "observable_requirements": [
             {"id": "r1", "category": "gameplay", "evaluation_unit": "event", "priority": "critical",
              "evidence_refs": ["ev.t1.0"], "expected_observations": 5}]}))
-    prompt, _ = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="acpx", engine="webgame")
+    prompt, _ = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="own-agent", engine="webgame")
     assert "reference_checkpoints" not in prompt
     timeline = rc.ReplayCompareService(run, candidate, runner=FixtureBrowser()).beat_timeline()
     assert timeline["beats"] == [] and "TypeError" in timeline["notes"][0]
     (run / "public-inputs" / "video_agent" / "analysis" / "game_design.json").write_text(json.dumps(
         {"observable_requirements": 5, "reference_checkpoints": "cp"}))
     (run / "requirement_additions.json").write_text(json.dumps({"base_contract_sha256": "x", "revisions": 5}))
-    prompt, _ = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="acpx", engine="webgame")
+    prompt, _ = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="own-agent", engine="webgame")
     assert "window.__gameBeats" in prompt and rc.beat_timeline_for(run)["beats"] == []
 
 

@@ -116,8 +116,10 @@ OWNED = ("README.md", "README_zh.md", "pyproject.toml", "uv.lock", "setup.sh", "
 # over. When upstream changes one, the sync names it and the change is merged by hand.
 LOCAL = ("bench_builder/wiki_systems.py", "bench_builder/builder_progress.py", "bench_builder/replay_compare_tools.py",
          "bench_builder/video_build_task.py", "bench_builder/video_agent_inventory.py",
+         "bench_builder/builder_progress_tools.py", "bench_builder/tripo_tools.py",     # their tools go to own-agent builds
          "tests/test_wiki_systems.py", "tests/test_replay_compare_tools.py",
-         "tests/test_video_agent_inventory.py", "tests/test_wiki_evidence.py", "tests/test_source_evidence_io.py")
+         "tests/test_video_agent_inventory.py", "tests/test_wiki_evidence.py", "tests/test_source_evidence_io.py",
+         "tests/test_fast_verification.py", "tests/test_tripo_tools.py")
 # Kept code names other files of the repository in string literals (a worker started by its path, a page, a table):
 # those under these folders come along.
 REFERENCED_UNDER = ("bench_builder/", "scripts/")

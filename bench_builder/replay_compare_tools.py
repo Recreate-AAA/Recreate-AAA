@@ -1460,7 +1460,7 @@ def _clock_instructions() -> str:
 def prepare_replay_compare(prompt: str, *, run_dir: Path, candidate: Path, plugin_id: str, engine: str,
                            align_videos: bool = False) -> tuple[str, tuple[dict[str, Any], ...]]:
     """Bind the tool for local MCP harnesses when the run has a public input trace."""
-    if plugin_id != "acpx" or engine != "webgame" or not recording_sessions(run_dir):
+    if plugin_id != "own-agent" or engine != "webgame" or not recording_sessions(run_dir):   # RecreateAAA's builds
         return prompt, ()
     from bench_builder.evaluation.sessions import replay_clock_hz
 

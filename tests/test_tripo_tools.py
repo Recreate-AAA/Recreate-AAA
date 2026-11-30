@@ -185,12 +185,12 @@ def test_skill_is_installed_and_bound_without_credentials(tmp_path, monkeypatch)
     candidate = tmp_path / "candidate"
     candidate.mkdir()
     monkeypatch.setattr(tripo, "tripo_configured", lambda: False)
-    prompt, servers = tripo.prepare_tripo_skill("P", run_dir=tmp_path, candidate=candidate, plugin_id="acpx")
+    prompt, servers = tripo.prepare_tripo_skill("P", run_dir=tmp_path, candidate=candidate, plugin_id="own-agent")
     assert (prompt, servers) == ("P", ())
 
     monkeypatch.setattr(tripo, "tripo_configured", lambda: True)
     monkeypatch.setenv("TRIPO_API_KEY", "tsk_secret_value")
-    prompt, servers = tripo.prepare_tripo_skill("P", run_dir=tmp_path, candidate=candidate, plugin_id="acpx")
+    prompt, servers = tripo.prepare_tripo_skill("P", run_dir=tmp_path, candidate=candidate, plugin_id="own-agent")
     assert "mcp__tripo3d__tripo_" in prompt and ".claude/skills/tripo3d/SKILL.md" in prompt
     assert (candidate / ".claude/skills/tripo3d/SKILL.md").is_file()
     assert (candidate / ".agents/skills/tripo3d/SKILL.md").is_file()

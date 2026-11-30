@@ -104,14 +104,14 @@ def test_replay_tool_is_bound_only_for_local_web_runs_with_a_trace(tmp_path):
     candidate = tmp_path / "candidate"
     candidate.mkdir()
     run = tmp_path / "run"
-    assert rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="acpx", engine="webgame") == ("P", ())
+    assert rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="own-agent", engine="webgame") == ("P", ())
     _session(tmp_path)
-    prompt, servers = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="acpx", engine="webgame")
+    prompt, servers = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="own-agent", engine="webgame")
     assert "mcp__reference_replay__replay_compare" in prompt and "node_modules" in prompt
     assert "mcp__reference_replay__replay_result" in prompt
     assert "mcp__reference_replay__grade_match" in prompt and "LUTPass" in prompt and "OutputPass" in prompt
     assert [server["name"] for server in servers] == ["reference_replay"]
-    assert rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="acpx", engine="godot") == ("P", ())
+    assert rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="own-agent", engine="godot") == ("P", ())
     assert rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="dsh", engine="webgame") == ("P", ())
 
 
@@ -120,9 +120,9 @@ def test_align_videos_reaches_the_tool_server_and_each_replay_job(tmp_path, monk
     candidate.mkdir()
     run = tmp_path / "run"
     _session(tmp_path)
-    _, (server,) = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="acpx", engine="webgame")
+    _, (server,) = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="own-agent", engine="webgame")
     assert "--align-videos" not in server["args"]
-    _, (server,) = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="acpx",
+    _, (server,) = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="own-agent",
                                              engine="webgame", align_videos=True)
     assert server["args"][-1] == "--align-videos"
     job = rc.ReplayCompareService(run, candidate, align_videos=True)._job(
@@ -192,7 +192,7 @@ def test_replay_to_picks_a_recording_and_the_prompt_says_how(tmp_path, monkeypat
     assert service.replay_to(tmp_path / "out", seconds=5, every_seconds=5)["recording"] == "imported-clip"
     assert service.replay_to(tmp_path / "out", seconds=5, every_seconds=5,
                              recording_id="imported-second")["recording"] == "imported-second"
-    prompt, _ = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="acpx", engine="webgame")
+    prompt, _ = rc.prepare_replay_compare("P", run_dir=run, candidate=candidate, plugin_id="own-agent", engine="webgame")
     assert "This run has 2 public recordings: pass `recording_id`" in prompt
 
 

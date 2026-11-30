@@ -28,12 +28,10 @@ from recreate.tools import SERVERS_FILE
 
 INSTRUCTIONS = "BUILD.md"
 CORE_FEATURES = ("replay_tools", "align_videos", "search_gpu")
-# The pipeline gives a build its progress, replay and Tripo tools as local tool servers only for the builders of the
-# harness it calls "acpx" (builder_progress_tools.LOCAL_BUILDER_PROGRESS_HARNESSES, tripo_tools.TRIPO_HARNESSES,
-# replay_compare_tools.prepare_replay_compare). That name is passed to those preparations so that they hand the
-# servers over; no harness is loaded or started, and the tools run from `recreate tool`.
-SERVED_AS_LOCAL_TOOLS = "acpx"
-RUN_LABEL = "own-agent"     # the run folder's suffix, where the pipeline puts the name of the agent it started
+# The name of a build made here: the run folder's suffix, where the pipeline puts the name of the agent it started,
+# and the name the progress, replay and Tripo preparations hand their tool servers to (builder_progress_tools,
+# tripo_tools, replay_compare_tools: RecreateAAA's own versions of them say so).
+RUN_LABEL = "own-agent"
 MCP_TOOL = re.compile(r"mcp__[a-z0-9]+(?:_[a-z0-9]+)*?__([a-z0-9_]+)")
 STARTER_PAGE = "<!doctype html><html><body><canvas></canvas></body></html>"   # program_bench's starter, for a draft
 
@@ -137,18 +135,18 @@ def prepare(name: str, features: list[str], *, view: str = "", target: int = 100
                                               completion_threshold_percent=target, progress_tools_available=True,
                                               independent_review=False)
         prompt, servers = prepare_builder_progress_prompt(prompt, run_dir=run, candidate=candidate, public=workspace.public,
-                                                          plugin_id=SERVED_AS_LOCAL_TOOLS, resume=False)
+                                                          plugin_id=RUN_LABEL, resume=False)
         servers, pregenerate = list(servers), None
         if option_on(options, "tripo_assets"):
             from bench_builder.asset_pregen import prepare_asset_pregeneration
             from bench_builder.tripo_tools import prepare_tripo_skill
 
-            prompt, tripo = prepare_tripo_skill(prompt, run_dir=run, candidate=candidate, plugin_id=SERVED_AS_LOCAL_TOOLS,
+            prompt, tripo = prepare_tripo_skill(prompt, run_dir=run, candidate=candidate, plugin_id=RUN_LABEL,
                                                 quality_profile="manifest")
             servers += tripo
             if tripo:
                 prompt, pregenerate = prepare_asset_pregeneration(
-                    prompt, run_dir=run, candidate=candidate, plugin_id=SERVED_AS_LOCAL_TOOLS, runs_root=pb.RUN_ROOT,
+                    prompt, run_dir=run, candidate=candidate, plugin_id=RUN_LABEL, runs_root=pb.RUN_ROOT,
                     fallback_game=task.task_id, quality_profile="manifest", original_characters=False)
         prompt += BUILDER_DISCIPLINE
         if option_on(options, "render_kit"):
@@ -166,7 +164,7 @@ def prepare(name: str, features: list[str], *, view: str = "", target: int = 100
             from bench_builder.replay_compare_tools import prepare_replay_compare
 
             prompt, replay = prepare_replay_compare(prompt, run_dir=run, candidate=candidate,
-                                                    plugin_id=SERVED_AS_LOCAL_TOOLS, engine=task.engine,
+                                                    plugin_id=RUN_LABEL, engine=task.engine,
                                                     align_videos=option_on(options, "align_videos"))
             servers += replay
         prompt_path.write_text(prompt, encoding="utf-8")

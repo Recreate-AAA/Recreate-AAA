@@ -29,7 +29,8 @@ _CAPTURE_SUGGESTION = (
 )
 # These harnesses execute tools against the live local candidate. DSH is local,
 # but builds in a separate copy until the turn ends.
-LOCAL_BUILDER_PROGRESS_HARNESSES = frozenset({"acpx"})
+# RecreateAAA: the builds `recreate build` prepares, whose tools run as local servers (`recreate tool`).
+LOCAL_BUILDER_PROGRESS_HARNESSES = frozenset({"own-agent"})
 
 
 class BuilderProgressTools:
@@ -168,7 +169,7 @@ def _saved_progress_servers(run_dir: Path, plugin_id: str) -> tuple[dict[str, An
         return normalize_mcp_servers(tuple(saved))
     # acpx already persists the actual tools before starting its provider session.
     config_path = run_dir / "agent/video-tools-mcp.json"
-    if plugin_id == "acpx" and config_path.is_file():
+    if plugin_id in LOCAL_BUILDER_PROGRESS_HARNESSES and config_path.is_file():
         saved = json.loads(config_path.read_text(encoding="utf-8"))["mcpServers"]
         return tuple(server for server in normalize_mcp_servers(tuple(saved))
                      if server["name"] == "builder_progress")
