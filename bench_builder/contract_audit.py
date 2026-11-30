@@ -695,7 +695,7 @@ def observability_prompt(rows: Sequence[Mapping[str, Any]]) -> str:
                                           "frames") if row.get(key)}
                | ({"where_to_look": row["look_at"]} if row.get("look_at") else {}) for row in rows]
     return (
-        "You are auditing the test checklist for a browser recreation of a recorded game clip, before anything is "
+        "You are auditing the test checklist for a AAA-quality web game built from a recorded game clip, before anything is "
         "built. Later, independent reviewers will grade a build on each requirement below by comparing it with the "
         "reference recording at the times the requirement cites. The reference frames they will have are the "
         "images listed under \"frames\" (REFERENCE t=... in the top bar). Decide, for each requirement, whether "

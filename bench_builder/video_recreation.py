@@ -307,7 +307,7 @@ def materialize_video_clip(
 
 def _agent_prompt(project: VideoProject) -> str:
     return (
-        f"Recreate the game shown in the selected gameplay clip from {project.title}.\n\n"
+        f"Turn the selected gameplay clip from {project.title} into a AAA-quality game that is playable on the web.\n\n"
         "Use the complete timestamped reference frame sequence and the editable gameplay brief. "
         "Build a runnable game from the empty starter, verify it locally, and iterate on visible "
         "behavior and presentation. Do not copy reference frames into the runtime game.\n"
@@ -345,7 +345,7 @@ def prepare_video_project(
         task_id=project.task_id,
         name=project.name,
         engine=project.engine,
-        instruction="Recreate the game shown in the public gameplay-video reference.",
+        instruction="Turn the public gameplay-video reference into a AAA-quality game that is playable on the web.",
         source={
             "kind": "local_task",
             "origin": "gameplay_video",

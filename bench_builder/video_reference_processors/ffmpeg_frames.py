@@ -54,7 +54,7 @@ def _initial_brief(title: str, language: str) -> str:
             "- 视频没有明确展示的按键只能作为建议控制，不要声称它来自录制轨迹。\n"
         )
     return (
-        f'Recreate the visible game experience in the reference video "{title}".\n\n'
+        f'Turn the visible game experience in the reference video "{title}" into a AAA-quality game that is playable on the web.\n\n'
         "- Match the characters, environment, camera, UI, motion, and visible state changes.\n"
         "- Inspect frames from the beginning, middle, and end of the timeline.\n"
         "- Treat controls not visibly demonstrated by the video as suggested controls, not a recorded input trace.\n"

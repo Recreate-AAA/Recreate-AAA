@@ -147,7 +147,7 @@ def _entry_issues(entry: Mapping[str, Any], catalog: Mapping[str, Mapping], inst
         if type_id not in catalog:
             issues.append(f".type_ids: unknown type {type_id}")
         elif catalog[type_id].get("reference_only"):
-            issues.append(f".type_ids: {type_id} is reference_only and is not recreated")
+            issues.append(f".type_ids: {type_id} is reference_only and is not built into the game")
     references = entry.get("references")
     if not isinstance(references, list) or not 1 <= len(references) <= _MAX_REFERENCES:
         issues.append(f".references: cite 1-{_MAX_REFERENCES} reference_instances, clearest crop first")

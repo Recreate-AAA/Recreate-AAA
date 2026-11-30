@@ -106,7 +106,7 @@ def _scope_lines(contract: dict[str, Any], extra_types: Iterable[str] = ()) -> s
     if not spans:
         return ""
     return ("- **Only the game itself.** Publisher, title and logo cards, platform marks, rating badges, release "
-            "dates and slogans are not part of the recreation: do not build them, and do not draw logos or "
+            "dates and slogans are not part of the game: do not build them, and do not draw logos or "
             "marketing text over game shots either. "
             + (f"Non-game shots ({', '.join(spans)}) show plain black for their duration so every later cut keeps "
                "its time. " if spans else "")
@@ -257,7 +257,7 @@ def instruction_for(contract: dict[str, Any], *, title: str, recording_id: str, 
     folder = recording_id.removeprefix("imported-")
     scope = _scope_lines(contract, non_game_types)
     if not cinematic:
-        return (f"# Recreate \"{title}\" as a playable browser game\n\n"
+        return (f"# Turn \"{title}\" into a AAA-quality game that is playable on the web\n\n"
                 "Build a browser game (three.js) that a viewer would mistake for this recording. Start exactly in "
                 "the first frame's state with no title screen, menu or click/key gate.\n\n"
                 + (scope.replace("- **Only", "**Only") + "\n" if scope else "")
@@ -269,7 +269,7 @@ def instruction_for(contract: dict[str, Any], *, title: str, recording_id: str, 
                 "3. `wiki/` when present (articles in `wiki/pages/`, saved maps in `wiki/images/`).\n\n"
                 + _space_lines(contract) + "\n"
                 + HOW_TO_WORK)
-    return (f"# Recreate \"{title}\" as a playable browser game\n\n"
+    return (f"# Turn \"{title}\" into a AAA-quality game that is playable on the web\n\n"
             f"The reference is an edited cinematic source ({duration:.0f} s, {shots} shots), not a play session, "
             "so there is no input trace to follow. Build one three.js game with two modes.\n\n"
             "## 1. Trailer mode (scored)\n\n"
@@ -284,7 +284,7 @@ def instruction_for(contract: dict[str, Any], *, title: str, recording_id: str, 
             "the first shot. Set `window.__gameBeats` entries as each shot starts.\n"
             "- Everything is rendered in real time from models, materials, lights and cameras. Never put the "
             "source footage, frames or crops of it on screen (no `<video>`, no frame textures, no screenshots as "
-            "billboards). That would not be a recreation, and reviewers treat it as a failure.\n\n"
+            "billboards). That would not be a game rendered in real time, and reviewers treat it as a failure.\n\n"
             "## 2. Play mode (not scored against the source)\n\n"
             "- The first key press or click hands control to the player inside the world of the current shot, "
             "following `interaction_design` in `game_design.json`. On foot it is third person: WASD to move, "

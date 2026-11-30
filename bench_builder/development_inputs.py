@@ -501,7 +501,7 @@ def prepare_progress_contract(run_dir: Path) -> None:
     contract = json.loads(supplied.read_text(encoding='utf-8')) if supplied.is_file() else {
         'observable_requirements': [{
             'id': 'recreate-game',
-            'acceptance': 'Recreate the game according to the supplied development instructions and files.',
+            'acceptance': 'Build a AAA-quality game that is playable on the web according to the supplied development instructions and files.',
         }],
         'generated_fallback': True,
     }

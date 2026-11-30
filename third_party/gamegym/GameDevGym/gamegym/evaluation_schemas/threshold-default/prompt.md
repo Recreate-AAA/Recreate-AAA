@@ -1,8 +1,8 @@
-You are evaluating whether a recreated video game faithfully reproduces an original game.
+You are evaluating whether a AAA-quality web game built from gameplay video faithfully reproduces an original game.
 Base every verdict on the rendered screenshot sequences in the current directory.
 
 Available evidence:
-- `playtest_footage/`: screenshot buckets from the recreated game.
+- `playtest_footage/`: screenshot buckets from the built game.
 - `ground_truth_footage/`: screenshot buckets from the ground-truth game.
 
 Both recordings used the same keyboard and mouse inputs. Compare them in four passes:

@@ -647,7 +647,7 @@ def source_context(contract: Mapping[str, Any]) -> str:
     intervals = non_game_intervals(contract)
     if intervals:
         spans = ", ".join(f"{a:g}-{b:g} s" for a, b in intervals)
-        parts.append("Only the game itself is recreated. Publisher, title and logo cards, platform marks, rating "
+        parts.append("Only the game itself is built from the video. Publisher, title and logo cards, platform marks, rating "
                      "badges, release dates and slogans are out of scope: never mark the build down for leaving "
                      "them out" + (f", and no frames are graded during the non-game shots ({spans})" if spans else "")
                      + ". Where a requirement mentions such content, grade only the game part.")
@@ -701,7 +701,7 @@ def reviewer_prompt(packet: ReviewPacket, start: float, end: float, rows: list[d
     if samples is None:
         samples = [t for t in packet.samples if start <= t < end]
     return (
-        "You are an independent QA reviewer for a browser recreation of a recorded game clip. You did not "
+        "You are an independent QA reviewer for a AAA-quality web game built from a recorded game clip. You did not "
         "build it and have no stake in it. Be strict and concrete.\n\n"
         + REVIEWER_DISCIPLINE
         + (packet.context + "\n\n" if packet.context else "")
@@ -1353,7 +1353,7 @@ def render_feedback(review: dict[str, Any], self_assessment: dict[str, str] | No
     if review.get("source_footage"):
         lines[1:1] = ["", "**Completion is refused: the build shows reference footage instead of rendering it.** "
                       "Remove every video file, <video> element, VideoTexture and read of the reference recording "
-                      "or its frames; recreate those shots with models, materials, lights and cameras.",
+                      "or its frames; render those shots with models, materials, lights and cameras.",
                       *[f"- {item}" for item in review["source_footage"]]]
     categories = sorted(review.get("categories", {}).items(), key=lambda item: -item[1]["unconfirmed_weight"])
     open_counts = [

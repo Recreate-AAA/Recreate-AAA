@@ -810,7 +810,7 @@ class BuilderProgressService:
                 self._reconcile_requirements(deepcopy(latest), contract, digest, lineage)
             result["requirements"] = self.requirement_catalog(contract)
             if contract.get("generated_fallback"):
-                result["notice"] = "One broad recreation requirement: progress is 0% or 100%. Runtime checks are reported separately."
+                result["notice"] = "One broad requirement for the whole game: progress is 0% or 100%. Runtime checks are reported separately."
             result["references"] = [{k: v for k, v in r.items() if k != "path"} for r in self.references()]
         except (OSError, ValueError) as exc:
             errors.append(f"Current requirements unavailable: {exc}")

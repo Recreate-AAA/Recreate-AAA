@@ -7867,7 +7867,7 @@ def import_final_repository(
             reference = staging / "task_gt"
             _extract_commit(clone, final_commit, reference)
             adapter.create_clean_scaffold(staging / "task", task_id=identifier)
-            instruction = "Recreate the approved game behavior from the public design pack."
+            instruction = "Build the approved game behavior from the public design pack as a AAA-quality game that is playable on the web."
             (staging / "task" / "task_config.json").write_text(
                 json.dumps(
                     {
@@ -9848,7 +9848,7 @@ def _shell_prompt_text(
         + screenshot_rules
         + "- `reference_screenshots/` is build-time inspection material. Do not import, fetch, "
         "copy, embed, or replay it from runtime code. The service removes this folder after the "
-        "Agent stops; recreate the visuals using your own code and the reviewed assets.\n"
+        "Agent stops; build the visuals with your own code and the reviewed assets.\n"
         + "- Build has no evaluator and produces no similarity score. Run the game and capture "
         "your own local screenshots when useful, then inspect them with `view_image`.\n"
         + "- Keep one game in this workspace. Put only runnable files in the served output "
@@ -10155,7 +10155,7 @@ def _shell_goal_prompt_text(
             "Do not create a duplicate active goal.\n\n"
             if continuation else
             "At the beginning of the first turn, call `create_goal` with the objective of "
-            "recreating the game according to the supplied instructions and development material. "
+            "building a AAA-quality game that is playable on the web according to the supplied instructions and development material. "
             "Keep that goal active across automatic continuation turns.\n\n"
         )
         + "Use the Build completion target below as this goal's success criteria. "
