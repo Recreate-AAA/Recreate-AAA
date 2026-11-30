@@ -12,7 +12,8 @@ the commands here prepare, serve tools and check, and none of them starts anothe
 Read [the workflow](references/workflow.md) first. It is the context for everything here: what happens between
 a video and a game folder, what each stage leaves behind, every feature, and what no step covers.
 
-Run every command from the repository root as `uv run python -m recreate ...`.
+Run every command from the RecreateAAA checkout as `uv run python -m recreate ...`: the folder named in `CHECKOUT`
+beside this file.
 
 ## 1. Set up
 

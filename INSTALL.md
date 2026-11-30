@@ -1,0 +1,20 @@
+# Install RecreateAAA
+
+For the coding agent asked to install RecreateAAA. Tell the user in a line what each step did; stop at the first
+that fails, with what they have to do.
+
+1. **Check the machine.** `git`, `uv`, `node` (20+) and `ffmpeg` must answer `--version`. Give the user the install
+   command for what is missing, and wait.
+2. **Get it and set it up.** If `$HOME/RecreateAAA` is already a checkout, `git -C "$HOME/RecreateAAA" pull --ff-only`
+   replaces the clone.
+
+   ```sh
+   git clone --depth 1 https://github.com/Recreate-AAA/Recreate-AAA.git "$HOME/RecreateAAA"
+   cd "$HOME/RecreateAAA"
+   ./setup.sh                 # Windows: .\setup.ps1
+   ```
+
+   Setup takes a few minutes and installs the `recording-to-game` skill for every coding agent on this machine.
+3. **Check.** `uv run python -m recreate doctor`; tell the user what it says in a sentence or two.
+4. **Done.** Tell the user: in any folder, ask "recreate this gameplay video as a game: <link>". Start a new session
+   if the skill is not listed yet.

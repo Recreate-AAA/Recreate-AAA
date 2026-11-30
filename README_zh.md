@@ -95,24 +95,18 @@
 
 ## 安装
 
-需要 Python 3.11+、[uv](https://docs.astral.sh/uv/)、Node.js（带 `npm`）、`PATH` 上的 ffmpeg、一块用于回放的显卡，
-以及你已经在用的编码 agent。
+把这句话发给你的编码 agent（Claude Code、Codex、Cursor、Gemini CLI……）：
 
-```sh
-./setup.sh            # macOS / Linux；加 --cv 安装 CV 运行环境（检测、深度、重建）
+```text
+Install RecreateAAA by following https://raw.githubusercontent.com/Recreate-AAA/Recreate-AAA/main/INSTALL.md
 ```
 
-```powershell
-.\setup.ps1           # Windows；加 -Cv 安装 CV 运行环境
-```
-
-setup 会安装 Python 环境和回放用的浏览器，把 three.js 放到脚本会去找的位置，并把 `recording-to-game` skill
-装进 `.claude/skills/` 和 `.agents/skills/`，读这两个文件夹的 agent 会在那里找到它；其他 agent 直接读
-`skills/recording-to-game/SKILL.md`。
+它会检查机器，把 RecreateAAA 克隆到 `~/RecreateAAA`，运行 setup，并为这台机器上的每个编码 agent 装好
+`recording-to-game` skill。
 
 ## 使用
 
-用你的编码 agent 打开这个文件夹，说你想要什么，比如“把这段游戏视频复刻成一个游戏：<链接>”。接下来交给
+在任何文件夹里，告诉你的编码 agent 你想要什么，比如“把这段游戏视频复刻成一个游戏：<链接>”。接下来交给
 `recording-to-game` skill。它的 setup 会问你要哪一段、有没有原始输入、想要什么、开哪些选项，并把每个回答写进同一个文件
 `work/NAME/recreate.toml`。然后你的 agent 写合同、做游戏，交付 `work/NAME/delivery/`：游戏本身、检查报告，
 以及游戏和原片并排的截图。

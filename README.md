@@ -101,27 +101,21 @@ and proves it by replaying the original's own input. **Same input. Same game.**
 5. **Compare.** Sets it against the original; what does not match goes back to Agent Build as a fix list.
 6. **Game artifact.** When it passes: a playable web game.
 
-## Set up
+## Install
 
-Python 3.11+, [uv](https://docs.astral.sh/uv/), Node.js (with `npm`), ffmpeg on `PATH`, a graphics card for
-replays, and the coding agent you already use.
+Tell your coding agent (Claude Code, Codex, Cursor, Gemini CLI, …):
 
-```sh
-./setup.sh            # macOS / Linux; add --cv for the CV runtime (detection, depth, reconstruction)
+```text
+Install RecreateAAA by following https://raw.githubusercontent.com/Recreate-AAA/Recreate-AAA/main/INSTALL.md
 ```
 
-```powershell
-.\setup.ps1           # Windows; add -Cv for the CV runtime
-```
-
-Setup installs the Python environment and the replay browser, lays out three.js where the scripts look for it,
-and installs the `recording-to-game` skill into `.claude/skills/` and `.agents/skills/`, where the agents that read
-those folders find it; another agent reads `skills/recording-to-game/SKILL.md` directly.
+It checks the machine, clones RecreateAAA to `~/RecreateAAA`, runs setup and installs the `recording-to-game` skill
+for every coding agent on the machine.
 
 ## Use
 
-Open this folder with your coding agent and say what you want, for example "recreate this gameplay video as a
-game: <link>". The `recording-to-game` skill takes it from there. Its setup asks which part, whether you have the
+In any folder, tell your coding agent what you want, for example "recreate this gameplay video as a game:
+<link>". The `recording-to-game` skill takes it from there. Its setup asks which part, whether you have the
 original inputs, what you want from it and which options, and writes every answer into one file,
 `work/NAME/recreate.toml`. Then your agent writes the contract, builds the game and hands over
 `work/NAME/delivery/` with the game, a report of its checks and pictures of the game beside the footage.
