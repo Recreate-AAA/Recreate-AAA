@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prepare this folder: the Python environment, the browser the judge replays in, the three.js the pages load,
-# and the skills for Claude Code and Codex. `--cv` also makes the CV runtime (cameras, depth, poses, detection).
+# and the recording-to-game skill where coding agents look for skills. `--cv` also makes the CV runtime (cameras,
+# depth, poses, detection).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -11,12 +12,13 @@ uv run playwright install chromium
 three=runs/agent-toolchain/vendored/node_modules/three
 rm -rf "$three" && mkdir -p "$(dirname "$three")" && cp -R vendor/three "$three"
 
-for home in .claude/skills .agents/skills; do
-  mkdir -p "$home"
-  for skill in skills/*/; do
-    name=$(basename "$skill"); rm -rf "$home/$name"; cp -R "$skill" "$home/$name"
-  done
-done
+# One entry: recording-to-game. The other skills are handed to the analysis and the build where they apply, so
+# copies an earlier setup put here (and the old recreate-aaa entry) are removed.
+mkdir -p .claude/skills .agents/skills
+rm -rf .claude/skills/{recording-to-game,recreate-aaa,video-to-game-understanding,builder-progress,tripo3d}
+rm -rf .agents/skills/{recording-to-game,recreate-aaa,video-to-game-understanding,builder-progress,tripo3d}
+cp -R skills/recording-to-game .claude/skills/recording-to-game
+cp -R skills/recording-to-game .agents/skills/recording-to-game
 
 if [ "${1:-}" = "--cv" ]; then
   uv venv --python 3.12 runs/cv-runtime

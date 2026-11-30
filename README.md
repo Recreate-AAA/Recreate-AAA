@@ -12,6 +12,10 @@
 </p>
 
 <p align="center">
+  <b>English</b> · <a href="README_zh.md">中文</a>
+</p>
+
+<p align="center">
   <a href="https://recreate-aaa.github.io/">Website</a> ·
   <a href="docs/media/recreateaaa-promo.mp4">Promo film</a> ·
   <a href="https://recreate-aaa.github.io/games/elden/">Play the Elden Ring recreation</a>
@@ -85,8 +89,8 @@ replays, and the coding agent you already use.
 ```
 
 Setup installs the Python environment and the replay browser, lays out three.js where the scripts look for it,
-and copies the skills into `.claude/skills/` and `.agents/skills/`, where the agents that read those folders find
-them; another agent reads `skills/recording-to-game/SKILL.md` directly.
+and installs the `recording-to-game` skill into `.claude/skills/` and `.agents/skills/`, where the agents that read
+those folders find it; another agent reads `skills/recording-to-game/SKILL.md` directly.
 
 ## Use
 
@@ -141,9 +145,9 @@ All of this is on without asking:
 
 | Skill | What it covers |
 |---|---|
-| `video-to-game-understanding` | What the Video Agent follows to write the contract |
-| `builder-progress`, `tripo3d` | What the builder is given: its progress tool, and Tripo models when that option is on |
-| `recording-to-game` | The one entry: setup with the user into `recreate.toml`, the stages from a video or a recording to a checked game, the workflow and its features as context, and the Gaussian-splat reconstruction in depth |
+| `recording-to-game` | The one entry, and the only skill setup installs: setup with the user into `recreate.toml`, the stages from a video or a recording to a checked game, the workflow and its features as context, and the Gaussian-splat reconstruction in depth |
+| `video-to-game-understanding` | How to write the contract: `recreate analyze` hands it to your agent in `ANALYZE.md` |
+| `builder-progress`, `tripo3d` | The build's progress tool, and Tripo models when that option is on: `recreate build` puts them in the build's workspace |
 
 ## Where the code comes from
 

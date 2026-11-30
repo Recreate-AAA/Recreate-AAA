@@ -11,6 +11,4 @@ class _NotCarried:
         raise RuntimeError(f"{self.__name__} belongs to the harness that starts the benchmark's agents (bench_builder.harness_plugins.base), which RecreateAAA does not carry")
 
 
-HarnessMetricsSink = _NotCarried('HarnessMetricsSink')
-HarnessMetricsUpdate = _NotCarried('HarnessMetricsUpdate')
 HarnessPluginError = _NotCarried('HarnessPluginError')

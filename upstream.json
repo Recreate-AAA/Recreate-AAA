@@ -12,6 +12,9 @@
   "bench_builder.benchmark_pipeline": [
    "_process_alive"
   ],
+  "bench_builder.chromium_broker": [
+   "ChromiumScreenshotBroker"
+  ],
   "bench_builder.evaluation.cases": [
    "verify_case_configuration"
   ],
@@ -49,12 +52,25 @@
    "_resolve_acpx_command"
   ],
   "bench_builder.harness_plugins.base": [
-   "HarnessMetricsSink",
-   "HarnessMetricsUpdate",
    "HarnessPluginError"
   ],
   "bench_builder.harness_plugins.models": [
    "is_harness_model_id"
+  ],
+  "bench_builder.metrics": [
+   "BuildMetrics",
+   "LIVE_NAME",
+   "ROUNDS_NAME",
+   "finish_round",
+   "write_video_agent_metrics"
+  ],
+  "bench_builder.metrics.core": [
+   "safely"
+  ],
+  "bench_builder.runtime_bootstrap": [
+   "validate_reference_browser_runtime_lock",
+   "validate_reference_runtime_lock",
+   "validate_runtime_lock"
   ],
   "bench_builder.subscription_auth": [
    "require_chatgpt_subscription",
@@ -75,7 +91,6 @@
  "third_party_imports": [
   "PIL",
   "certifi",
-  "compression",
   "cv2",
   "gsplat",
   "imageio_ffmpeg",
@@ -107,9 +122,8 @@
   "bench_builder/builder_evidence.py": "37d752cdc5169214abef566ee362f78668707efe2e657d56f9e5db2688eec0d0",
   "bench_builder/builder_progress.py": "ba87e297dd8c7a9708298afb793020fd3d589cddbba645396f2c4ce40b7778e1",
   "bench_builder/builder_progress_tools.py": "370aee8adaaf96e0efac083a3067101c109b795b799d311bdd23bcae4f7728a4",
-  "bench_builder/candidate_snapshots.py": "23e96f1f1b088cec4558d331c1918f337d9a48775ba678af8f34a958f23c0ba6",
   "bench_builder/checkpoints.py": "b5d8aea4913dc3b65b651f1d53d196f0a2acefad0a062062e6c5da3c1e004716",
-  "bench_builder/chromium_broker.py": "2bd5f426cc726d4dceb207707d1e02e81662d844f995a056f46d3943b7f05cfd",
+  "bench_builder/chromium_broker.py": "04d4bb110083ff0cdeb783ad9c41c8b758622e6e2364415f1746b2a3e9a4bbd6",
   "bench_builder/contract_audit.py": "0dcd2a66017643f2cca19980636bac97cae63054b5aa2ebc4555cac5cca20fa1",
   "bench_builder/controller_fit_worker.py": "16ea75105fd30f83359af8a05a4d1b4216257a0a55130718bf12e29ed9f064e3",
   "bench_builder/controls_probe.py": "9d6f2f0299959b67a899843f575ffa20e82f627e4c22c736e16835217162e700",
@@ -133,7 +147,7 @@
   "bench_builder/grade_match.py": "8173ad47567226ed5acf8d57d2707b38cbed45d44a65954b5e91456d0b5f9e12",
   "bench_builder/harness_plugins/__init__.py": "83f19a5026e3e7219d03359a2232cf581a137810be0dba8c3fde5a5a26d45fb5",
   "bench_builder/harness_plugins/acpx.py": "9003a9561a2f83a6073a521b7d846facde729e9a9a337308c5ebb635c4f691e0",
-  "bench_builder/harness_plugins/base.py": "7a7d249b6c977d8c217b0650649816e18ee73ed1e8f881088606d07ddcf1fe71",
+  "bench_builder/harness_plugins/base.py": "9c40f17a7c5a5e1ca85be81cd601abeefa8d0a051d59d213e5fd35712690f9fb",
   "bench_builder/harness_plugins/models.py": "7a821ba495ad17c0e24c518820a42e593c16b7fc6ff43ec4816e63d53a855d48",
   "bench_builder/harness_scripts/chromium_client.py": "2ebbad7b04ae5e323c06bfdb1e274f86e26afc0fcfc1073ac04c25429aead64e",
   "bench_builder/harness_scripts/workspace_probe.mjs": "07a7fadc8055947f88511f36bebde4564c3c53090a81fdd848fa9c28940f410f",
@@ -144,11 +158,8 @@
   "bench_builder/lite_runtime.py": "c0efbda807b75f6ee89c408b304507141cc5cc03723f5f64da2975914e7bb530",
   "bench_builder/look_fit.py": "1f066d898faf6f2e55629fec36ffefdfd901e6550b5891de18b1529636c631f7",
   "bench_builder/mcp_annotations.py": "a7997a59130780b7be0cf143ec2149ce66de56d796a663645c58ac5b1940ed10",
-  "bench_builder/metrics/__init__.py": "64711b50156b696413bfbd169f1b50c75a41c7f93f46db4dc9fb44c642e772c4",
-  "bench_builder/metrics/build.py": "6ee64952336eee92e102b3b5f513bac11f908fbda382e4ed52fd1e6c8e661231",
-  "bench_builder/metrics/core.py": "c77f444cda77ef653d544ae0e5580dea9a7e592fe4ce9969df38d052074f99cb",
-  "bench_builder/metrics/evaluation.py": "ab62c6f2c832015f515c76a1138cd6d2d8250c540b1259208042796bc575882c",
-  "bench_builder/metrics/video.py": "fdb92f0c104e180de855e03155ec0d3758eef391ee526336b4b6c660eb27207a",
+  "bench_builder/metrics/__init__.py": "47077a22bc18cd3b2af3edc87c334e875146dfc19d229df6fcaa70ffa7d2a967",
+  "bench_builder/metrics/core.py": "614a21917d4961587fab1c522df0cd05b788bdc2cfda70569b22390aa59d6434",
   "bench_builder/motion_track.py": "14fd082fe33a2a780c082f7b7f1993f74705b676fe38fa452ac73752a0b72073",
   "bench_builder/place_plan.py": "cb398a4e00155483dc8155e31bf61bfba7c8644690e5e9f94eb3c336357552e2",
   "bench_builder/play_ceilings.json": "5624cb0a42aebc390f2b07d6a5cafed81a17f6c43ce3b0988508b4e296ea6a16",
@@ -209,7 +220,7 @@
   "bench_builder/room_plan.py": "6641d1f0b5577c1e8aea36085ca363bad3a859d11d16a00bf2a5802eea52c3f5",
   "bench_builder/rule_probes.py": "4751d2b94904055fa594910c01fb0efb5be0eefed7888a76043ca2055c2ccfbf",
   "bench_builder/runtime_adapter.py": "9f44782722bb47f322e23c40d80e581d0a94db1237108bf418bb08885ce431cc",
-  "bench_builder/runtime_bootstrap.py": "b3643e858f66dea1857df0e1c7dd1ff0a8677c6d2cabb41bf2b1ca44fa7dad1e",
+  "bench_builder/runtime_bootstrap.py": "6d6f264d771e82d2d794ea0d2c55d580c56dbec5d31247565eb1cad6599cb677",
   "bench_builder/source_tracks.py": "ec9fc8cca6f77af92c3b599f020478063ecb964fdf512c4bcbfa3f17ea1b5ca8",
   "bench_builder/space_scan.py": "b880bc92cb4f92d6f8df9aab575ab217919b7c7c35a15eb8769c394699ed530b",
   "bench_builder/spatial_compare.py": "e67b829dd87f3d55308f455ecb773e70eca56528342cc3561a9eac8a1cdd73d3",
@@ -254,7 +265,6 @@
   "bench_builder/wiki_storage.py": "35662a749525005242eb8b41a61b7dd5d4ac49fddcad988362eeae7fb3af8bb0",
   "bench_builder/wiki_systems.py": "30ef2ede988f23591758d284ef592961ea454ad130aaadce8806c6eb2efa628b",
   "bench_builder/workflow_features.py": "1ae4078115587039ee186c720c8832df3136729d568f71940b747b1902fa9623",
-  "scripts/contract_audit.py": "9c795fec9397ff77d7b741f74626e1fb6ccb1e79868580de55f8b63e5b3570b4",
   "scripts/decide.py": "5427a36e5f63488081a48a4d73767719bd575c444e588fc856f7c4c86013057d",
   "scripts/direct_build.py": "92e9002ec15416519837caa32877b427123e390a275de001df14803e42d5328b",
   "scripts/elsewhere.py": "f5627ce9983d590114991907b27bd0c689a5043cce66d9d026b422a589d20360",
@@ -307,9 +317,7 @@
   "tests/test_builder_evidence.py": "fdb22d13ad2518927ab3d5f4994ef636618b086ff8f8e159adddf1f55e6b2531",
   "tests/test_builder_progress.py": "0b76db2518f2880ca62e37a4972aa9ada57e02192091d5b0396b6abd64e17553",
   "tests/test_builder_progress_memory.py": "d97910866717dbb845d59e269bf262ea304554f5d3254bc22f633b2847493383",
-  "tests/test_candidate_snapshots.py": "b2a1b101f62beac909c3d73731b01b8a671d267c9a9da9c0c6e94b2fb2ac225f",
   "tests/test_channels.py": "a6303dc67fa3c1e841e4f19db12d1b74620b787656b8d047b4652098835f749e",
-  "tests/test_chromium_broker.py": "1e120e6136a09f8b976a72563a630b73581d5c0047f14d57ff6ca2a5a8e0c53b",
   "tests/test_controller_fit.py": "6768d4f6df70f0cd47e3502494e8f5ca853b6784b954d7d4df57df676458e8a7",
   "tests/test_controls_probe.py": "e6089657f032cda9062a7a16476efe65e67ab38647897341169cd00c15381955",
   "tests/test_detect_compare.py": "2a7883a38ddb280e6f90c0c8c05f154c6310df372e6504a838d8a58bc1ac9306",

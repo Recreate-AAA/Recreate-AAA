@@ -1,5 +1,6 @@
 # Prepare this folder on Windows: the Python environment, the browser the judge replays in, the three.js the pages
-# load, and the skills for Claude Code and Codex. `-Cv` also makes the CV runtime (cameras, depth, poses, detection).
+# load, and the recording-to-game skill where coding agents look for skills. `-Cv` also makes the CV runtime
+# (cameras, depth, poses, detection).
 param([switch]$Cv)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
@@ -15,13 +16,15 @@ if (Test-Path $three) { Remove-Item -Recurse -Force $three }
 New-Item -ItemType Directory -Force (Split-Path $three) | Out-Null
 Copy-Item -Recurse vendor/three $three
 
+# One entry: recording-to-game. The other skills are handed to the analysis and the build where they apply, so
+# copies an earlier setup put here (and the old recreate-aaa entry) are removed.
 foreach ($home_ in ".claude/skills", ".agents/skills") {
     New-Item -ItemType Directory -Force $home_ | Out-Null
-    foreach ($skill in Get-ChildItem skills -Directory) {
-        $target = Join-Path $home_ $skill.Name
+    foreach ($name in "recording-to-game", "recreate-aaa", "video-to-game-understanding", "builder-progress", "tripo3d") {
+        $target = Join-Path $home_ $name
         if (Test-Path $target) { Remove-Item -Recurse -Force $target }
-        Copy-Item -Recurse $skill.FullName $target
     }
+    Copy-Item -Recurse skills/recording-to-game (Join-Path $home_ "recording-to-game")
 }
 
 if ($Cv) {

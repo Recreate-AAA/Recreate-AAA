@@ -40,22 +40,29 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 
-# Where the workflow is entered: the pipeline (a video project, the Video Agent's package and tools, Agent Build's
-# workspace and instructions), the scripts the skills run and the tool servers they bind.
+# Where the workflow is entered: what recreate/ imports, the tool servers its builds and analyses bind, the
+# plugins found by name, and the scripts the skill tells the agent to run. Everything else of the pipeline comes
+# only as far as these reach it.
 ENTRY_MODULES = (
-    "bench_builder.video_recreation", "bench_builder.video_agent", "bench_builder.program_bench",
-    "bench_builder.builder_progress_tools", "bench_builder.independent_review", "bench_builder.contract_audit",
-    "bench_builder.reconstruction", "bench_builder.video_build_task", "bench_builder.workflow_features",
-    "bench_builder.task_workflow", "bench_builder.chromium_broker", "bench_builder.candidate_snapshots",
-    "bench_builder.metrics", "bench_builder.build_progress",
-    "scripts.direct_build", "scripts.splat_build", "scripts.mirror", "scripts.probe", "scripts.model",
-    "scripts.decide", "scripts.elsewhere", "scripts.sounds", "scripts.grade", "scripts.to_run", "scripts.contract_audit",
-    "bench_builder.video_agent_tools", "bench_builder.reference_frames",
+    # recreate/: prepare, analyze and handoff, build, tool, status, deliver, and the pages
+    "bench_builder.video_recreation", "bench_builder.video_agent", "bench_builder.video_agent_inventory",
+    "bench_builder.video_agent_skill", "bench_builder.program_bench", "bench_builder.development_inputs",
+    "bench_builder.video_build_task", "bench_builder.workflow_features", "bench_builder.usage_policy",
+    "bench_builder.build_progress", "bench_builder.builder_progress", "bench_builder.contract_audit",
+    "bench_builder.independent_review", "bench_builder.controls_probe", "bench_builder.gl_backend",
+    "bench_builder.reconstruction", "bench_builder.render_kit", "bench_builder.asset_manifest",
+    "bench_builder.asset_pregen", "bench_builder.recording_media", "bench_builder.recording_tasks",
+    "bench_builder.runtime_adapter", "bench_builder.lite_runtime", "bench_builder.checkpoints",
+    "bench_builder.task_workflow", "bench_builder.wiki_research",
+    "bench_builder.wiki_storage",
+    # tool servers, started by file path: footage, progress, replays, Tripo
+    "bench_builder.video_agent_tools", "bench_builder.builder_progress_tools", "bench_builder.replay_compare_tools",
+    "bench_builder.tripo_tools",
+    # found by name at run time: the video sources and the frame processor
     "bench_builder.video_source_plugins.providers", "bench_builder.video_reference_processors.ffmpeg_frames",
-    "bench_builder.tripo_tools", "bench_builder.asset_pregen", "bench_builder.glb_normalize",
-    "bench_builder.replay_compare_tools", "bench_builder.replay_repeat", "bench_builder.render_kit",
-    "bench_builder.wiki_research", "bench_builder.wiki_systems", "bench_builder.wiki_sources",
-    "bench_builder.wiki_storage", "bench_builder.wiki_evidence",
+    # the skill's reconstruction (skills/recording-to-game/references)
+    "scripts.direct_build", "scripts.splat_build", "scripts.decide", "scripts.mirror", "scripts.probe",
+    "scripts.model", "scripts.sounds", "scripts.to_run",
 )
 # Started by file path, or read at run time: no import names them.
 ENTRY_FILES = ("bench_builder/cv_inventory.py", "bench_builder/cv_spatial.py", "bench_builder/cv_detect_pairs.py")
@@ -67,6 +74,7 @@ DATA_FILES = ("bench_builder/play_ceilings.json",)
 HARNESS = (
     "bench_builder.harness_plugins", "bench_builder.video_agent_goal_runner", "bench_builder.video_agent_harness_runner",
     "bench_builder.benchmark_pipeline", "bench_builder.harness_settings", "bench_builder.subscription_auth",
+    "bench_builder.chromium_broker", "bench_builder.metrics",          # its screenshot helper, its usage records
 )
 # Not carried and not stood in for: the harness runtime package. Kept code imports it only inside the functions that
 # start an agent, which RecreateAAA never calls; tests that import it are left out.
@@ -79,6 +87,7 @@ CUT = (
     "bench_builder.nitrogen", "bench_builder.experiments", "bench_builder.experiment_deletion", "bench_builder.lite_judge",
     "bench_builder.metrics.backfill", "bench_builder.benchmark_export", "bench_builder.prompt_batch", "bench_builder.wiki_rubrics",
     "bench_builder.judge_monitor", "bench_builder.reference_build_jobs", "bench_builder.authoring_repository",
+    "bench_builder.runtime_bootstrap",              # the Docker runtimes evaluation and calibration run in
     *HARNESS,
 )
 # Names lifted although no kept module imports them: what recreate/ needs to start a build the way experiments.start_build does.
@@ -88,7 +97,8 @@ EXTRA_LIFT: dict[str, tuple[str, ...]] = {"bench_builder.authoring_repository": 
 # Evaluation is not carried at all: where the pipeline names something of it (its benchmark runs, the judges), a stub of
 # the same name is written instead of the code. Importing works; calling one says evaluation is not here. Simple
 # constants keep their values.
-STUBBED = ("bench_builder.evaluation", "bench_builder.lite_judge", "bench_builder.judge_monitor", *HARNESS)
+STUBBED = ("bench_builder.evaluation", "bench_builder.lite_judge", "bench_builder.judge_monitor",
+           "bench_builder.runtime_bootstrap", *HARNESS)
 # Copied by --init only; RecreateAAA edits its own skills from then on (the taxonomy reads one JSON of them).
 SKILLS = ("skills/video-to-game-understanding/", "skills/tripo3d/", "skills/builder-progress/")
 VENDOR = ("third_party/gamegym/", "third_party/gamegym.vendor.json", "third_party/gamegym-patches/")
@@ -97,7 +107,7 @@ TEST_SUPPORT = ("tests/conftest.py", "tests/fixtures/")
 # evaluation's taxonomy wiring (its fixture runs the evaluation's own tests).
 EXCLUDE = ("tests/test_container_recipes.py", "tests/test_runtime_bootstrap.py", "tests/test_taxonomy_judge_wiring.py", "tests/fixtures/taxonomy_judge_wiring.py")
 # RecreateAAA's own files: never written or removed here, whatever an earlier manifest listed.
-OWNED = ("README.md", "pyproject.toml", "uv.lock", "setup.sh", "setup.ps1", ".gitignore", ".gitattributes",
+OWNED = ("README.md", "README_zh.md", "pyproject.toml", "uv.lock", "setup.sh", "setup.ps1", ".gitignore", ".gitattributes",
          "tools/", "vendor/", "recreate/", "skills/recording-to-game/")
 # Kept code names other files of the repository in string literals (a worker started by its path, a page, a table):
 # those under these folders come along.
