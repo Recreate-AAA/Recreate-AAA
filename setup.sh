@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prepare this folder: the Python environment, the browser the judge replays in, the three.js the pages load,
-# and the recording-to-game skill where coding agents look for skills. `--cv` also makes the CV runtime (cameras,
+# the recording-to-game skill where coding agents look for skills, and the pages `recreate serve` shows. `--cv` also makes the CV runtime (cameras,
 # depth, poses, detection).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -19,6 +19,10 @@ rm -rf .claude/skills/{recording-to-game,recreate-aaa,video-to-game-understandin
 rm -rf .agents/skills/{recording-to-game,recreate-aaa,video-to-game-understanding,builder-progress,tripo3d}
 cp -R skills/recording-to-game .claude/skills/recording-to-game
 cp -R skills/recording-to-game .agents/skills/recording-to-game
+
+# The pages `recreate serve` shows: frontend/dist, built from the locked dependencies.
+npm --prefix frontend ci --no-audit --no-fund
+npm --prefix frontend run build
 
 if [ "${1:-}" = "--cv" ]; then
   uv venv --python 3.12 runs/cv-runtime

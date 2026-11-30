@@ -1,5 +1,5 @@
 # Prepare this folder on Windows: the Python environment, the browser the judge replays in, the three.js the pages
-# load, and the recording-to-game skill where coding agents look for skills. `-Cv` also makes the CV runtime
+# load, the recording-to-game skill where coding agents look for skills, and the pages `recreate serve` shows. `-Cv` also makes the CV runtime
 # (cameras, depth, poses, detection).
 param([switch]$Cv)
 $ErrorActionPreference = "Stop"
@@ -26,6 +26,12 @@ foreach ($home_ in ".claude/skills", ".agents/skills") {
     }
     Copy-Item -Recurse skills/recording-to-game (Join-Path $home_ "recording-to-game")
 }
+
+# The pages `recreate serve` shows: frontend/dist, built from the locked dependencies.
+npm --prefix frontend ci --no-audit --no-fund
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+npm --prefix frontend run build
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
 if ($Cv) {
     uv venv --python 3.12 runs/cv-runtime
