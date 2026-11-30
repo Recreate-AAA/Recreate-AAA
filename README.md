@@ -108,9 +108,15 @@ uv run python -m recreate continue demo                            # another rou
 uv run python -m recreate deliver demo                             # checks, then work/demo/delivery/
 ```
 
-With no options this is the benchmark pipeline's default run, plus four things that cost nothing and only help:
-replays against the footage, aligned as evaluation aligns them, on the graphics card, and the render kit
-(`build --no-render-kit` leaves the kit out).
+With no options this is the benchmark pipeline's default run, plus what is always on because it costs nothing
+and only helps:
+
+| On by default | What it does |
+|---|---|
+| Replays against the footage (`replay_tools`) | the builder replays its game with the footage's inputs and sets it beside the footage, where there is a recording to replay |
+| Aligned replays (`align_videos`) | those replays start and run as evaluation's do |
+| The graphics card (`search_gpu`) | replays are drawn on the graphics card when there is one |
+| Render kit (`render_kit`) | physically based rendering, a PBR material library and look fitting for the builder; `build --no-render-kit` leaves it out |
 
 | Skill | What it covers |
 |---|---|

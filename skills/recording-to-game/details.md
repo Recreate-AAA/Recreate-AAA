@@ -13,12 +13,9 @@ benchmark would make:
 | build | Agent Build through acpx: the builder gets the clip, the frames and the contract, works in goal mode, reports its checked requirements with the builder-progress tool, and the build ends when they reach the target | Codex; target 100%; a turn ends after 30 minutes without activity |
 | deliver | RecreateAAA's own checks of the result | |
 
-Three workflow features are always on because they cost nothing extra and only help: `replay_tools` (the builder
-can replay its game against the footage), `align_videos` (those replays start as evaluation's do) and
-`search_gpu` (replays are drawn on the graphics card when there is one). They act only where the task has a
-recording to replay. A video from the web has no input trace; when the Video Agent marks it cinematic (a trailer,
-edited footage), `build` first gives it an empty-input recording and trailer-mode instructions, as the
-benchmark's recipe runner does, so the builder's replays compare with the footage.
+A video from the web has no input trace; when the Video Agent marks it cinematic (a trailer, edited footage),
+`build` first gives it an empty-input recording and trailer-mode instructions, as the benchmark's recipe runner
+does, so the builder's replays compare with the footage.
 
 ## Options
 
@@ -26,7 +23,6 @@ benchmark's recipe runner does, so the builder's replays compare with the footag
 |---|---|---|
 | Wiki research | `analyze --wiki [--game-name]` | the Video Agent reads the game's wiki and adopts documented rules into the contract (with rule probes) |
 | Tripo models | `analyze --tripo`, `build --tripo` | the Video Agent writes the asset list; the build pre-generates the models before its first turn and gives the builder Tripo tools. Budget: `GBB_TRIPO_BUDGET_CREDITS` |
-| Render kit | on; `build --no-render-kit` leaves it out | PBR library, post-processing, `look.json` and look fitting in `lib/render-kit/`; the fitting replays against a recording, so it needs one. The benchmark's default leaves the kit off |
 | Reconstruction | `build --reconstruct first|third` | Gaussian splats of the place from a recording with inputs; [With the original inputs](SKILL.md#with-the-original-inputs) and `stages.md` have the stages |
 | Strict completion | `build --review` | reviewers replay the build and judge each requirement; their verdict replaces the builder's |
 | Contract audit | `analyze --audit` | camera reachability and reviewers before the handoff |

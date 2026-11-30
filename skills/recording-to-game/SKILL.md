@@ -55,14 +55,6 @@ You may glance at the footage first (`uv run python -m recreate look NAME sample
 "start_seconds": 0, "end_seconds": END, "count": 6, "height": 360}'`, then open the images) to know the game's
 name and its camera. Then ask, with your recommendation:
 
-**Always on** (they cost nothing extra; say so, do not ask): the Video Agent's contract, Agent Build in goal mode
-to a 100% target, and, wherever there is a recording to replay against (a trailer gets an empty-input one), replays
-of the build against the footage, aligned the way evaluation aligns them, drawn on the graphics card.
-
-**On unless they say otherwise**: the render kit, a physically based renderer, material library and look fitting
-for the builder (its look fitting needs a recording to replay against). It costs only longer instructions;
-`build --no-render-kit` leaves it out.
-
 | Option | What it adds | What it costs |
 |---|---|---|
 | Wiki research (`analyze --wiki --game-name "..."`) | the game's documented rules, numbers and maps in the contract | network access; longer analysis |
