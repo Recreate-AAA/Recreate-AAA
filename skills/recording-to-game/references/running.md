@@ -1,47 +1,63 @@
-# Running a recreation: the stages, following them, delivering
+# Running a recreation: the contract, the build, the delivery
 
 Setup is done ([setup](setup.md)): `work/NAME/recreate.toml` is filled, `check NAME` says ready and the footage is
-prepared. Every command below reads its options from that file; run them from the repository root as
-`uv run python -m recreate ...`. What each stage does and leaves behind is in [workflow](workflow.md#stages).
+prepared. You do the two parts of the work yourself, each from a file its command writes. The commands read their
+options from `recreate.toml`; run them from the repository root as `uv run python -m recreate ...`. What each
+stage is for and what it leaves behind is in [workflow](workflow.md#stages).
 
-## Analyze
+## 1. Write the contract
 
     uv run python -m recreate analyze NAME
 
-Runs the analysis as a job of its own and follows it until the contract is handed off (up to an hour). Start it
-in the background with its output in a log under `work/NAME/`, check `status NAME` every 10 to 15 minutes, not more
-often, and tell the user what moved. If it ends without a handoff, `status` has its message: say why, and ask
-whether to start it again (`analyze` again reopens the same job, with the options it was first given).
+It sets the analysis up (the Wiki research and the asset list when chosen, the skill as this recreation gets it)
+and writes `work/NAME/ANALYZE.md`. Read that file and do what it says: it points to the Video Agent's skill, and
+its tools are commands.
 
-Read the contract before building from it (`dataset/task/video-NAME/video_agent/analysis/GAMEPLAY.md` first): does
-it describe the game the user asked for, and does it hold what they care about most? What the contract leaves out
-is not built.
+    uv run python -m recreate tool NAME                          # every tool, with its arguments
+    uv run python -m recreate tool NAME sample_frames '{...}'    # one call; images come back as paths to open
+    uv run python -m recreate status NAME                        # what the contract still owes
 
-## Build
+When nothing is pending:
+
+    uv run python -m recreate handoff NAME
+
+It runs the pipeline's completion check and marks the contract ready. Before going on, read your contract as the
+user would: does `GAMEPLAY.md` describe the game they asked for, and does it hold what they care about most? What
+the contract leaves out is not built, so a boss's moves, a rule, a place that matters to them must be in it.
+
+## 2. Build the game
 
     uv run python -m recreate build NAME
 
-Also a job of its own, also in the background, also followed: plan for hours. With Tripo models on, the models
-are generated before the first turn (one to three minutes each). Each `status` line has the turn, the checked
-requirements and the target; tell the user at milestones (the first turn done, half the requirements, a review).
+It makes the run exactly as the pipeline makes it for a builder of its own: the workspace with the contract, the
+footage's frames and the toolchain, the Tripo models (one to three minutes each) and the reconstruction when
+chosen, the render kit, the tool servers. Then it writes `work/NAME/BUILD.md`: where the workspace is, and the
+pipeline's build instructions with how to read them here. Read it and build.
 
-- While a stage's job runs, the contract and the game are its to write: do not edit them.
-- A build that stopped below its target goes on with `continue NAME`: another round of the same build.
-- `cancel NAME` stops the stage that is running.
+    uv run python -m recreate tool NAME                          # the build's tools now: progress, footage, replays, Tripo
+    uv run python -m recreate tool NAME update_progress '{...}'  # record what you checked; the only writer of the record
+    uv run python -m recreate status NAME                        # passed / total, the target, the runtime checks
 
-## Deliver
+- This is hours of work. Tell the user at milestones: the game first runs, half the requirements, the target.
+- Look at your game beside the footage often: the footage's frames are in the workspace, and with a recording to
+  replay, `replay_compare` sets the two side by side and scores them.
+- If your session ends before the build does, the workspace and the record stay. A later session reads `BUILD.md`
+  and `get_progress` and goes on.
+- `build` again starts a new workspace from the starter page; it does not continue the one you have.
+
+## 3. Deliver
 
     uv run python -m recreate deliver NAME
 
 Checks the build's files (the page loads without errors, holds no footage, runs offline, answers keys and mouse
 for a first- or third-person camera, replays like the footage where there is a recording), reads the build's
-verdict, and writes `work/NAME/delivery/`: `game/`, `REPORT.md`, `pictures/` (footage frames, the game's own
-screenshots, side-by-side sheets) and play scripts. It ends PASS or NOT YET.
+record against its target, and writes `work/NAME/delivery/`: `game/`, `REPORT.md`, `pictures/` (footage frames,
+the game's own screenshots, side-by-side sheets) and play scripts. It ends PASS or NOT YET.
 
 Look at the pictures yourself, and at the game beside the footage, before you say anything about it. On NOT YET,
-say which check failed and what it means for a player, then `continue` and deliver again.
+say which check failed and what it means for a player, fix it in the workspace, and deliver again.
 
-## Hand over
+## 4. Hand over
 
 Tell the user, briefly:
 
@@ -56,8 +72,9 @@ Tell the user, briefly:
 | What happened | What to do |
 |---|---|
 | `prepare` cannot download | the site refused or wants a sign-in: ask the user for the file |
-| The analysis timed out or ended without a handoff | `status` shows its message; `analyze` again reopens the same job |
-| The build stopped below its target, or said it cannot go on | `continue` |
-| A stage did not start | `check NAME` says what the machine lacks; that is the user's to fix, then start the stage again |
-| NOT YET at delivery | the report names the check; `continue`, then `deliver` again |
+| `handoff` lists pending items | each line says what the contract still owes: write it, then hand off again |
+| `build` says the contract is not handed off | `handoff NAME` first |
+| A command cannot start | `check NAME` says what the machine lacks; that is the user's to install |
+| A tool is not in the list | it is not part of this build: replays, probes and look fitting need a recording to replay; Tripo's tools need that option |
+| NOT YET at delivery | the report names the check: fix it in the workspace, then `deliver` again |
 | A footage setting changed after `prepare` | the part is fixed once prepared: `init` a new name |

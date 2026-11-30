@@ -1,15 +1,18 @@
-"""The commands the recording-to-game skill runs: the build pipeline, from a gameplay video to a checked game folder.
+"""The commands the recording-to-game skill runs: the build pipeline's own preparation, tools and checks.
 
     python -m recreate doctor                         what this machine can do
     python -m recreate init NAME                      work/NAME/recreate.toml: the footage and every choice, to fill in
     python -m recreate check NAME                     what that file and this machine still lack
-    python -m recreate prepare NAME                   (or SOURCE --name NAME [--start S --end E] [--brief TEXT|@FILE])
-    python -m recreate look NAME TOOL [JSON]          the footage analysis tools (the Video Agent's own)
-    python -m recreate analyze NAME [--wiki] [--tripo] ...   the Video Agent writes the contract
-    python -m recreate build NAME [--tripo] [--reconstruct first|third] ...   Agent Build
-    python -m recreate continue NAME                  another round of the same build
-    python -m recreate status NAME | cancel NAME
+    python -m recreate prepare NAME                   fetch the footage, cut the part, sample the reference frames
+    python -m recreate analyze NAME                   set the analysis up and write work/NAME/ANALYZE.md
+    python -m recreate handoff NAME                   the contract's completion check; ready for the build when it passes
+    python -m recreate build NAME                     set the build up and write work/NAME/BUILD.md
+    python -m recreate tool NAME [TOOL [JSON]]        the pipeline's tools (footage, progress, replays, Tripo) as commands
+    python -m recreate status NAME                    what the contract still owes, or how far the build's record has come
     python -m recreate deliver NAME                   the checks, then work/NAME/delivery/
+
+No command starts an agent. The agent that runs them does the Video Agent's part (ANALYZE.md) and the builder's
+(BUILD.md) itself, with the pipeline's instructions and tools.
 
 Each recreation's own notes live in work/NAME/project.json; the pipeline's task is under dataset/task/ and its runs
 under runs/, where the benchmark keeps them.

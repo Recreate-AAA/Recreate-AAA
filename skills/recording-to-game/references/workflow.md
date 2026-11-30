@@ -6,11 +6,11 @@ behind, and which features exist. Read it once before setting anything up.
 ## One page
 
 ```
-footage ──► Video Agent ──► contract audit ──► Agent Build ──► independent review ──► deliver
-            the contract    can it be met?     builds, replays,   fresh reviewers        checks, then
-            (+ Wiki)        (option)           compares           (option)               the game folder
-                                                    ▲                   │
-                                                    └── what is not confirmed goes back with its reasons
+footage ──► the contract ──► contract audit ──► the build ──────────────► deliver
+            what the game   can it be met?     build, replay, compare    checks, then
+            is (+ Wiki)     (option)           with the footage, fix     the game folder
+                                                    ▲             │
+                                                    └── what does not match yet
 ```
 
 The work has two parts:
@@ -21,16 +21,18 @@ The work has two parts:
 - **Agent Build** is building: a three.js browser game from the contract, turn after turn, until the share of
   requirements that pass reaches the target.
 
-The contract, the instructions, the tools and the checks are the benchmark pipeline's own, so a build made here
-is comparable with one the benchmark makes. How the two parts are run is in [running](running.md).
+**You do both parts.** The benchmark starts an agent of its own for each; here the agent that runs the skill is
+the Video Agent and then the builder, and no other agent is started. The contract's format, the instructions,
+the tools and the checks are the benchmark pipeline's own, so a build made here is comparable with one the
+benchmark makes. [Running](running.md) has the steps.
 
 ## Stages
 
 | Stage | Command | What happens | What it leaves |
 |---|---|---|---|
 | Prepare | `prepare` | fetches the footage, cuts the part, samples reference frames (every 0.5 s), packages them for the Video Agent, copies the original inputs into the task when there are any | `dataset/task/video-NAME/`, `work/NAME/project.json` |
-| Analyze | `analyze` | the Video Agent's part: sample frames, measure the camera and the space, inventory what is on screen, read the Wiki when asked, and write the contract | `video_agent/analysis/`: `GAMEPLAY.md`, `MECHANICS.md`, `ENTITIES.md`, `WORLD.md`, `PRESENTATION.md`, `EVIDENCE.md`, `game_design.json`, and the measured tracks |
-| Build | `build`, `continue` | Tripo models are generated first when asked, then the game is built turn after turn with the tools below, recording which requirements have been checked | `runs/video-NAME/<run>/candidate/` (the game), `prompt.md`, `agent/` (logs, progress, reviews) |
+| Analyze | `analyze`, `handoff` | `analyze` sets the analysis up and writes `ANALYZE.md`. You sample frames, measure the camera and the space, inventory what is on screen, read the Wiki when asked, and write the contract. `handoff` is the completion check | `video_agent/analysis/`: `GAMEPLAY.md`, `MECHANICS.md`, `ENTITIES.md`, `WORLD.md`, `PRESENTATION.md`, `EVIDENCE.md`, `game_design.json`, and the measured tracks |
+| Build | `build` | `build` makes the workspace (Tripo models and the reconstruction first, when chosen) and writes `BUILD.md`. You build the game there with the tools below, recording which requirements you have checked | `runs/video-NAME/<run>/candidate/` (the game), `prompt.md`, `agent/` (logs, progress, reviews) |
 | Deliver | `deliver` | checks the build's files and the pipeline's verdict, copies the game without footage or tooling, writes the report | `work/NAME/delivery/`: `game/`, `REPORT.md`, `pictures/`, play scripts |
 
 Every stage takes its options from `work/NAME/recreate.toml` ([setup](setup.md)).
@@ -79,11 +81,9 @@ A game may never show the footage itself: no `<video>`, no footage frames as tex
    - With Tripo on: tools to generate further models.
 4. **Replays run on a fixed-step clock** (30 steps a second), so the same inputs give the same game whatever the
    machine is doing, and a replay can be compared frame for frame.
-5. **The end of a build.** Without strict completion the build is complete when the builder's own record reaches
-   the target. With it, a declaration of completion starts an independent review: the build is replayed, fresh
-   read-only reviewers who never saw the builder's notes judge every requirement on frame pairs, one of them
-   criticises the scene as a whole, and what they do not confirm goes back to the builder
-   (`candidate/verification/latest-review.md`) for another round. Only their confirmation completes the build.
+5. **The end of a build.** The build is complete when its own record of checked requirements reaches the target
+   and its runtime checks pass (`status`). The benchmark can put an independent review in that place (fresh
+   reviewers judging every requirement on replays); that review is not wired up here yet, see the end of this page.
 
 ## Features
 
@@ -105,8 +105,7 @@ Chosen in setup ([setup](setup.md#4-the-options) has what each costs):
 | Wiki research | analyze | the game's documented rules, numbers and maps go into the contract, with rule probes |
 | Tripo models | analyze, build | textured, rigged 3D models with preset animations for what the contract lists |
 | Reconstruction | build | the place itself as Gaussian splats, with a controller measured from the inputs |
-| Strict completion | build | independent reviewers decide completion (step 5) |
-| Contract audit | analyze | before the build, reviewers mark requirements the footage cannot show, and the reachable camera is measured |
+| Contract audit | analyze | at the handoff, the camera the recorded inputs can reach is measured and unreachable requirements are marked |
 | Target | build | how complete is complete: the share of requirements that must pass |
 
 ## What no step covers
@@ -116,8 +115,11 @@ Say these to the user rather than let a number speak for them:
 - **`deliver` checks that the game runs, not that it is good.** The page loads, holds no footage, runs offline,
   answers keys and mouse, and replays like the footage where there is a recording. Looks and motion are judged
   by replays and reviewers, which need a recording.
-- **Without strict completion the target is the builder's own word.** A build can report every requirement
-  passed and still differ plainly from the footage.
+- **The target is your own word.** A build can record every requirement as passed and still differ plainly
+  from the footage. The benchmark's independent review (fresh reviewers deciding completion) is not wired up
+  here yet: its reviewers are agents the benchmark starts. Until it is, before you call a build done, give a
+  subagent of your own that has not seen your notes the contract's requirements and your replay sheets or
+  screenshots beside the footage, and take what it does not confirm as not passed.
 - **Motion is as good as its source.** Tripo's animations are a fixed set of presets (idle, walk, run, a slash,
   hurt, fall, jump); a move the footage shows and no preset has must be animated by the builder.
 - **The contract decides what is built.** What the Video Agent did not write down, a boss's move list say, is

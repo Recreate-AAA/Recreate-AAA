@@ -16,7 +16,7 @@ sign in to, so name the step and wait.
 
 | `doctor` says | What the user does |
 |---|---|
-| `ffmpeg`, `ffprobe`, `node`, `npx` not on PATH | install FFmpeg and Node.js |
+| `ffmpeg`, `ffprobe`, `node`, `npm` not on PATH | install FFmpeg and Node.js |
 | `three.js`, `browser` | run `setup.sh` (`setup.ps1` on Windows) |
 | `Tripo key` | put the key in `TRIPO_API_KEY` or `~/.config/gamedevbench/tripo.env`, only for Tripo models |
 | `CV runtime` | run setup with `--cv` (`-Cv` on Windows): camera measurements, depth, the reconstruction |
@@ -53,7 +53,7 @@ The inputs question has two answers:
 Then `prepare NAME`: it fetches the part, makes the reference frames and says the title and length it found. Look
 at the footage yourself before recommending anything:
 
-    uv run python -m recreate look NAME sample_frames '{"video": "video-0001", "start_seconds": 0, "end_seconds": END, "count": 6, "height": 360}'
+    uv run python -m recreate tool NAME sample_frames '{"video": "video-0001", "start_seconds": 0, "end_seconds": END, "count": 6, "height": 360}'
 
 ## 4. The options
 
@@ -65,8 +65,7 @@ default is not a question; [workflow](workflow.md#features) lists it.
 | Wiki research | `wiki`, `game_name` | the game's documented rules, numbers and maps in the contract | network access; a longer analysis |
 | Tripo models | `tripo` | characters, weapons, vehicles and props as textured 3D models with preset animations | Tripo credits (tens per model); a Tripo key |
 | Reconstruction | `reconstruct = "first"` or `"third"` | the place itself, as Gaussian splats made from the footage | the original inputs, the CV runtime, a splat trainer, a graphics card; half an hour before the first turn |
-| Strict completion | `review` | fresh reviewers judge every requirement on replays, instead of the builder's own checks | the reviewers' tokens every round; a recording to replay |
-| Contract audit | `audit` | reviewers mark what the footage cannot show, before the build | the reviewers' tokens |
+| Contract audit | `audit` | before the build, how much of the camera the recorded inputs can reach is measured, and what cannot be reached is marked in the contract | the original inputs |
 | How complete | `target` | the share of requirements that must pass for the build to count as complete | default 100 |
 
 Recommend from what you saw: a named game with documented rules wants Wiki research; people, weapons or vehicles
@@ -76,8 +75,8 @@ Say what each chosen option will cost before the user agrees to it.
 ## 5. Ready
 
 `check NAME` reads the file and the machine together. `problems` are settings to fix in the file; `machine` is
-what the user still has to install or sign in to for these settings. Go round until it says `ready`, then show the
-user the file's settings in a few lines and get their go-ahead: a recreation spends hours and tokens and, with
-the options above, credits and reviewers' tokens.
+what the user still has to install for these settings. Go round until it says `ready`, then show the
+user the file's settings in a few lines and get their go-ahead: a recreation takes hours of your work, so their
+tokens, and Tripo credits with that option.
 
 Then [run it](running.md).

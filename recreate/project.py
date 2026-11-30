@@ -29,7 +29,7 @@ def folder(name: str) -> Path:
 def load(name: str) -> dict[str, Any]:
     path = folder(name) / "project.json"
     if not path.is_file():
-        raise SystemExit(f"no recreation named {name}: run `python -m recreate prepare SOURCE --name {name}` first")
+        raise SystemExit(f"no recreation named {name}: `python -m recreate init {name}`, then `prepare {name}`")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
