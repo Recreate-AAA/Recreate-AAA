@@ -21,7 +21,7 @@ FILE = "recreate.toml"
 RECORDED = "recorded"       # the task's recordings/ folder the footage's original inputs are copied to
 VIDEO = (".mp4", ".webm", ".mkv", ".mov")
 
-TEMPLATE = '''# What to build and how: every setting of one recreation. Edit it, then `python -m recreate check {name}`.
+TEMPLATE = '''# What to build and how: every setting of one game. Edit it, then `python -m recreate check {name}`.
 # Left as it is, a setting keeps the default shown here.
 
 [footage]

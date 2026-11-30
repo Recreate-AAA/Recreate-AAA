@@ -1,6 +1,6 @@
 """The pipeline's tools as commands: the calls it serves to a builder or a Video Agent, made from the command line.
 
-    python -m recreate tool NAME                       every tool this recreation has now, with its arguments
+    python -m recreate tool NAME                       every tool this game has now, with its arguments
     python -m recreate tool NAME TOOL ['{"json": "arguments"}']
 
 The footage tools (sampling, measuring, the inventory, the Wiki when it is on) are there once the footage is

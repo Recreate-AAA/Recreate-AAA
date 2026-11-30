@@ -7374,7 +7374,7 @@ def calibrate_ground_truth(
                 reference_failure.append(
                     "a canvas mimic of the public design frame scored within "
                     "the required gap of the reference, so this task's metrics "
-                    "cannot separate a recreation from a repainted screenshot"
+                    "cannot separate a built game from a repainted screenshot"
                 )
 
     starter_run: dict[str, Any] | None = None
