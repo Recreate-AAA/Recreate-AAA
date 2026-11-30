@@ -16,9 +16,14 @@
 </p>
 
 <p align="center">
+  <a href="#install"><b>Install</b></a> ·
+  <a href="#showcase">Showcase</a> ·
+  <a href="#why-recreateaaa">Why RecreateAAA</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#use">Use</a> ·
+  <a href="#citation">Citation</a> ·
   <a href="https://recreate-aaa.github.io/">Website</a> ·
-  <a href="docs/media/recreateaaa-promo.mp4">Promo film</a> ·
-  <a href="https://recreate-aaa.github.io/games/elden/">Play the Elden Ring recreation</a>
+  <a href="https://recreate-aaa.github.io/games/elden/">▶ Play Elden Ring</a>
 </p>
 
 <p align="center">
@@ -27,14 +32,18 @@
   <sub>Original on the left, recreation on the right, driven by the same controller input. Click for the full film with sound.</sub>
 </p>
 
-Give your agent a link or a video file and say which part. It first does the Video Agent's part: studies the
-footage and writes down what the game is, its rules, objects, places and measurements. Then it does Agent Build:
-builds the game from that, turn after
-turn, until the builder's checked requirements reach the target, replaying its game against the footage as it
-goes. A physically based render kit is on by default; Wiki research, Tripo 3D models and Gaussian-splat
-reconstruction of the place are options.
+## Install
 
-Only use footage you own or are licensed to copy: the game is built from it.
+Tell your coding agent (Claude Code, Codex, Cursor, Gemini CLI, …):
+
+```text
+Install RecreateAAA by following https://raw.githubusercontent.com/Recreate-AAA/Recreate-AAA/main/INSTALL.md
+```
+
+Then, in any folder: `recreate this gameplay video as a game: <link>`
+
+<sub>The agent checks the machine, clones RecreateAAA to `~/RecreateAAA`, runs setup and installs the
+`recording-to-game` skill for every coding agent on it.</sub>
 
 ## Showcase
 
@@ -69,25 +78,6 @@ now; the full gallery, with videos, is at [recreate-aaa.github.io](https://recre
 World models generate frames. Prompt-to-game agents generate a guess. RecreateAAA recreates the game you show it,
 and proves it by replaying the original's own input. **Same input. Same game.**
 
-## Features
-
-- **Video in, game out.** A link or a file, and the part you want. What comes back is a three.js browser game you
-  can play, with a report of its checks and pictures of the game beside the footage.
-- **A written contract before any code.** The Video Agent samples the frames (and, as an option, searches the
-  game's wiki) and writes down the rules, objects, places and measurements the build must meet.
-- **Built in rounds until it passes.** Agent Build edits the game turn after turn, replaying it against the
-  footage as it goes; what does not match yet goes into the next round, until the checked requirements reach the
-  target.
-- **Replayed with the same input.** When the footage comes with its recorded controller input, the recreation is
-  driven by that same input and set beside the original moment by moment, aligned the way evaluation aligns them.
-- **AAA-looking scenes.** A physically based render kit with colour grading by default; as options, Tripo 3D models and a
-  Gaussian-splat reconstruction of the place from the footage itself.
-- **Your own coding agent does it.** Open the folder with the agent you use and ask. The analysis and the build
-  are done by that agent, with the pipeline's instructions and tools; nothing starts another agent, and no
-  particular agent or sign-in is needed.
-- **Every command is yours too.** The skill runs the same commands you can run yourself: init, check, prepare,
-  analyze, tool, handoff, build, status, deliver.
-
 ## How it works
 
 <p align="center">
@@ -101,24 +91,21 @@ and proves it by replaying the original's own input. **Same input. Same game.**
 5. **Compare.** Sets it against the original; what does not match goes back to Agent Build as a fix list.
 6. **Game artifact.** When it passes: a playable web game.
 
-## Install
-
-Tell your coding agent (Claude Code, Codex, Cursor, Gemini CLI, …):
-
-```text
-Install RecreateAAA by following https://raw.githubusercontent.com/Recreate-AAA/Recreate-AAA/main/INSTALL.md
-```
-
-It checks the machine, clones RecreateAAA to `~/RecreateAAA`, runs setup and installs the `recording-to-game` skill
-for every coding agent on the machine.
+Your own coding agent does every step, with the pipeline's instructions and tools; nothing starts another agent.
+A physically based render kit is on by default; Wiki research, Tripo 3D models and a Gaussian-splat reconstruction
+of the place are options.
 
 ## Use
 
-In any folder, tell your coding agent what you want, for example "recreate this gameplay video as a game:
-<link>". The `recording-to-game` skill takes it from there. Its setup asks which part, whether you have the
-original inputs, what you want from it and which options, and writes every answer into one file,
-`work/NAME/recreate.toml`. Then your agent writes the contract, builds the game and hands over
-`work/NAME/delivery/` with the game, a report of its checks and pictures of the game beside the footage.
+In any folder, tell your coding agent what you want, for example `recreate this gameplay video as a game: <link>`.
+The `recording-to-game` skill takes it from there. Its setup asks which part, whether you have the original inputs,
+what you want from it and which options, and writes every answer into one file, `work/NAME/recreate.toml`. Then
+your agent writes the contract, builds the game and hands over `work/NAME/delivery/` with the game, a report of its
+checks and pictures of the game beside the footage. Only use footage you own or are licensed to copy: the game is
+built from it.
+
+<details>
+<summary>Commands, settings and skills</summary>
 
 The file is yours too: fill it in yourself and the questions are answered, and the same file sets the same
 recreation up again. The commands prepare, serve the pipeline's tools and check; none of them starts an agent:
@@ -168,6 +155,8 @@ All of this is on without asking:
 | `recording-to-game` | The one entry, and the only skill setup installs: setup with the user into `recreate.toml`, the stages from a video or a recording to a checked game, the workflow and its features as context, and the Gaussian-splat reconstruction in depth |
 | `video-to-game-understanding` | How to write the contract: `recreate analyze` hands it to your agent in `ANALYZE.md` |
 | `builder-progress`, `tripo3d` | The build's progress tool, and Tripo models when that option is on: `recreate build` puts them in the build's workspace |
+
+</details>
 
 ## Citation
 

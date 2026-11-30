@@ -16,9 +16,14 @@
 </p>
 
 <p align="center">
+  <a href="#安装"><b>安装</b></a> ·
+  <a href="#作品展示">作品展示</a> ·
+  <a href="#为什么是-recreateaaa">为什么是 RecreateAAA</a> ·
+  <a href="#工作原理">工作原理</a> ·
+  <a href="#使用">使用</a> ·
+  <a href="#引用">引用</a> ·
   <a href="https://recreate-aaa.github.io/">网站</a> ·
-  <a href="docs/media/recreateaaa-promo.mp4">宣传片</a> ·
-  <a href="https://recreate-aaa.github.io/games/elden/">试玩艾尔登法环复刻版</a>
+  <a href="https://recreate-aaa.github.io/games/elden/">▶ 试玩艾尔登法环</a>
 </p>
 
 <p align="center">
@@ -27,11 +32,18 @@
   <sub>左边是原作，右边是复刻版，由同一份手柄输入驱动。点击观看带声音的完整宣传片。</sub>
 </p>
 
-给你的 agent 一个链接或一个视频文件，说清要哪一段。它先做 Video Agent 的部分：研究这段画面，把游戏是什么写下来，
-包括规则、物体、场景和尺寸。然后做 Agent Build：照着写下来的内容一轮一轮地做游戏，边做边拿游戏和原片回放对照，
-直到它检查过的要求达到目标。基于物理的渲染套件默认开启；Wiki 资料研究、Tripo 3D 模型、用高斯泼溅重建场景是可选项。
+## 安装
 
-只用你拥有或有权复制的素材：游戏是照着它做出来的。
+把这句话发给你的编码 agent（Claude Code、Codex、Cursor、Gemini CLI……）：
+
+```text
+Install RecreateAAA by following https://raw.githubusercontent.com/Recreate-AAA/Recreate-AAA/main/INSTALL.md
+```
+
+然后在任何文件夹里说：`把这段游戏视频复刻成一个游戏：<链接>`
+
+<sub>agent 会检查机器，把 RecreateAAA 克隆到 `~/RecreateAAA`，运行 setup，并为这台机器上的每个编码 agent 装好
+`recording-to-game` skill。</sub>
 
 ## 作品展示
 
@@ -66,20 +78,6 @@
 世界模型生成的是画面，prompt 生成的是想象。RecreateAAA 复刻你给它看的那个游戏，并用原作自己的输入回放来证明。
 **同样的输入，同样的游戏。**
 
-## 功能
-
-- **视频进，游戏出。** 一个链接或一个文件，加上你要的那一段。拿回来的是能玩的 three.js 浏览器游戏，附带一份检查报告，
-  以及游戏和原片并排的截图。
-- **先写合同，再写代码。** Video Agent 抽帧研究画面（可选再查游戏的 Wiki），把构建必须做到的规则、物体、场景和尺寸写下来。
-- **一轮一轮做，直到达标。** Agent Build 一轮接一轮地改游戏，边改边拿游戏和原片回放对照；还没对上的留到下一轮，
-  直到检查过的要求达到目标。
-- **用同一份输入回放。** 素材带着录下来的手柄输入时，复刻版由同一份输入驱动，和原作逐个时刻并排对照，
-  对齐方式和评测一致。
-- **3A 观感的场景。** 默认开启带调色的物理渲染套件；可选 Tripo 3D 模型，以及直接从素材里用高斯泼溅重建场景。
-- **由你自己的编码 agent 来做。** 用你平时用的 agent 打开这个文件夹，直接提要求。分析和构建都由这个 agent
-  用 pipeline 的说明和工具完成；不会另起别的 agent，也不需要特定的 agent 或登录。
-- **每条命令你也能用。** skill 运行的命令你自己也能运行：init、check、prepare、analyze、tool、handoff、build、status、deliver。
-
 ## 工作原理
 
 <p align="center">
@@ -93,23 +91,18 @@
 5. **Compare。** 和原作对照；没对上的作为修改清单发回给 Agent Build。
 6. **游戏产物。** 通过之后：一个能玩的网页游戏。
 
-## 安装
-
-把这句话发给你的编码 agent（Claude Code、Codex、Cursor、Gemini CLI……）：
-
-```text
-Install RecreateAAA by following https://raw.githubusercontent.com/Recreate-AAA/Recreate-AAA/main/INSTALL.md
-```
-
-它会检查机器，把 RecreateAAA 克隆到 `~/RecreateAAA`，运行 setup，并为这台机器上的每个编码 agent 装好
-`recording-to-game` skill。
+每一步都由你自己的编码 agent 用 pipeline 的说明和工具完成，不会另起别的 agent。基于物理的渲染套件默认开启；
+Wiki 资料研究、Tripo 3D 模型、用高斯泼溅重建场景是可选项。
 
 ## 使用
 
-在任何文件夹里，告诉你的编码 agent 你想要什么，比如“把这段游戏视频复刻成一个游戏：<链接>”。接下来交给
+在任何文件夹里，告诉你的编码 agent 你想要什么，比如 `把这段游戏视频复刻成一个游戏：<链接>`。接下来交给
 `recording-to-game` skill。它的 setup 会问你要哪一段、有没有原始输入、想要什么、开哪些选项，并把每个回答写进同一个文件
 `work/NAME/recreate.toml`。然后你的 agent 写合同、做游戏，交付 `work/NAME/delivery/`：游戏本身、检查报告，
-以及游戏和原片并排的截图。
+以及游戏和原片并排的截图。只用你拥有或有权复制的素材：游戏是照着它做出来的。
+
+<details>
+<summary>命令、设置和 skill</summary>
 
 这个文件你也可以自己填：填好了，问题就都答完了；同一个文件还能把同一个复刻重新准备一遍。命令负责准备、提供 pipeline
 的工具和做检查，没有一条会启动 agent：
@@ -158,6 +151,8 @@ tripo = true           # 给角色、武器、载具和道具做 3D 模型
 | `recording-to-game` | 唯一的入口，也是 setup 唯一安装的 skill：和用户一起完成 setup 并写入 `recreate.toml`，从视频或录像到检查通过的游戏的各个阶段，作为背景的整个流程和功能说明，以及高斯泼溅重建的详细内容 |
 | `video-to-game-understanding` | 怎么写合同：`recreate analyze` 通过 `ANALYZE.md` 交给你的 agent |
 | `builder-progress`、`tripo3d` | 构建的进度工具，以及开了该选项时的 Tripo 模型：`recreate build` 把它们放进构建的工作区 |
+
+</details>
 
 ## 引用
 
