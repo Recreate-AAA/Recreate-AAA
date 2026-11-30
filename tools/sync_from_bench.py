@@ -117,13 +117,14 @@ EXCLUDE = ("tests/test_container_recipes.py", "tests/test_runtime_bootstrap.py",
 OWNED = ("README.md", "README_zh.md", "pyproject.toml", "uv.lock", "setup.sh", "setup.ps1", ".gitignore", ".gitattributes",
          "tools/", "vendor/", "recreate/", "skills/recording-to-game/",
          "bench_builder/self_check.py", "tests/test_self_check.py",
-         "bench_builder/inferred_input.py", "tests/test_inferred_input.py")
+         "bench_builder/inferred_input.py", "tests/test_inferred_input.py", "tests/test_direct_build_turns.py")
 # Synced files that carry RecreateAAA's own changes (the Wiki checklist, inputs read from footage without a
 # recorded trace, and the build's own checks: see bench_builder/self_check.py and inferred_input.py): never copied
 # over. When upstream changes one, the sync names it and the change is merged by hand.
 LOCAL = ("bench_builder/wiki_systems.py", "bench_builder/builder_progress.py", "bench_builder/replay_compare_tools.py",
          "bench_builder/video_build_task.py", "bench_builder/video_agent_inventory.py",
          "bench_builder/builder_progress_tools.py", "bench_builder/tripo_tools.py",     # their tools go to own-agent builds
+         "scripts/direct_build.py",                                                 # its builder turns go to the agent
          "tests/test_wiki_systems.py", "tests/test_replay_compare_tools.py",
          "tests/test_video_agent_inventory.py", "tests/test_wiki_evidence.py", "tests/test_source_evidence_io.py",
          "tests/test_fast_verification.py", "tests/test_tripo_tools.py",

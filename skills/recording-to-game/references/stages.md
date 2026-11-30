@@ -125,9 +125,9 @@ camera against the real one), which costs 5 dB that no eye sees: move it onto th
 
 ## Running it well
 
-- Builders are Claude Code sessions (`--model`, default the newest Fable); any other agent goes in through
-  `--agent-command`. One builder and one or two rounds is the default that paid for itself; more attempts
-  bought nothing against run-to-run noise of 0.03.
+- The builder of each turn is you: `scripts.direct_build` starts no agent, it hands each turn over (a `YOUR TURN`
+  line and a task file) and waits. One builder and one or two rounds is the default that paid for itself; more
+  attempts bought nothing against run-to-run noise of 0.03.
 - The steps after the cameras want a graphics card (training, and SAM 2.1 for what moves). With one elsewhere, set
   `GBB_SPLAT_REMOTE="scripts/splat/remote.sh"` with `GBB_GPU_SSH`, `GBB_GPU_DIR`, `GBB_GPU_PYTHON`, optionally
   `GBB_GPU_SBATCH` and `GBB_GPU_SETUP`, and `GBB_SPLAT_TRAINER` / `GBB_SPLAT_SEGMENT` as commands for that machine

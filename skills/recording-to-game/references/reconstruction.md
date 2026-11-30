@@ -65,7 +65,13 @@ uv run python -m scripts.direct_build SESSION --out OUT --about "one sentence on
 No contract, no review: the place is made, then builder rounds add what the picture does not hold, each kept only
 if the deterministic judge says the build is more like the recording (the three checks under The idea). The kept
 game ends up in `OUT/build`, every candidate's scores in `OUT/REPORT.md`; hand over those two, served like a
-delivery (`python -m http.server 8830 --directory OUT/build`). `--view third` when the player's own figure is in
+delivery (`python -m http.server 8830 --directory OUT/build`).
+
+You are the builder of every round; the script starts no agent. Run it in the background. When a round is due it
+prints a line starting with `YOUR TURN`, naming a task file under `OUT/.engine/prompts/` and the build folder to work
+in, and waits. Do what the task file says (yourself, or with a subagent of your own that starts from that file
+alone and has not seen your earlier rounds), write your final reply to the `.notes.md` file it names, then create
+the `.done` file. The script judges the round, keeps it or not, and hands over the next one. `--view third` when the player's own figure is in
 the picture, `--characters` to give figures bodies (Tripo), `--rounds 0` for the place alone.
 
 To look and decide before any builder starts (a figure the rules misread, a false screen element): make the place

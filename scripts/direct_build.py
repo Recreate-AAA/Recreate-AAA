@@ -2,8 +2,8 @@
 reconstruction cannot have, and a judge they cannot fool keeps only what is better.
 
     uv run python -m scripts.direct_build SESSION --out OUT --about "what the recording is"
-        [--rounds 2] [--improvers 1] [--round-minutes 30] [--holdout 0.2] [--model claude-fable-5-2]
-        [--agent-command '...'] [--eye-height 1.6] [--heldout SESSION2] [--view third] [--characters [N]] [--opponent T,X,Y]
+        [--rounds 2] [--improvers 1] [--round-minutes 30] [--holdout 0.2]
+        [--eye-height 1.6] [--heldout SESSION2] [--view third] [--characters [N]] [--opponent T,X,Y]
         [--from-nothing [--attempts 1] [--first-minutes 60]]
 
 SESSION is a recording folder (recording.mp4, input.jsonl, session_metadata.json). The winning build ends up
@@ -41,9 +41,12 @@ One builder at a time is the default. Two attempts and two improvers per round w
 Classroom target (2026-11-13) and did not beat one builder followed by one round: builders differ from run
 to run by about 0.03 in scene score, as much as a round gains, so breadth bought little there.
 
-``--agent-command`` is the shell command that runs one builder: it reads the prompt from the file named in
-$PROMPT_FILE, works with the repository root as its working directory, and prints its final reply (plain
-text, or Claude Code's JSON). The default runs Claude Code with ``--model``.
+RecreateAAA starts no agent: each builder's turn is the turn of the agent that runs this script. Run it in the
+background. When a turn is due it writes the turn's task to a file under OUT/.engine/prompts/, prints a line
+starting with ``YOUR TURN``, and waits: do what the file says in the build folder it names (yourself, or with a
+subagent of your own that starts from that file alone), write your notes beside it (``.notes.md``) and then create
+the ``.done`` file it names. The script judges the build and goes on to the next turn or the report. Turns come
+one after another, also with ``--improvers`` or ``--attempts`` above 1.
 """
 
 from __future__ import annotations
@@ -55,7 +58,6 @@ import shutil
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,8 +65,7 @@ MARGIN = 0.003          # a candidate must beat the kept build by more than the 
 CONTROL_SLACK = 0.02
 ELSEWHERE_FLOOR = 0.9   # scripts.elsewhere: a builder's room shell behind the splats measured 0.99, a wall shining through 0.82
 DELAYED_FLOOR = 0.7     # delayed(): the reconstruction measured 0.94, a builder's round 0.86, a page that plays its keys back by the clock 0.32
-DEFAULT_AGENT = ('claude -p "$(cat "$PROMPT_FILE")" --model "$MODEL" --dangerously-skip-permissions '
-                 '--output-format json')
+TURN_POLL_SECONDS = 5
 
 JUDGED = """## How it is judged
 
@@ -326,26 +327,21 @@ def log(message: str) -> None:
     print(time.strftime("%H:%M:%S"), message, flush=True)
 
 
-def agent(prompt: str, command: str, model: str, minutes: int, scratch: Path) -> str:
-    """One fresh builder in a clean environment; returns its final reply."""
+def agent(prompt: str, minutes: int, scratch: Path) -> str:
+    """One builder's turn, taken by the agent that runs this script: the task goes to a file, the script waits until
+    the agent says the turn is done, and returns the notes it left (its final reply, as a started builder's was)."""
     scratch.mkdir(parents=True, exist_ok=True)
-    prompt_file = scratch / f"prompt-{time.time_ns()}.md"
-    prompt_file.write_text(prompt, encoding="utf-8")
-    env = {key: os.environ[key] for key in ("HOME", "PATH", "USER", "LANG", "TMPDIR", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY") if key in os.environ}
-    env.update(TERM="dumb", PROMPT_FILE=str(prompt_file), MODEL=model); began = time.time()   # the sign-in may live in the environment
-    try:
-        done = subprocess.run(command, shell=True, cwd=ROOT, env=env, text=True, capture_output=True,
-                              timeout=(minutes + 20) * 60)
-    except subprocess.TimeoutExpired:
-        return "(the builder ran past its budget and was stopped)"
-    out = done.stdout.strip()
-    try:
-        told = json.loads(out.splitlines()[-1]); reply = str(told.get("result") or "").strip()
-    except (ValueError, IndexError, AttributeError):
-        told, reply = {}, (out or done.stderr)[-2000:].strip()
-    if (done.returncode or told.get("is_error")) and time.time() - began < 120:   # not signed in, no such model: not a builder's verdict
-        raise SystemExit(f"the builder agent did not start ({reply[:300]}): fix its command or sign-in and run again")
-    return reply
+    task = scratch / f"turn-{time.strftime('%Y%m%d-%H%M%S')}-{time.time_ns() % 1000000:06d}.md"
+    task.write_text(prompt, encoding="utf-8")
+    notes, done = task.with_suffix(".notes.md"), task.with_suffix(".done")
+    log(f"YOUR TURN: do what {task} says (about {minutes} minutes). Write your final reply to {notes}, then create {done}.")
+    deadline = time.time() + (minutes + 20) * 60
+    while not done.exists():
+        if time.time() > deadline:
+            log(f"the turn in {task} ran past its budget: it is judged as the build stands")
+            break
+        time.sleep(TURN_POLL_SECONDS)
+    return notes.read_text(encoding="utf-8").strip() if notes.is_file() else "(no notes were left for this turn)"
 
 
 def briefs(place: Path) -> str:
@@ -647,8 +643,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--round-minutes", type=int, default=30)
     parser.add_argument("--holdout", type=float, default=None,
                         help="share of the recording's end no builder sees (default: none with the reconstruction, 0.2 with --from-nothing)")
-    parser.add_argument("--model", default="claude-fable-5-2")
-    parser.add_argument("--agent-command", default=DEFAULT_AGENT)
     parser.add_argument("--eye-height", type=float, default=1.6)
     parser.add_argument("--heldout", type=Path, default=None,
                         help="a second recording of the same place: scored for the report, never used to choose")
@@ -757,8 +751,7 @@ def main(argv: list[str] | None = None) -> int:
         return report
 
     def run_all(jobs: list[tuple[Path, str, int]]) -> list[str]:
-        with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
-            return list(pool.map(lambda job: agent(job[1], args.agent_command, args.model, job[2], state / "prompts"), jobs))
+        return [agent(prompt, minutes, state / "prompts") for _build, prompt, minutes in jobs]   # one turn after another
 
     # Round 0: the place by reconstruction; or, without it, independent attempts, each from nothing.
     measured, kept, kept_row = "", None, None
@@ -840,7 +833,7 @@ def main(argv: list[str] | None = None) -> int:
             log(f"round {number}: no builder beat the kept build; it stays")
     head = ("| candidate | " + ("hidden stretch: scene" if hidden else "scene") + " | control | whole replay: scene |"
             + (" second recording: scene |" if extra else "") + " delayed inputs | off the path | kept |")
-    lines = [f"# Build of {session.name}", "", f"Model {args.model}; builders saw " + (f"the first {cut:.0f} of {seconds:.0f} s. " if hidden else f"all {seconds:.0f} s. ")
+    lines = [f"# Build of {session.name}", "", "Builders saw " + (f"the first {cut:.0f} of {seconds:.0f} s. " if hidden else f"all {seconds:.0f} s. ")
              + f"The build in `build/` is {kept_row['candidate']}.", "", head, "|" + "---|" * (head.count("|") - 1)]
     for row in rows:
         lines.append(f"| {row['candidate']} | {row.get('scene')} | {row.get('control')} | {row.get('scene_all', row.get('scene'))} |"
