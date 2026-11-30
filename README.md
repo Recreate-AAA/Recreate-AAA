@@ -19,7 +19,7 @@
   <a href="#install"><b>Install</b></a> ·
   <a href="#showcase">Showcase</a> ·
   <a href="#why-recreateaaa">Why RecreateAAA</a> ·
-  <a href="#how-it-works">How it works</a> ·
+  <a href="#recording-2-game">Recording 2 Game</a> ·
   <a href="#use">Use</a> ·
   <a href="#citation">Citation</a> ·
   <a href="https://recreate-aaa.github.io/">Website</a> ·
@@ -78,7 +78,9 @@ now; the full gallery, with videos, is at [recreate-aaa.github.io](https://recre
 World models generate frames. Prompt-to-game agents generate a guess. RecreateAAA recreates the game you show it,
 and proves it by replaying the original's own input. **Same input. Same game.**
 
-## How it works
+## Recording 2 Game
+
+The method behind RecreateAAA: a gameplay recording goes in, a game that replays like it comes out.
 
 <p align="center">
   <img src="docs/media/workflow.gif" alt="The workflow: the original game's video and inputs go to the Video Agent and the controller; Agent Build edits the game; Replay runs it with the same inputs; Compare sets it against the original and sends a fix list back, until it passes and the game artifact comes out" width="820">

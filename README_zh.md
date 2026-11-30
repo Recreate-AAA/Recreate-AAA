@@ -19,7 +19,7 @@
   <a href="#安装"><b>安装</b></a> ·
   <a href="#作品展示">作品展示</a> ·
   <a href="#为什么是-recreateaaa">为什么是 RecreateAAA</a> ·
-  <a href="#工作原理">工作原理</a> ·
+  <a href="#recording-2-game">Recording 2 Game</a> ·
   <a href="#使用">使用</a> ·
   <a href="#引用">引用</a> ·
   <a href="https://recreate-aaa.github.io/">网站</a> ·
@@ -78,7 +78,9 @@ Install RecreateAAA by following https://raw.githubusercontent.com/Recreate-AAA/
 世界模型生成的是画面，prompt 生成的是想象。RecreateAAA 复刻你给它看的那个游戏，并用原作自己的输入回放来证明。
 **同样的输入，同样的游戏。**
 
-## 工作原理
+## Recording 2 Game
+
+RecreateAAA 的方法：一段游戏录像进去，出来一个回放起来和它一样的游戏。
 
 <p align="center">
   <img src="docs/media/workflow.gif" alt="工作流程：原作的视频和输入交给 Video Agent 和控制器；Agent Build 修改游戏；Replay 用同一份输入运行它；Compare 和原作对照，把修改清单发回去，直到通过、产出游戏" width="820">
