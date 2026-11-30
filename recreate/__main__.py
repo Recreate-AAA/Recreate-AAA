@@ -19,6 +19,7 @@ COMMANDS = {
     "wait": ("recreate.inbox", "wait"),               # what the page asks the agent to do (recreate/inbox.py)
     "inbox": ("recreate.inbox", "inbox"),
     "done": ("recreate.inbox", "done"),
+    "serve": ("recreate.web", "serve"),               # the pipeline's pages, for watching and sending work
 }
 
 

@@ -50,7 +50,7 @@ describe('Build page task workflow', () => {
     await waitFor(() => expect(screen.getByRole('checkbox', { name: /^Align videos/ })).toBeChecked())
     expect(screen.getByRole('checkbox', { name: /^Replay comparison tools/ })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: /^Tripo 3D assets/ })).not.toBeChecked()
-    expect(screen.getByLabelText('Requirement pass target (%)')).toHaveValue(90)
+    await waitFor(() => expect(screen.getByLabelText('Requirement pass target (%)')).toHaveValue(90))
     expect(screen.queryByLabelText('Inactivity timeout (minutes)')).not.toBeInTheDocument()
     const start = screen.getByRole('button', { name: 'Send the build to your agent' })
     await waitFor(() => expect(start).toBeEnabled())

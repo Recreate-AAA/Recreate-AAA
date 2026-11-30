@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
-import { builderFeaturesFromOptions, WorkflowFeatures, type WorkflowStage } from './WorkflowFeatures'
+import { builderFeaturesFromOptions, defaultFeatures, WorkflowFeatures, type WorkflowStage } from './WorkflowFeatures'
 
 afterEach(cleanup)
 
 function Harness({ stage }: { stage: WorkflowStage }) {
-  const [value, setValue] = useState<string[]>([])
+  const [value, setValue] = useState<string[]>(() => defaultFeatures(stage))
   return <><WorkflowFeatures stage={stage} value={value} onChange={setValue} /><output>{value.join(',')}</output></>
 }
 
@@ -19,26 +19,26 @@ it('switches between the default and full configurations of a stage', () => {
   expect(selected()).toBe('contract_audit,tripo_assets')
 })
 
-it('includes the replay tools with strict completion', () => {
+it('builds by default as recreate build does: replays, aligned, on the graphics card, with the render kit', () => {
   render(<Harness stage="builder" />)
-  fireEvent.click(screen.getByLabelText(/Strict completion/))
-  expect(selected()).toBe('replay_tools,strict_completion')
+  expect(selected()).toBe('replay_tools,align_videos,render_kit,search_gpu')
+  expect((screen.getByLabelText('Workflow configuration') as HTMLSelectElement).value).toBe('default')
+  expect((screen.getByLabelText(/Replay comparison tools/) as HTMLInputElement).disabled).toBe(true)
+  fireEvent.click(screen.getByLabelText(/Render kit/))
+  expect(selected()).toBe('replay_tools,align_videos,search_gpu')
   expect((screen.getByLabelText('Workflow configuration') as HTMLSelectElement).value).toBe('custom')
 })
 
-it('reads the builder features back from harness options', () => {
-  expect(builderFeaturesFromOptions({ independent_review: 'on', tripo_assets: 'off' }))
-    .toEqual(['replay_tools', 'strict_completion'])
-  expect(builderFeaturesFromOptions({ no_network: 'on' })).toEqual(['no_network'])
-  expect(builderFeaturesFromOptions({ reconstruction: 'on' })).toEqual(['reconstruction'])
+it('offers no option the recreate commands cannot do', () => {
+  render(<Harness stage="builder" />)
+  expect(screen.queryByLabelText(/Strict completion/)).toBeNull()
+  expect(screen.queryByLabelText(/No network access/)).toBeNull()
+  fireEvent.change(screen.getByLabelText('Workflow configuration'), { target: { value: 'full' } })
+  expect(selected()).toBe('tripo_assets,replay_tools,align_videos,render_kit,search_gpu')
 })
 
-it('keeps No network access out of the full configuration', () => {
-  render(<Harness stage="builder" />)
-  const preset = screen.getByLabelText('Workflow configuration') as HTMLSelectElement
-  fireEvent.change(preset, { target: { value: 'full' } })
-  expect(selected()).toBe('tripo_assets,replay_tools,strict_completion,align_videos,render_kit,search_gpu')
-  fireEvent.click(screen.getByLabelText(/No network access/))
-  expect(selected()).toBe('tripo_assets,replay_tools,strict_completion,align_videos,no_network,render_kit,search_gpu')
-  expect(preset.value).toBe('custom')
+it('reads the builder features back from harness options', () => {
+  expect(builderFeaturesFromOptions({ tripo_assets: 'off', render_kit: 'on' }))
+    .toEqual(['replay_tools', 'align_videos', 'render_kit', 'search_gpu'])
+  expect(builderFeaturesFromOptions({ reconstruction: 'on' })).toEqual(['replay_tools', 'align_videos', 'search_gpu', 'reconstruction'])
 })

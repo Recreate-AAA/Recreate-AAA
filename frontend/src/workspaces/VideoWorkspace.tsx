@@ -199,7 +199,7 @@ function VideoProjectWorkbench({ project, catalog, switcher, onNew, onChange, on
     queryKey: ['video-agent', project.taskId],
     queryFn: () => api.videoAgent(project.taskId),
     enabled: project.prepared,
-    refetchInterval: (state) => state.state.data?.status === 'running' ? 1000 : false,
+    refetchInterval: (state) => ['queued', 'running'].includes(state.state.data?.status ?? '') ? 1000 : false,
   })
   const startVideoAgent = useMutation({
     mutationFn: (input?: { wiki?: WikiResearchConfig; features?: string[] }) => api.startVideoAgent(project.taskId, undefined, input?.wiki, input?.features),
@@ -210,7 +210,7 @@ function VideoProjectWorkbench({ project, catalog, switcher, onNew, onChange, on
     onSuccess: (next) => queryClient.setQueryData(['video-agent', project.taskId], next),
   })
   const activeMutation = clipMutation.isPending || prepareMutation.isPending
-  const deletionBlocked = activeMutation || briefMutation.isPending || startVideoAgent.isPending || cancelVideoAgent.isPending || videoAgent.data?.status === 'running' || project.latestBuild?.status === 'running'
+  const deletionBlocked = activeMutation || briefMutation.isPending || startVideoAgent.isPending || cancelVideoAgent.isPending || ['queued', 'running'].includes(videoAgent.data?.status ?? '') || ['queued', 'running'].includes(project.latestBuild?.status ?? '')
   const clipLength = Math.max(0, end - start)
   const estimatedFrames = Math.max(1, Math.min(1800, Math.floor(clipLength * fps)))
 
