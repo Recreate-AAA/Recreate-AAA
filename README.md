@@ -22,9 +22,9 @@
 </p>
 
 <p align="center">
-  <a href="docs/media/recreateaaa-promo.mp4"><img src="docs/media/promo-poster.jpg" alt="The promo film: the original Elden Ring beside its recreation, replayed with the same controller input" width="820"></a>
+  <a href="docs/media/recreateaaa-promo.mp4"><img src="docs/media/promo.gif" alt="Original vs. recreation, replayed with the same controller input: Elden Ring, GTA VI, NieR:Automata, Assassin's Creed Odyssey" width="820"></a>
   <br>
-  <sub>The promo film (41 s, with sound). Click to play.</sub>
+  <sub>Original on the left, recreation on the right, driven by the same controller input. Click for the full film with sound.</sub>
 </p>
 
 Give your agent a link or a video file and say which part. It first does the Video Agent's part: studies the
@@ -35,6 +35,39 @@ goes. A physically based render kit is on by default; Wiki research, Tripo 3D mo
 reconstruction of the place are options.
 
 Only use footage you own or are licensed to copy: the game is built from it.
+
+## Showcase
+
+Every recreation, beside its original. Elden Ring, NieR:Automata and Black Myth: Wukong play in your browser right
+now; the full gallery, with videos, is at [recreate-aaa.github.io](https://recreate-aaa.github.io/).
+
+| Game | Original | Recreation |
+|:--|:-:|:-:|
+| **Elden Ring**<br><sub>Radahn, the DLC's final boss.</sub><br>[▶ Play it](https://recreate-aaa.github.io/games/elden/) | <img src="https://recreate-aaa.github.io/media/figures/elden-original.webp" alt="Elden Ring, original" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/elden-recreation.webp" alt="Elden Ring, recreation" width="300"> |
+| **GTA VI**<br><sub>A getaway shootout, police on its tail.</sub> | <img src="https://recreate-aaa.github.io/media/figures/gta-original.webp" alt="GTA VI, original" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/gta-recreation.webp" alt="GTA VI, recreation" width="300"> |
+| **NieR:Automata**<br><sub>2B and 9S against the Amusement Park Goliath Tank.</sub><br>[▶ Play it](https://recreate-aaa.github.io/games/nier/) | <img src="https://recreate-aaa.github.io/media/figures/nier-original.webp" alt="NieR:Automata, original" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/nier-recreation.webp" alt="NieR:Automata, recreation" width="300"> |
+| **Assassin's Creed Odyssey**<br><sub>Scouting with the eagle Ikaros, then climbing on foot.</sub> | <img src="https://recreate-aaa.github.io/media/figures/odyssey-original.webp" alt="Assassin's Creed Odyssey, original" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/odyssey-recreation.webp" alt="Assassin's Creed Odyssey, recreation" width="300"> |
+| **Black Myth: Wukong**<br><sub>The fight with Kang-Jin Loong on the ice.</sub><br>[▶ Play it](https://recreate-aaa.github.io/games/wukong/) | <img src="https://recreate-aaa.github.io/media/figures/wukong-original.webp" alt="Black Myth: Wukong, original" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/wukong-recreation.webp" alt="Black Myth: Wukong, recreation" width="300"> |
+| **Sekiro**<br><sub>From the Dilapidated Temple out to the Ashina Outskirts.</sub> | <img src="https://recreate-aaa.github.io/media/figures/sekiro-original.webp" alt="Sekiro, original" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/sekiro-recreation.webp" alt="Sekiro, recreation" width="300"> |
+| **Street Fighter 6**<br><sub>Same keys, same Hadoken.</sub> | <img src="https://recreate-aaa.github.io/media/figures/hero-sf6-original.webp" alt="Street Fighter 6, original" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/hero-sf6-recreation.webp" alt="Street Fighter 6, recreation" width="300"> |
+| **Cyberpunk 2077**<br><sub>Same inputs for 6 minutes.</sub> | <img src="https://recreate-aaa.github.io/media/figures/cyberpunk-original.webp" alt="Cyberpunk 2077, original" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/cyberpunk-recreation.webp" alt="Cyberpunk 2077, recreation" width="300"> |
+| **Celeste**<br><sub>Chapter 1, rebuilt in 2 h 21 min.</sub> | <img src="https://recreate-aaa.github.io/media/figures/hero-celeste-original.webp" alt="Celeste, original" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/hero-celeste-recreation.webp" alt="Celeste, recreation" width="300"> |
+| **Plants vs. Zombies**<br><sub>Pool level 3-7: the same plantings at the same moments.</sub> | <img src="https://recreate-aaa.github.io/media/figures/pvz-original.webp" alt="Plants vs. Zombies, original" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/pvz-recreation.webp" alt="Plants vs. Zombies, recreation" width="300"> |
+
+## Why RecreateAAA
+
+| | World models<br><sub>Genie 3, Matrix-Game</sub> | Prompt-to-game agents<br><sub>OpenGame, single-prompt builds</sub> | **RecreateAAA** |
+|:--|:-:|:-:|:-:|
+| Recreates the game you show it | — | — | ✅ |
+| AAA visuals | ✅ | — | ✅ |
+| A real game: code, rules and state you keep | — | ✅ | ✅ |
+| Driven by the original's own controller input | — | — | ✅ |
+| Replayed beside the original, round after round, until it matches | — | — | ✅ |
+| Runs in a browser tab, no GPU server | — | ✅ | ✅ |
+| Open source | some | ✅ | ✅ |
+
+World models generate frames. Prompt-to-game agents generate a guess. RecreateAAA recreates the game you show it,
+and proves it by replaying the original's own input. **Same input. Same game.**
 
 ## Features
 
@@ -67,13 +100,6 @@ Only use footage you own or are licensed to copy: the game is built from it.
 4. **Replay.** Runs the game with the same inputs as the footage.
 5. **Compare.** Sets it against the original; what does not match goes back to Agent Build as a fix list.
 6. **Game artifact.** When it passes: a playable web game.
-
-## What it has made
-
-The website shows each recreation beside its original: Elden Ring (Promised Consort Radahn), GTA VI,
-NieR:Automata, Assassin's Creed Odyssey, Black Myth: Wukong, Sekiro, Street Fighter 6, Celeste and Plants vs.
-Zombies. Elden Ring, NieR:Automata and Black Myth: Wukong can be played in the browser:
-[recreate-aaa.github.io](https://recreate-aaa.github.io/).
 
 ## Set up
 
@@ -149,19 +175,24 @@ All of this is on without asking:
 | `video-to-game-understanding` | How to write the contract: `recreate analyze` hands it to your agent in `ANALYZE.md` |
 | `builder-progress`, `tripo3d` | The build's progress tool, and Tripo models when that option is on: `recreate build` puts them in the build's workspace |
 
-## Where the code comes from
+## Citation
 
-The pipeline is developed in gamedev-bench-builder, the benchmark's repository. `tools/sync_from_bench.py` takes
-its build pipeline from a commit there (video projects, the Video Agent's package, tools and contract, Agent
-Build's workspace, instructions and tools, the reconstruction, every workflow feature) and leaves out the rest of
-the benchmark: the web interface, evaluation, experiment management, and the harness that starts the benchmark's
-agents (acpx and the other harness plugins, the Video Agent's runners, the build jobs). Where the pipeline names
-something of evaluation or of the harness, a stand-in of the same name is written that refuses to run. `upstream.json` records the commit and every file. Change those files upstream and sync again;
-README, setup, `tools/`, `vendor/`, `recreate/` and the `recording-to-game` skill belong to this repository.
+If you use RecreateAAA in your work, please cite the repository:
 
-```sh
-uv run python tools/sync_from_bench.py ../gamedev-bench-builder --ref main --check
+```bibtex
+@misc{zhang2026recreateaaa,
+  author       = {Zhang, Weijia and Chen, Runkun and Zhang, Tianyi and Liu, Zeyi and Ma, Tianyi and
+                  Chen, Yinting and Cao, Shuheng and Wang, Haoze and Xiao, Yunze and Zhu, Kunlun and
+                  Tian, Juanxi and Chi, Wayne},
+  title        = {{RecreateAAA}: Turn a Gameplay Video into a Playable Browser Game},
+  year         = {2026},
+  howpublished = {\url{https://github.com/Recreate-AAA/Recreate-AAA}},
+  note         = {Version 0.1.0}
+}
 ```
 
-`third_party/gamegym` is the replay backend; `vendor/three` is three.js
-0.185.1 (MIT). `docs/media/` holds the logo, the promo film and the workflow figure shown above.
+GitHub's "Cite this repository" button reads the same entry from [`CITATION.cff`](CITATION.cff).
+
+## License
+
+[Apache-2.0](LICENSE). `vendor/three` is three.js (MIT). The games and footage shown belong to their owners.

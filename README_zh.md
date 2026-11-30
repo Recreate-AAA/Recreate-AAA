@@ -22,9 +22,9 @@
 </p>
 
 <p align="center">
-  <a href="docs/media/recreateaaa-promo.mp4"><img src="docs/media/promo-poster.jpg" alt="宣传片：艾尔登法环原作与复刻版并排，用同一份手柄输入回放" width="820"></a>
+  <a href="docs/media/recreateaaa-promo.mp4"><img src="docs/media/promo.gif" alt="原作与复刻版并排，用同一份手柄输入回放：艾尔登法环、GTA VI、尼尔：机械纪元、刺客信条：奥德赛" width="820"></a>
   <br>
-  <sub>宣传片（41 秒，有声音），点击播放。</sub>
+  <sub>左边是原作，右边是复刻版，由同一份手柄输入驱动。点击观看带声音的完整宣传片。</sub>
 </p>
 
 给你的 agent 一个链接或一个视频文件，说清要哪一段。它先做 Video Agent 的部分：研究这段画面，把游戏是什么写下来，
@@ -32,6 +32,39 @@
 直到它检查过的要求达到目标。基于物理的渲染套件默认开启；Wiki 资料研究、Tripo 3D 模型、用高斯泼溅重建场景是可选项。
 
 只用你拥有或有权复制的素材：游戏是照着它做出来的。
+
+## 作品展示
+
+每个复刻版都和原作并排。艾尔登法环、尼尔：机械纪元、黑神话：悟空现在就能在浏览器里玩；带视频的完整展示在
+[recreate-aaa.github.io](https://recreate-aaa.github.io/)。
+
+| 游戏 | 原作 | 复刻版 |
+|:--|:-:|:-:|
+| **艾尔登法环**<br><sub>DLC 最终 Boss 拉塔恩。</sub><br>[▶ 试玩](https://recreate-aaa.github.io/games/elden/) | <img src="https://recreate-aaa.github.io/media/figures/elden-original.webp" alt="艾尔登法环原作" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/elden-recreation.webp" alt="艾尔登法环复刻版" width="300"> |
+| **GTA VI**<br><sub>警车紧追的逃亡枪战。</sub> | <img src="https://recreate-aaa.github.io/media/figures/gta-original.webp" alt="GTA VI 原作" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/gta-recreation.webp" alt="GTA VI 复刻版" width="300"> |
+| **尼尔：机械纪元**<br><sub>2B 与 9S 在游乐园迎战巨型坦克。</sub><br>[▶ 试玩](https://recreate-aaa.github.io/games/nier/) | <img src="https://recreate-aaa.github.io/media/figures/nier-original.webp" alt="尼尔：机械纪元原作" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/nier-recreation.webp" alt="尼尔：机械纪元复刻版" width="300"> |
+| **刺客信条：奥德赛**<br><sub>先借老鹰伊卡洛斯侦察，再徒步攀爬。</sub> | <img src="https://recreate-aaa.github.io/media/figures/odyssey-original.webp" alt="刺客信条：奥德赛原作" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/odyssey-recreation.webp" alt="刺客信条：奥德赛复刻版" width="300"> |
+| **黑神话：悟空**<br><sub>冰面上与亢金龙的一战。</sub><br>[▶ 试玩](https://recreate-aaa.github.io/games/wukong/) | <img src="https://recreate-aaa.github.io/media/figures/wukong-original.webp" alt="黑神话：悟空原作" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/wukong-recreation.webp" alt="黑神话：悟空复刻版" width="300"> |
+| **只狼**<br><sub>从荒废寺庙一路跑进阿什纳城外。</sub> | <img src="https://recreate-aaa.github.io/media/figures/sekiro-original.webp" alt="只狼原作" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/sekiro-recreation.webp" alt="只狼复刻版" width="300"> |
+| **街头霸王 6**<br><sub>同样的按键，同样的波动拳。</sub> | <img src="https://recreate-aaa.github.io/media/figures/hero-sf6-original.webp" alt="街头霸王 6 原作" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/hero-sf6-recreation.webp" alt="街头霸王 6 复刻版" width="300"> |
+| **赛博朋克 2077**<br><sub>同样的输入，持续 6 分钟。</sub> | <img src="https://recreate-aaa.github.io/media/figures/cyberpunk-original.webp" alt="赛博朋克 2077 原作" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/cyberpunk-recreation.webp" alt="赛博朋克 2077 复刻版" width="300"> |
+| **蔚蓝**<br><sub>第 1 章，2 小时 21 分钟重建完成。</sub> | <img src="https://recreate-aaa.github.io/media/figures/hero-celeste-original.webp" alt="蔚蓝原作" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/hero-celeste-recreation.webp" alt="蔚蓝复刻版" width="300"> |
+| **植物大战僵尸**<br><sub>泳池 3-7 关：同样的种植，同样的时刻。</sub> | <img src="https://recreate-aaa.github.io/media/figures/pvz-original.webp" alt="植物大战僵尸原作" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/pvz-recreation.webp" alt="植物大战僵尸复刻版" width="300"> |
+
+## 为什么是 RecreateAAA
+
+| | 世界模型<br><sub>Genie 3、Matrix-Game</sub> | Prompt 生成游戏的 agent<br><sub>OpenGame、一句话生成</sub> | **RecreateAAA** |
+|:--|:-:|:-:|:-:|
+| 复刻你给它看的那个游戏 | — | — | ✅ |
+| 3A 级画面 | ✅ | — | ✅ |
+| 真正的游戏：能留下来的代码、规则和状态 | — | ✅ | ✅ |
+| 由原作自己的手柄输入驱动 | — | — | ✅ |
+| 和原作并排回放，一轮一轮直到对上 | — | — | ✅ |
+| 浏览器标签页里直接运行，不需要 GPU 服务器 | — | ✅ | ✅ |
+| 开源 | 部分 | ✅ | ✅ |
+
+世界模型生成的是画面，prompt 生成的是想象。RecreateAAA 复刻你给它看的那个游戏，并用原作自己的输入回放来证明。
+**同样的输入，同样的游戏。**
 
 ## 功能
 
@@ -59,12 +92,6 @@
 4. **Replay。** 用和素材相同的输入运行游戏。
 5. **Compare。** 和原作对照；没对上的作为修改清单发回给 Agent Build。
 6. **游戏产物。** 通过之后：一个能玩的网页游戏。
-
-## 已经做出来的
-
-网站上把每个复刻版和原作并排展示：艾尔登法环（承诺之王拉塔恩）、GTA VI、尼尔：机械纪元、刺客信条：奥德赛、
-黑神话：悟空、只狼、街头霸王 6、蔚蓝、植物大战僵尸。其中艾尔登法环、尼尔：机械纪元、黑神话：悟空可以在浏览器里玩：
-[recreate-aaa.github.io](https://recreate-aaa.github.io/)。
 
 ## 安装
 
@@ -138,18 +165,24 @@ tripo = true           # 给角色、武器、载具和道具做 3D 模型
 | `video-to-game-understanding` | 怎么写合同：`recreate analyze` 通过 `ANALYZE.md` 交给你的 agent |
 | `builder-progress`、`tripo3d` | 构建的进度工具，以及开了该选项时的 Tripo 模型：`recreate build` 把它们放进构建的工作区 |
 
-## 代码从哪来
+## 引用
 
-pipeline 在基准的仓库 gamedev-bench-builder 里开发。`tools/sync_from_bench.py` 从那里的某个提交取出构建 pipeline
-（视频项目，Video Agent 的输入包、工具和合同，Agent Build 的工作区、说明和工具，重建，以及每个工作流功能），
-基准的其余部分不带过来：网页界面、评测、实验管理，以及启动基准自己 agent 的 harness（acpx 和其他 harness 插件、
-Video Agent 的 runner、构建作业）。pipeline 里用到评测或 harness 的名字时，会写一个同名的替身，一调用就报错。
-`upstream.json` 记录了提交和每个文件。要改这些文件，先在上游改，再重新同步；README、setup、`tools/`、`vendor/`、
-`recreate/` 和 `recording-to-game` skill 属于本仓库。
+如果你的工作用到了 RecreateAAA，请引用本仓库：
 
-```sh
-uv run python tools/sync_from_bench.py ../gamedev-bench-builder --ref main --check
+```bibtex
+@misc{zhang2026recreateaaa,
+  author       = {Zhang, Weijia and Chen, Runkun and Zhang, Tianyi and Liu, Zeyi and Ma, Tianyi and
+                  Chen, Yinting and Cao, Shuheng and Wang, Haoze and Xiao, Yunze and Zhu, Kunlun and
+                  Tian, Juanxi and Chi, Wayne},
+  title        = {{RecreateAAA}: Turn a Gameplay Video into a Playable Browser Game},
+  year         = {2026},
+  howpublished = {\url{https://github.com/Recreate-AAA/Recreate-AAA}},
+  note         = {Version 0.1.0}
+}
 ```
 
-`third_party/gamegym` 是回放后端；`vendor/three` 是 three.js 0.185.1（MIT）。`docs/media/` 里是上面用到的 logo、
-宣传片和流程图。
+GitHub 页面上的 “Cite this repository” 按钮读取的是 [`CITATION.cff`](CITATION.cff) 里的同一条目。
+
+## 许可证
+
+[Apache-2.0](LICENSE)。`vendor/three` 是 three.js（MIT）。展示中的游戏和素材归各自的权利人所有。

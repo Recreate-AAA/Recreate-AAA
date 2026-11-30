@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use RecreateAAA in your work, please cite it as below."
+type: software
+title: "RecreateAAA: Turn a Gameplay Video into a Playable Browser Game"
+authors:
+  - family-names: Zhang
+    given-names: Weijia
+  - family-names: Chen
+    given-names: Runkun
+  - family-names: Zhang
+    given-names: Tianyi
+  - family-names: Liu
+    given-names: Zeyi
+  - family-names: Ma
+    given-names: Tianyi
+  - family-names: Chen
+    given-names: Yinting
+  - family-names: Cao
+    given-names: Shuheng
+  - family-names: Wang
+    given-names: Haoze
+  - family-names: Xiao
+    given-names: Yunze
+  - family-names: Zhu
+    given-names: Kunlun
+  - family-names: Tian
+    given-names: Juanxi
+  - family-names: Chi
+    given-names: Wayne
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/Recreate-AAA/Recreate-AAA"
+url: "https://recreate-aaa.github.io/"
+abstract: "Turn a gameplay video into a playable browser game, with your coding agent."
