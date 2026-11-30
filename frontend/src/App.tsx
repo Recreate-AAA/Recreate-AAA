@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Bot, FlaskConical, Gamepad2, Library, Menu, MonitorPlay, X } from 'lucide-react'
+import { Bot, FlaskConical, Library, Menu, MonitorPlay, X } from 'lucide-react'
 import { api } from './api'
 import type { Bootstrap, WorkspaceId } from './types'
 import type { BuildSelection } from './workspaces/BuildWorkspace'
@@ -132,7 +132,7 @@ function Rail({
       {open && <button className="rail-scrim" onClick={onClose} aria-label="Close navigation" />}
       <aside ref={railRef} className={`rail ${open ? 'open' : ''}`} role={open ? 'dialog' : undefined} aria-modal={open || undefined} aria-label="Workspace navigation">
         <div className="brand">
-          <div className="brand-mark" aria-hidden="true"><Gamepad2 size={20} /></div>
+          <img className="brand-mark" src="/logo-dark.svg" alt="" aria-hidden="true" />
           <div><strong>RecreateAAA</strong><span>Your agent builds. You watch.</span></div>
           <button className="icon-button rail-close" onClick={onClose} aria-label="Close navigation"><X size={18} /></button>
         </div>

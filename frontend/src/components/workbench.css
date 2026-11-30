@@ -5,7 +5,7 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px 
 button, a, summary, input { -webkit-tap-highlight-color: transparent; }
 button:not(:disabled):active { transform: translateY(1px); }
 .button.ghost { color: var(--ink); background: transparent; border-color: transparent; }
-.source-form-head .button.ghost { color: #e5edff; background: #2c4063; border-color: #60779d; }
+.source-form-head .button.ghost { color: #e5edff; background: #363c59; border-color: #60779d; }
 summary { cursor: pointer; }
 input, select, textarea { accent-color: var(--action); }
 input[type='checkbox'] { min-width: 16px; min-height: 16px; }
@@ -40,27 +40,27 @@ input[type='checkbox'] { min-width: 16px; min-height: 16px; }
 .experiment-score span { color: var(--ink-soft); }
 .experiment-heading > div:first-child { min-width: 0; }
 .experiment-heading .eyebrow { overflow-wrap: anywhere; font-weight: 500; color: var(--ink-soft); font-size: 11px; }
-.preview-idle { position: relative; isolation: isolate; min-height: 330px; aspect-ratio: 16 / 9; color: #b2c2dc; background: #1c2c47; overflow: hidden; }
+.preview-idle { position: relative; isolation: isolate; min-height: 330px; aspect-ratio: 16 / 9; color: #b2c2dc; background: #25293e; overflow: hidden; }
 .preview-idle strong { color: #f0f5ff; font-size: 19px; font-weight: 650; }
 .preview-idle > span { font-size: 13px; }
-.preview-idle::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(17 30 53 / .78); }
+.preview-idle::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(26 29 44 / .78); }
 .preview-poster { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.preview-emblem { display: grid; place-items: center; width: 66px; height: 66px; margin-bottom: 12px; color: #c9d8ff; border: 1px solid #526789; border-radius: 19px; box-shadow: 0 5px 0 #111f36; background: #2b4062; }
-.play-panel .status-pill { color: #c6d6fa; background: #2f4261; }
+.preview-emblem { display: grid; place-items: center; width: 66px; height: 66px; margin-bottom: 12px; color: #c9d8ff; border: 1px solid #526789; border-radius: 19px; box-shadow: 0 5px 0 #1b1e2c; background: #353b58; }
+.play-panel .status-pill { color: #c6d6fa; background: #363c5a; }
 .play-panel .panel-label small { color: #b2c2dc; }
-.play-panel .panel-label .button.secondary { color: #e5edff; background: #2c4063; border-color: #60779d; }
+.play-panel .panel-label .button.secondary { color: #e5edff; background: #363c59; border-color: #60779d; }
 .play-panel .panel-label .button.secondary:hover:not(:disabled) { background: #3b5480; }
 .play-panel .panel-label .button { flex-shrink: 0; }
 .play-panel .play-actions > span { color: #b2c2dc; font-size: 12px; line-height: 1.45; }
 .play-actions .button { flex-shrink: 0; }
 .game-frame { background: var(--instrument); color: #c8d5ed; }
-.game-frame-toolbar { min-height: 40px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 12px; border-block: 1px solid #344763; font-size: 12px; }
+.game-frame-toolbar { min-height: 40px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 12px; border-block: 1px solid #393f5e; font-size: 12px; }
 .game-frame-toolbar .button { color: #dce7ff; border-color: #526787; background: transparent; }
-.game-frame-toolbar .button:hover { background: #2f4568; }
+.game-frame-toolbar .button:hover { background: #393f5e; }
 .game-frame-screen { position: relative; }
-.game-frame .game-frame-screen iframe { display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 16 / 9; border: 0; background: #0a1120; }
-.game-frame-loading { position: absolute; z-index: 1; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; pointer-events: none; background: #192841; font-size: 13px; }
-.game-frame.expanded { position: fixed; z-index: 80; inset: 12px; display: flex; flex-direction: column; border: 1px solid #526787; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 24px rgb(8 15 28 / .9); }
+.game-frame .game-frame-screen iframe { display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 16 / 9; border: 0; background: #10121a; }
+.game-frame-loading { position: absolute; z-index: 1; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; pointer-events: none; background: #222538; font-size: 13px; }
+.game-frame.expanded { position: fixed; z-index: 80; inset: 12px; display: flex; flex-direction: column; border: 1px solid #526787; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 24px rgb(14 15 22 / .9); }
 .game-frame.expanded .game-frame-screen { flex: 1; min-height: 0; }
 .game-frame.expanded .game-frame-screen iframe { height: 100%; aspect-ratio: auto; }
 .repository-dialog { animation: dialog-appear 180ms ease-out; }

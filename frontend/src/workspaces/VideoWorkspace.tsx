@@ -236,7 +236,7 @@ function VideoProjectWorkbench({ project, catalog, switcher, onNew, onChange, on
       </header>
       {confirmDelete && <DeleteProjectDialog name={project.name} pending={deleteProject.isPending} error={deleteProject.error} onCancel={() => { if (!deleteProject.isPending) setConfirmDelete(false) }} onDelete={() => deleteProject.mutate()} />}
       <div className="video-stage-track">{stages.map((stage, index) => <div key={stage.label} className={stage.done ? 'done' : index === nextStageIndex ? 'active' : ''}><i>{stage.done ? <Check size={13} /> : index + 1}</i><span><small>{stage.done ? 'Ready' : index === nextStageIndex ? 'Next' : 'Locked'}</small><strong>{stage.label}</strong></span></div>)}</div>
-      <section className="video-studio-heading"><div><span className="eyebrow">{project.pluginId} · {project.engine}</span><h1>{project.name}</h1><p>{project.title} · {formatDuration(project.durationSeconds)}</p></div><button className="button ghost compact" onClick={() => onOpenTask(project.taskId)} disabled={!project.prepared}>Open benchmark task <ExternalLink size={15} /></button></section>
+      <section className="video-studio-heading"><div><span className="eyebrow">{project.pluginId} · {project.engine}</span><h1>{project.name}</h1><p>{project.title} · {formatDuration(project.durationSeconds)}</p></div></section>
       <div className="video-evidence-grid">
         <section className="video-monitor-panel">
           <div className="panel-label"><MonitorPlay size={16} /><span><strong>Source monitor</strong><small>Choose a representative playable loop</small></span></div>
