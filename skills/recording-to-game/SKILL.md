@@ -59,11 +59,14 @@ name and its camera. Then ask, with your recommendation:
 to a 100% target, and, wherever there is a recording to replay against (a trailer gets an empty-input one), replays
 of the build against the footage, aligned the way evaluation aligns them, drawn on the graphics card.
 
+**On unless they say otherwise**: the render kit, a physically based renderer, material library and look fitting
+for the builder (its look fitting needs a recording to replay against). It costs only longer instructions;
+`build --no-render-kit` leaves it out.
+
 | Option | What it adds | What it costs |
 |---|---|---|
 | Wiki research (`analyze --wiki --game-name "..."`) | the game's documented rules, numbers and maps in the contract | network access; longer analysis |
 | Tripo models (`analyze --tripo` and `build --tripo`) | characters, weapons, vehicles and props as textured 3D models, pre-generated from the contract's asset list, and Tripo tools for the builder | Tripo credits (tens per model); needs a Tripo key |
-| Render kit (`build --render-kit`) | a physically based renderer, material library and look fitting for the builder | longer instructions for the builder |
 | Gaussian-splat reconstruction (`build --reconstruct first` or `third`) | the place reconstructed from the footage as splats, under the game | the original inputs, the CV runtime, a splat trainer and a graphics card; half an hour before the first turn |
 | Strict completion (`build --review`) | fresh reviewers judge the requirements against replays instead of the builder's own checks | the reviewers' tokens, each review round |
 | Contract audit (`analyze --audit`) | reviewers mark what the footage cannot show before the build | the reviewers' tokens |
@@ -80,7 +83,7 @@ If it ends without a handoff, say why (the message) and ask whether to start it 
 
 ## 4. Build
 
-    uv run python -m recreate build NAME [--tripo] [--render-kit] [...]
+    uv run python -m recreate build NAME [--tripo] [--review] [...]
 
 Also in the background, also followed: it can take hours. Each status line has the builder's turn, its own
 checked requirements and the target. Tell the user at milestones (first turn done, half the requirements, a review).

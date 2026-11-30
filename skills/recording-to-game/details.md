@@ -26,7 +26,7 @@ benchmark's recipe runner does, so the builder's replays compare with the footag
 |---|---|---|
 | Wiki research | `analyze --wiki [--game-name]` | the Video Agent reads the game's wiki and adopts documented rules into the contract (with rule probes) |
 | Tripo models | `analyze --tripo`, `build --tripo` | the Video Agent writes the asset list; the build pre-generates the models before its first turn and gives the builder Tripo tools. Budget: `GBB_TRIPO_BUDGET_CREDITS` |
-| Render kit | `build --render-kit` | PBR library, post-processing, `look.json` and look fitting in `lib/render-kit/` |
+| Render kit | on; `build --no-render-kit` leaves it out | PBR library, post-processing, `look.json` and look fitting in `lib/render-kit/`; the fitting replays against a recording, so it needs one. The benchmark's default leaves the kit off |
 | Reconstruction | `build --reconstruct first|third` | Gaussian splats of the place from a recording with inputs; [With the original inputs](SKILL.md#with-the-original-inputs) and `stages.md` have the stages |
 | Strict completion | `build --review` | reviewers replay the build and judge each requirement; their verdict replaces the builder's |
 | Contract audit | `analyze --audit` | camera reachability and reviewers before the handoff |

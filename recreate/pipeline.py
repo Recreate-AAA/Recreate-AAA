@@ -2,7 +2,7 @@
 
     python -m recreate prepare SOURCE --name NAME [--start S] [--end E] [--brief TEXT|@FILE]
     python -m recreate analyze NAME [--wiki] [--game-name TEXT] [--tripo] [--audit] [--model M] [--minutes N]
-    python -m recreate build NAME [--tripo] [--reconstruct first|third] [--review] [--render-kit] [--no-network]
+    python -m recreate build NAME [--tripo] [--reconstruct first|third] [--review] [--no-render-kit] [--no-network]
                                   [--agent codex|claude] [--model M] [--target PERCENT] [--idle-minutes N]
     python -m recreate continue NAME [--target PERCENT] [--idle-minutes N]
     python -m recreate cancel NAME
@@ -14,7 +14,8 @@ no options it is the pipeline's default: the Video Agent writes the contract (Co
 builds from the task's inputs (acpx with Codex, goal mode, a 100% target, half an hour without activity ends a turn).
 Three workflow features cost nothing and only help, so they are always on: replays against the reference
 (``replay_tools``), replays aligned like evaluations (``align_videos``) and the graphics card for replays
-(``search_gpu``). Everything else is an option.
+(``search_gpu``). The render kit (``render_kit``) is on too unless ``--no-render-kit``: the benchmark's default
+leaves it off, so a build made here with it differs from the pipeline's default there. Everything else is an option.
 
 Analysis and build run in worker processes that outlive this command; ``analyze``, ``build`` and ``continue`` follow
 them until they end (Ctrl-C only stops following) and keep them alive as the web interface's polling does.
@@ -289,7 +290,7 @@ def build(argv: list[str]) -> int:
     parser.add_argument("--tripo", action="store_true", help="Tripo models: pre-generated from the asset manifest, and the Tripo tools")
     parser.add_argument("--reconstruct", choices=("first", "third"), help="Gaussian-splat reconstruction of the place (a recording with inputs)")
     parser.add_argument("--review", action="store_true", help="strict completion: fresh reviewers judge the requirements (costs their tokens)")
-    parser.add_argument("--render-kit", action="store_true", help="the physically based render kit and its look fitting")
+    parser.add_argument("--no-render-kit", action="store_true", help="leave out the physically based render kit and its look fitting (on by default)")
     parser.add_argument("--no-network", action="store_true", help="builders work without network access (Codex only)")
     parser.add_argument("--agent", default="codex", choices=("codex", "claude"))
     parser.add_argument("--model", default="")
@@ -306,7 +307,7 @@ def build(argv: list[str]) -> int:
     data, project = _project(args.name)
     task = load_task(_task_root() / project.task_id)
     features = [*CORE_FEATURES, *(f for f, on in (("tripo_assets", args.tripo), ("strict_completion", args.review),
-                                                  ("render_kit", args.render_kit), ("no_network", args.no_network),
+                                                  ("render_kit", not args.no_render_kit), ("no_network", args.no_network),
                                                   ("reconstruction", bool(args.reconstruct))) if on)]
     options = builder_options({"agent": args.agent}, features)
     if args.reconstruct:

@@ -26,8 +26,8 @@
 Give the agent a link or a video file and say which part. A Video Agent studies the footage and writes down what
 the game is: its rules, objects, places and measurements. Agent Build then builds the game from that, turn after
 turn, until the builder's checked requirements reach the target, replaying its game against the footage as it
-goes. Wiki research, Tripo 3D models, a physically based render kit and Gaussian-splat reconstruction of the place
-are options.
+goes. A physically based render kit is on by default; Wiki research, Tripo 3D models and Gaussian-splat
+reconstruction of the place are options.
 
 Only use footage you own or are licensed to copy: the game is built from it.
 
@@ -42,7 +42,7 @@ Only use footage you own or are licensed to copy: the game is built from it.
   target.
 - **Replayed with the same input.** When the footage comes with its recorded controller input, the recreation is
   driven by that same input and set beside the original moment by moment, aligned the way evaluation aligns them.
-- **AAA-looking scenes as options.** Tripo 3D models, a physically based render kit with colour grading, and a
+- **AAA-looking scenes.** A physically based render kit with colour grading by default; as options, Tripo 3D models and a
   Gaussian-splat reconstruction of the place from the footage itself.
 - **Your own coding agent drives it.** Open the folder in Claude Code or Codex and ask; setup installs the skills
   for both. The pipeline's own agents run on the Codex CLI, in a Codex home of their own, so your other skills and
@@ -108,8 +108,9 @@ uv run python -m recreate continue demo                            # another rou
 uv run python -m recreate deliver demo                             # checks, then work/demo/delivery/
 ```
 
-With no options this is the benchmark pipeline's default run, plus three things that cost nothing and only help
-(replays against the footage, aligned as evaluation aligns them, on the graphics card).
+With no options this is the benchmark pipeline's default run, plus four things that cost nothing and only help:
+replays against the footage, aligned as evaluation aligns them, on the graphics card, and the render kit
+(`build --no-render-kit` leaves the kit out).
 
 | Skill | What it covers |
 |---|---|
