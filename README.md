@@ -108,15 +108,18 @@ uv run python -m recreate continue demo                            # another rou
 uv run python -m recreate deliver demo                             # checks, then work/demo/delivery/
 ```
 
-With no options this is the benchmark pipeline's default run, plus what is always on because it costs nothing
-and only helps:
+With no options this is the benchmark pipeline's default run, plus what costs nothing and only helps. All of
+this is on without asking:
 
-| On by default | What it does |
+| Feature | What it does |
 |---|---|
-| Replays against the footage (`replay_tools`) | the builder replays its game with the footage's inputs and sets it beside the footage, where there is a recording to replay |
+| Video Agent | Codex with its goals feature studies the footage for up to an hour (`analyze --minutes`) and writes the contract: GAMEPLAY.md and the other notes, and game_design.json |
+| Agent Build | the builder (Codex through acpx) builds in goal mode until its checked requirements reach the target, 100%; a turn ends after 30 minutes without activity (`--agent`, `--model`, `--target`, `--idle-minutes`) |
+| Replays against the footage (`replay_tools`) | the builder replays its game with the footage's inputs and sets it beside the footage, where there is a recording to replay; a cinematic source (a trailer, edited footage) gets an empty-input recording so it is replayed too |
 | Aligned replays (`align_videos`) | those replays start and run as evaluation's do |
 | The graphics card (`search_gpu`) | replays are drawn on the graphics card when there is one |
-| Render kit (`render_kit`) | physically based rendering, a PBR material library and look fitting for the builder; `build --no-render-kit` leaves it out |
+| Render kit (`render_kit`) | physically based rendering, a PBR material library and look fitting for the builder (`build --no-render-kit` leaves it out) |
+| Agents kept apart | the pipeline's agents run in a Codex home of their own (`runs/codex-home`, a copy of your sign-in): your other skills, Codex's bundled skills and your plugins do not reach them |
 
 | Skill | What it covers |
 |---|---|

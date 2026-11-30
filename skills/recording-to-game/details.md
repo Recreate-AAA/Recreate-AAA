@@ -1,21 +1,4 @@
-Reference for the recording-to-game skill: what the pipeline does with no options, what each option changes, timing,
-and what to do when a step fails.
-
-## The pipeline with no options
-
-`recreate` calls the same functions the benchmark's web interface calls, so a build started here is one the
-benchmark would make:
-
-| Step | What runs | Default |
-|---|---|---|
-| prepare | `create_video_project`, `materialize_video_clip`, `prepare_video_project` (frames every 0.5 s at 640x360) | the clip you chose |
-| analyze | the Video Agent: Codex with its goals feature, the `video-to-game-understanding` skill and the footage tools; writes GAMEPLAY.md, MECHANICS.md, ENTITIES.md, WORLD.md, PRESENTATION.md, EVIDENCE.md and game_design.json | one hour; no Wiki, no audit, no asset list |
-| build | Agent Build through acpx: the builder gets the clip, the frames and the contract, works in goal mode, reports its checked requirements with the builder-progress tool, and the build ends when they reach the target | Codex; target 100%; a turn ends after 30 minutes without activity |
-| deliver | RecreateAAA's own checks of the result | |
-
-A video from the web has no input trace; when the Video Agent marks it cinematic (a trailer, edited footage),
-`build` first gives it an empty-input recording and trailer-mode instructions, as the benchmark's recipe runner
-does, so the builder's replays compare with the footage.
+Reference for the recording-to-game skill: what each option changes, timing, and what to do when a step fails.
 
 ## Options
 
