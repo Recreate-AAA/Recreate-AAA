@@ -78,7 +78,7 @@ EXTRA_LIFT: dict[str, tuple[str, ...]] = {"bench_builder.authoring_repository": 
 # constants keep their values.
 STUBBED = ("bench_builder.evaluation", "bench_builder.lite_judge", "bench_builder.judge_monitor")
 # Copied by --init only; RecreateAAA edits its own skills from then on (the taxonomy reads one JSON of them).
-SKILLS = ("skills/recording-to-game/", "skills/video-to-game-understanding/", "skills/tripo3d/", "skills/builder-progress/")
+SKILLS = ("skills/video-to-game-understanding/", "skills/tripo3d/", "skills/builder-progress/")
 VENDOR = ("third_party/gamegym/", "third_party/gamegym.vendor.json", "third_party/gamegym-patches/")
 TEST_SUPPORT = ("tests/conftest.py", "tests/fixtures/")
 # Tests of the benchmark itself that only look like ours: the container recipes (containers/ is not here) and the
@@ -86,7 +86,7 @@ TEST_SUPPORT = ("tests/conftest.py", "tests/fixtures/")
 EXCLUDE = ("tests/test_container_recipes.py", "tests/test_runtime_bootstrap.py", "tests/test_taxonomy_judge_wiring.py", "tests/fixtures/taxonomy_judge_wiring.py")
 # RecreateAAA's own files: never written or removed here, whatever an earlier manifest listed.
 OWNED = ("README.md", "pyproject.toml", "uv.lock", "setup.sh", "setup.ps1", ".gitignore", ".gitattributes",
-         "tools/", "vendor/", "recreate/", "skills/recreate-aaa/")
+         "tools/", "vendor/", "recreate/", "skills/recording-to-game/")
 # Kept code names other files of the repository in string literals (a worker started by its path, a page, a table):
 # those under these folders come along.
 REFERENCED_UNDER = ("bench_builder/", "scripts/")

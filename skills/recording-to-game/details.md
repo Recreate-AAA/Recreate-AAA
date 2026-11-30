@@ -1,4 +1,4 @@
-Reference for the recreate-aaa skill: what the pipeline does with no options, what each option changes, timing,
+Reference for the recording-to-game skill: what the pipeline does with no options, what each option changes, timing,
 and what to do when a step fails.
 
 ## The pipeline with no options
@@ -27,7 +27,7 @@ benchmark's recipe runner does, so the builder's replays compare with the footag
 | Wiki research | `analyze --wiki [--game-name]` | the Video Agent reads the game's wiki and adopts documented rules into the contract (with rule probes) |
 | Tripo models | `analyze --tripo`, `build --tripo` | the Video Agent writes the asset list; the build pre-generates the models before its first turn and gives the builder Tripo tools. Budget: `GBB_TRIPO_BUDGET_CREDITS` |
 | Render kit | `build --render-kit` | PBR library, post-processing, `look.json` and look fitting in `lib/render-kit/` |
-| Reconstruction | `build --reconstruct first|third` | Gaussian splats of the place from a recording with inputs; `skills/recording-to-game` has the stages |
+| Reconstruction | `build --reconstruct first|third` | Gaussian splats of the place from a recording with inputs; [With the original inputs](SKILL.md#with-the-original-inputs) and `stages.md` have the stages |
 | Strict completion | `build --review` | reviewers replay the build and judge each requirement; their verdict replaces the builder's |
 | Contract audit | `analyze --audit` | camera reachability and reviewers before the handoff |
 | No network | `build --no-network` | Codex sandbox without network |
@@ -51,4 +51,4 @@ first turn.
 
 - `skills/video-to-game-understanding`: what the Video Agent follows.
 - `skills/tripo3d`, `skills/builder-progress`: what the builder is given with those features.
-- `skills/recording-to-game`: the reconstruction, its stages and logs.
+- `setup.md`, `stages.md`, `deciding.md`, `figures.md` (beside this file): the reconstruction, its stages and logs.
