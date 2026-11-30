@@ -23,9 +23,7 @@ failures: [details](details.md). Only build from footage the user owns or may co
 ## 0. Check the machine
 
 `uv run python -m recreate doctor` says what is ready. Tell the user in a sentence or two what that means. If
-`analyze` or `build` is false, stop and say what to fix; sign-ins and installs are the user's. The pipeline's
-agents use their own Codex home (`runs/codex-home`, a copy of the local sign-in and nothing else), so no other
-skill or setting of the user's reaches them.
+`analyze` or `build` is false, stop and say what to fix; sign-ins and installs are the user's.
 
 ## 1. Ask what to recreate
 
@@ -40,8 +38,7 @@ One message (use your question tool where you have one):
     from them instead of read off the pictures, builds are replayed with the same inputs against the footage, and
     the reconstruction becomes possible. Go on in [With the original inputs](#with-the-original-inputs).
   - **No**: the Video Agent infers the inputs from the footage. Until that inference is in the pipeline, a build
-    without inputs gets no input trace: it is not replayed against the footage (except a cinematic source, which
-    gets an empty-input recording), and the reconstruction is not available.
+    without inputs is not replayed against the footage and cannot use the reconstruction.
 - **A short name** (letters, digits, dashes), and in a sentence what they want from it ("the chase as a playable
   level", "the boss fight"): that sentence goes to the Video Agent as the gameplay brief.
 
@@ -124,8 +121,7 @@ cannot be replayed by the software renderer (a few frames a minute), so the judg
   `scripts/splat/gpu.env.example`; it sets `GBB_SPLAT_REMOTE` and the rest: one job on the other machine over one
   connection), or `GBB_SPLAT_ENV=runs/gpu.env` in the environment of `recreate build`, which sources it for each
   reconstruction. On a machine that has never run this, go through `setup.md` first.
-- The card for replays: `GBB_GL_BACKEND=auto` (the scripts set it themselves, and `recreate build` searches for
-  the card each round with `search_gpu`).
+- The card for replays: the scripts set `GBB_GL_BACKEND=auto` themselves.
 
 A place takes about half an hour for 39 s of footage (cameras 5 min, upload and depths 2, first training and what
 moves 14, second training 6, the page's timing 5). It is made once per recording: the pipeline uses an earlier
