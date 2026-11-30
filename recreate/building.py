@@ -305,6 +305,9 @@ def build(argv: list[str]) -> int:
     features = [*CORE_FEATURES, *(f for f, on in (("tripo_assets", args.tripo), ("render_kit", not args.no_render_kit),
                                                   ("reconstruction", bool(args.reconstruct)),
                                                   ("strict_completion", args.review)) if on)]
+    if args.review and "contract_audit" not in ((load(args.name).get("analysis") or {}).get("features") or ()):
+        footage.log("strict completion on a contract that was not audited (its analysis was set up without --review): "
+                    "the reviewers also judge requirements the footage cannot show")
     prepared = prepare(args.name, features, view=args.reconstruct or "", target=args.target)
     file = folder(args.name) / INSTRUCTIONS
     file.write_text(instructions(args.name, prepared, args.target), encoding="utf-8")

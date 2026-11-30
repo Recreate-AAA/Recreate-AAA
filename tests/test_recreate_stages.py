@@ -87,7 +87,7 @@ def test_the_pipeline_still_has_what_the_analysis_uses():
         assert hasattr(video_agent, name), name
     assert list(inspect.signature(video_agent_inventory.inventory_status).parameters) == ["samples_dir", "analysis_dir"]
     assert {"analysis_dir", "codex_home", "run_dir", "native_codex"} <= set(inspect.signature(video_agent_skill.snapshot_skill).parameters)
-    assert "mode" in inspect.signature(audit_video_agent_job).parameters
+    assert {"mode", "command", "reviewer_runner", "progress"} <= set(inspect.signature(audit_video_agent_job).parameters)
 
 
 def test_handoff_binds_the_contract_where_the_build_reads_it(tmp_path):

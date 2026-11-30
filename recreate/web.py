@@ -344,7 +344,7 @@ def _analyze_command(name: str, wiki: dict[str, Any] | None, features: list[str]
         flags.append("--wiki")
         if str(wiki.get("game_name") or "").strip():
             flags += ["--game-name", _quote(str(wiki["game_name"]).strip())]
-    flags += [flag for feature, flag in (("tripo_assets", "--tripo"), ("contract_audit", "--audit")) if feature in features]
+    flags += [flag for feature, flag in (("tripo_assets", "--tripo"), ("contract_audit", "--review")) if feature in features]
     return " ".join([COMMAND, "analyze", name, *flags]) + _file_adds("analyze", name, flags)
 
 

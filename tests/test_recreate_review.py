@@ -153,6 +153,60 @@ def test_strict_completion_needs_a_confirmed_review_of_the_build_as_it_stands(tm
     assert out["complete"] is False and out["review"]["current"] is False and "again" in out["review"]["note"]
 
 
+def test_a_strict_handoff_has_subagents_mark_what_the_footage_cannot_show(tmp_path):
+    from types import SimpleNamespace
+
+    from bench_builder.contract_audit import is_informational
+    from recreate import analysis
+
+    folder = tmp_path / "task" / "video_agent"
+    (folder / "analysis").mkdir(parents=True)
+    (folder / "input-manifest.json").write_text(json.dumps({"input_videos": [{"path": "clip.mp4", "duration_seconds": 20}]}))
+    contract = folder / "analysis" / "game_design.json"
+    contract.write_text(json.dumps({"observable_requirements": [
+        {"id": "hud-health", "acceptance": "A health bar is drawn top left."},
+        {"id": "boss-second-phase", "acceptance": "The boss changes its attacks at half health."}]}))
+    reply = json.dumps({"requirements": [
+        {"id": "hud-health", "evidence_quality": "clear", "reason": "drawn in every frame"},
+        {"id": "boss-second-phase", "evidence_quality": "not_visible", "reason": "the footage ends before it"}]})
+    seen: list[str] = []
+    stop = threading.Event()
+
+    def subagents() -> None:                            # your side: every brief the audit hands out gets its reply
+        while not stop.is_set():
+            for brief in folder.glob("**/asks/ask-*.md"):
+                if review.ASK.fullmatch(brief.name) and not brief.with_suffix(".done").exists():
+                    seen.append(brief.read_text(encoding="utf-8"))
+                    brief.with_suffix(".reply.md").write_text(reply, encoding="utf-8")
+                    brief.with_suffix(".done").write_text("", encoding="utf-8")
+            time.sleep(0.01)
+
+    def frame(video, at, output):                       # in place of FFmpeg: the clip is not a real video
+        output.parent.mkdir(parents=True, exist_ok=True)
+        return bool(output.write_bytes(b"frame"))
+
+    helper = threading.Thread(target=subagents)
+    helper.start()
+    package = SimpleNamespace(package_dir=folder, analysis_dir=folder / "analysis")
+    ask = review.handover(timeout_seconds=10, poll=0.01)
+    try:
+        line = analysis.audit(package, ask=ask, renderer=frame)
+        asked = len(seen)
+        again = analysis.audit(package, ask=ask, renderer=frame)
+    finally:
+        stop.set()
+        helper.join(timeout=5)
+    assert "1 clear, 0 weak, 1 not visible" in line
+    assert asked and all("not_visible" in brief for brief in seen) and any("boss-second-phase" in brief for brief in seen)
+    rows = {row["id"]: row for row in json.loads(contract.read_text())["observable_requirements"]}
+    assert is_informational(rows["boss-second-phase"]) and not is_informational(rows["hud-health"])
+    assert again == line and len(seen) == asked         # audited and unchanged: nobody is asked again
+    assert "--review" in config._flags("analyze", "demo", {"footage": dict(config.DEFAULTS["footage"]),
+                                                            "options": {**config.DEFAULTS["options"], "review": True}})
+    assert "REVIEWER" in analysis.instructions("demo", tmp_path, SimpleNamespace(
+        package_dir=folder, manifest_path=folder / "input-manifest.json", overview_dir=folder, analysis_dir=folder), False, True)
+
+
 def test_review_is_an_option_of_the_file_and_of_build(tmp_path):
     settings = {"footage": dict(config.DEFAULTS["footage"]), "options": {**config.DEFAULTS["options"], "review": True}}
     assert "--review" in config._flags("build", "demo", settings)
