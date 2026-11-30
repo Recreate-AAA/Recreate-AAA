@@ -107,7 +107,7 @@ Chosen in setup ([setup](setup.md#4-the-options) has what each costs):
 |---|---|---|
 | Wiki research | analyze | the game's documented rules, numbers and maps go into the contract, with rule probes |
 | Tripo models | analyze, build | textured, rigged 3D models with preset animations for what the contract lists |
-| Reconstruction | build | the place itself as Gaussian splats, with a controller measured from the inputs |
+| Gaussian splat reconstruction | build | the place itself as Gaussian splats, with a controller measured from the inputs |
 | Strict completion | analyze, build | at the handoff your subagents mark the requirements the footage cannot show and the camera the recorded inputs can reach is measured (the contract audit); in the build fresh reviewers, your subagents, decide completion on replays instead of the builder's own record (step 5) |
 | Target | build | how complete is complete: the share of requirements that must pass |
 

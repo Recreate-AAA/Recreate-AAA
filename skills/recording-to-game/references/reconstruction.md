@@ -8,10 +8,10 @@ half comes from.
 
 | What the user has | What to run | Section |
 |---|---|---|
-| A recording, and the game has rules worth a contract (objectives, states, texts) | the pipeline with `options.reconstruct` in `recreate.toml` | Through the pipeline |
+| A recording, and the game has rules worth a contract (objectives, states, texts) | the pipeline with `options.gaussian_splat_reconstruct` in `recreate.toml` | Through the pipeline |
 | A recording, and what is wanted is the place and its controls, or a comparison | `scripts.direct_build` | Directly |
 | A game built earlier from this recording, before the reconstruction existed or without it | the place beside it, by hand | A game that exists |
-| A side-on or top-down 2D game, a fixed camera, a menu, a trailer without inputs, a vehicle | the pipeline as it is: with `options.reconstruct` set it notices and builds the old way | (nothing to do) |
+| A side-on or top-down 2D game, a fixed camera, a menu, a trailer without inputs, a vehicle | the pipeline as it is: with `options.gaussian_splat_reconstruct` set it notices and builds the old way | (nothing to do) |
 
 A recording folder (`SESSION`) holds `recording.mp4`, `input.jsonl` (key events with `code` and `time_ns`),
 `session_metadata.json`, for a gamepad `nitrogen/gamepad.jsonl` and, when a replay harness filmed it,
@@ -34,8 +34,9 @@ build's place again, and `scripts.direct_build --place PLACE` starts from one al
 
 ## Through the pipeline
 
-In `work/NAME/recreate.toml`, set `footage.inputs` to the recording folder and `options.reconstruct` to `"first"`
-or `"third"` (the view to reconstruct with), then run with the graphics card's settings in the environment:
+In `work/NAME/recreate.toml`, set `footage.inputs` to the recording folder and `options.gaussian_splat_reconstruct`
+to `"first"` or `"third"` (the view to reconstruct with), then run with the graphics card's settings in the
+environment:
 
     GBB_SPLAT_ENV=runs/gpu.env uv run python -m recreate build NAME
 
@@ -52,7 +53,7 @@ gets no reconstruction, and the recording goes the direct way below. With the re
 3. The rest is the pipeline as ever: the Tripo tools, the critic, the review by the contract. Nothing is written
    into the run's public inputs, so builds with and without the feature are judged by the same rule.
 
-`options.reconstruct` also overrules a contract whose `player_camera.mode` is wrong. A reconstruction that fails or has not ended after two hours (`GBB_SPLAT_MINUTES`)
+`options.gaussian_splat_reconstruct` also overrules a contract whose `player_camera.mode` is wrong. A reconstruction that fails or has not ended after two hours (`GBB_SPLAT_MINUTES`)
 lets the build go on the old way; the prompt and `<run>/reconstruction.log` say why, and it is not tried again for
 that recording until `<run>/reconstruction.failed` is removed.
 

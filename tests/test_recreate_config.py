@@ -108,13 +108,13 @@ def test_original_inputs_are_checked_and_needed_for_the_reconstruction(tmp_path)
     for file in SESSION.iterdir():
         (tmp_path / "recording" / file.name).write_bytes(file.read_bytes())
     (tmp_path / "recording" / "recording.mp4").write_bytes(b"video")
-    write("demo", f'[footage]\ninputs = {json.dumps(str(tmp_path / "recording"))}\nbrief = "x"\n[options]\nreconstruct = "third"\n')
+    write("demo", f'[footage]\ninputs = {json.dumps(str(tmp_path / "recording"))}\nbrief = "x"\n[options]\ngaussian_splat_reconstruct = "third"\n')
     settings = config.read("demo")
     assert config.problems(settings) == []
     assert config.source(settings) == str(tmp_path / "recording" / "recording.mp4")
-    write("demo", '[footage]\nsource = "https://example.com/v"\nbrief = "x"\n[options]\nreconstruct = "first"\n')
+    write("demo", '[footage]\nsource = "https://example.com/v"\nbrief = "x"\n[options]\ngaussian_splat_reconstruct = "first"\n')
     assert config.problems(config.read("demo")) == [
-        "options.reconstruct needs footage.inputs: the place is reconstructed from a recording with its inputs"]
+        "options.gaussian_splat_reconstruct needs footage.inputs: the place is reconstructed from a recording with its inputs"]
 
 
 def test_the_inputs_are_copied_into_the_task(tmp_path, monkeypatch):
@@ -139,10 +139,10 @@ def test_the_machine_check_names_only_what_these_settings_need():
     routes = {"prepare and look at a video": True, "analyze (as this machine has it)": True, "build": True}
     settings = {section: dict(values) for section, values in config.DEFAULTS.items()}
     assert config.machine(settings, {"checks": checks, "routes": routes}) == []
-    settings["options"].update(tripo=True, reconstruct="first")
+    settings["options"].update(tripo=True, gaussian_splat_reconstruct="first")
     assert config.machine(settings, {"checks": checks, "routes": routes}) == [
-        "Tripo key (for options.tripo): no Tripo key", "CV runtime (for options.reconstruct): run setup with --cv",
-        "splat trainer (for options.reconstruct): no trainer"]
+        "Tripo key (for options.tripo): no Tripo key", "CV runtime (for options.gaussian_splat_reconstruct): run setup with --cv",
+        "splat trainer (for options.gaussian_splat_reconstruct): no trainer"]
     checks["ffmpeg"] = {"ok": False, "why": "ffmpeg is not on PATH"}
     routes["prepare and look at a video"] = routes["build"] = False
     settings = {section: dict(values) for section, values in config.DEFAULTS.items()}

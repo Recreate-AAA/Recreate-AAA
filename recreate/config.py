@@ -36,7 +36,8 @@ brief = ""           # one sentence on what you want from it: "the boss fight", 
 wiki = false         # Wiki research: the game's documented rules, numbers and maps go into the contract
 game_name = ""       # the game's name, for Wiki research
 tripo = false        # Tripo models for characters, weapons, vehicles and props (Tripo credits; needs a Tripo key)
-reconstruct = ""     # "first" or "third": the place as Gaussian splats, seen in first or third person (needs inputs)
+gaussian_splat_reconstruct = ""   # "first" or "third": the place as Gaussian splats, seen in first or
+                                  # third person (needs inputs)
 review = false       # strict completion: your subagents mark what the footage cannot show before the build, then
                      # fresh ones decide completion on replays, not your own record (your tokens, each round)
 render_kit = true    # physically based rendering, the material library and look fitting
@@ -45,11 +46,11 @@ target = 100         # percent of the requirements that must pass for the build 
 
 DEFAULTS: dict[str, dict[str, Any]] = {
     "footage": {"source": "", "start": 0, "end": 0, "inputs": "", "brief": ""},
-    "options": {"wiki": False, "game_name": "", "tripo": False, "reconstruct": "", "review": False,
+    "options": {"wiki": False, "game_name": "", "tripo": False, "gaussian_splat_reconstruct": "", "review": False,
                 "render_kit": True, "target": 100},
 }
 # What an option needs of the machine, by the name `recreate.doctor` checks it under.
-OPTION_NEEDS = {"tripo": ("Tripo key",), "reconstruct": ("CV runtime", "splat trainer", "graphics card for replays")}
+OPTION_NEEDS = {"tripo": ("Tripo key",), "gaussian_splat_reconstruct": ("CV runtime", "splat trainer", "graphics card for replays")}
 STAGES = ("prepare", "analyze", "build")       # doctor's routes every recreation goes through, by how they start
 
 
@@ -126,10 +127,10 @@ def problems(settings: dict[str, dict[str, Any]]) -> list[str]:
         found.append("footage.start / footage.end: seconds, with end after start (end = 0 means the end of the video)")
     if not footage["brief"].strip():
         found.append("footage.brief: one sentence on what the user wants from this footage")
-    if options["reconstruct"] not in ("", "first", "third"):
-        found.append('options.reconstruct: "", "first" or "third"')
-    elif options["reconstruct"] and not footage["inputs"]:
-        found.append("options.reconstruct needs footage.inputs: the place is reconstructed from a recording with its inputs")
+    if options["gaussian_splat_reconstruct"] not in ("", "first", "third"):
+        found.append('options.gaussian_splat_reconstruct: "", "first" or "third"')
+    elif options["gaussian_splat_reconstruct"] and not footage["inputs"]:
+        found.append("options.gaussian_splat_reconstruct needs footage.inputs: the place is reconstructed from a recording with its inputs")
     if not 1 <= options["target"] <= 100:
         found.append("options.target: a percentage from 1 to 100")
     return found
@@ -167,7 +168,7 @@ def _flags(command: str, name: str, settings: dict[str, dict[str, Any]]) -> list
         return [*switch("--wiki", options["wiki"]), *(value("--game-name", options["game_name"]) if options["wiki"] else []),
                 *switch("--tripo", options["tripo"]), *switch("--review", options["review"])]
     if command == "build":
-        return [*switch("--tripo", options["tripo"]), *value("--reconstruct", options["reconstruct"]),
+        return [*switch("--tripo", options["tripo"]), *value("--gaussian-splat-reconstruct", options["gaussian_splat_reconstruct"]),
                 *switch("--review", options["review"]), *switch("--no-render-kit", not options["render_kit"]),
                 "--target", str(options["target"])]
     raise ValueError(command)

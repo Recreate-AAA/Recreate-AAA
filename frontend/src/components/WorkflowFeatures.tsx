@@ -33,7 +33,7 @@ export const WORKFLOW_FEATURES: Feature[] = [
   { id: 'search_gpu', label: 'Search GPU', stages: ['builder'], fixed: true, description: {
     builder: 'Before each round, check whether headless Chromium can draw WebGL on a real graphics card: the high-performance one on a dual-GPU machine, through Metal on macOS and Direct3D 11 on Windows. If one answers, the round’s replays and screenshots draw on it; otherwise they stay on the software renderer. Faster for heavy scenes; pixels can differ slightly from a software-rendered evaluation. The build’s events name the card found.',
   } },
-  { id: 'reconstruction', label: 'Reconstruction', stages: ['builder'], optIn: true, description: {
+  { id: 'reconstruction', label: 'Gaussian splat reconstruction', stages: ['builder'], optIn: true, description: {
     builder: 'Before the first turn, reconstruct the place from the recording (cameras solved from the footage, Gaussian splats, the controller measured against the inputs, figures and their motion, what is drawn on the screen) and start the build from it instead of an empty page; the builder gets the tools that go with it. Continuing a build that already is a game leaves the game as it is and puts the place beside it (place/) for the builder to compare and take over. Only where the contract’s camera is first or third person (a contract that does not say: the build option reconstruction_view): any other recording, or one whose camera cannot be solved, builds as without it. Needs a graphics card (this machine’s, or the one GBB_SPLAT_ENV names) and about half an hour the first time; a later build of the same task with the same recording uses the place again.',
   } },
 ]

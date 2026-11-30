@@ -464,7 +464,7 @@ def _find_build(task_id: str, job_id: str) -> dict[str, Any]:
 
 def _build_command(name: str, features: list[str], target: int) -> str:
     flags = [*(["--tripo"] if "tripo_assets" in features else []),
-             *(["--reconstruct", "VIEW"] if "reconstruction" in features else []),
+             *(["--gaussian-splat-reconstruct", "VIEW"] if "reconstruction" in features else []),
              *(["--review"] if "strict_completion" in features else []),
              *([] if "render_kit" in features else ["--no-render-kit"]), "--target", str(target)]
     command = " ".join([COMMAND, "build", name, *flags])

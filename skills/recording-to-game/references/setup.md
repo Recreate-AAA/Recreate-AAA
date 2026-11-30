@@ -64,7 +64,7 @@ default is not a question; [workflow](workflow.md#features) lists it.
 |---|---|---|---|
 | Wiki research | `wiki`, `game_name` | the game's documented rules, numbers and maps in the contract | network access; a longer analysis |
 | Tripo models | `tripo` | characters, weapons, vehicles and props as textured 3D models with preset animations | Tripo credits (tens per model); a Tripo key |
-| Reconstruction | `reconstruct = "first"` or `"third"` | the place itself, as Gaussian splats made from the footage | the original inputs, the CV runtime, a splat trainer, a graphics card; half an hour before the first turn |
+| Gaussian splat reconstruction | `gaussian_splat_reconstruct = "first"` or `"third"` | the place itself, as Gaussian splats made from the footage | the original inputs, the CV runtime, a splat trainer, a graphics card; half an hour before the first turn |
 | Strict completion | `review` | fresh reviewers decide when the build is complete instead of your own record. Before the build, subagents of yours mark the requirements the footage cannot show, which leaves them out (the contract audit); then the build is replayed beside the footage, and subagents that never saw your notes read every comparison sheet and grade every requirement | your tokens for the audit's subagents once and for each review's (a scene critic and three graders); a review takes tens of minutes |
 | How complete | `target` | the share of requirements that must pass for the build to count as complete | default 100 |
 
