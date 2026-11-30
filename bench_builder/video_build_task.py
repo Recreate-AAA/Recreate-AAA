@@ -209,7 +209,7 @@ def _space_lines(contract: dict[str, Any]) -> str:
                      "per mouse pixel, walking speed, start delay, stop time, stick turn rate. Every independent "
                      "review runs it too. Run it whenever you touch input or the camera.\n")
     probes = [p for p in contract.get("rule_probes") or [] if isinstance(p, dict)]
-    from bench_builder.wiki_systems import adopted_rules
+    from bench_builder.wiki_systems import adopted_rules, checklist_rules
 
     rules = adopted_rules(contract)
     if rules:
@@ -218,6 +218,14 @@ def _space_lines(contract: dict[str, Any]) -> str:
                      "carry it (`wiki_research.systems` in `game_design.json` has every system, the quoted "
                      "passages are in `wiki/pages/`). Implement them as written:\n")
         lines.append("\n".join(rules) + "\n")
+    items = checklist_rules(contract)
+    if items:
+        lines.append("## The Wiki checklist: every documented move, habit and number\n")
+        lines.append("Each line is one item of the characters' and places' articles (`wiki_research.checklist`), with "
+                     "the requirements that carry it. Build each one as written (its name, wind-up, timing, numbers "
+                     "and counter, each with its own animation and telegraph), and expose the state its rule probe "
+                     "reads; the probes run on your build and a requirement passes only once they do:\n")
+        lines.append("\n".join(items) + "\n")
     if probes:
         paths = sorted({str(e.get("path")) for p in probes for e in p.get("expect") or []
                         if isinstance(e, dict) and e.get("path")})

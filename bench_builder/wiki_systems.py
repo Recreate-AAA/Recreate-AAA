@@ -14,6 +14,14 @@ A job that enables research pins ``wiki_systems_version`` in its input manifest,
              needs a recorded failure or a reached page limit.
 ``maps``     ``{status: "found"}`` with a saved Wiki image cited by a place or a requirement, or
              ``{status: "none_found", pages: [...]}`` naming the read pages that were searched.
+``subjects`` One row per character (catalog types of an actor category) and place the recording shows,
+             with the fully read articles about it (``pages``) and the sections of them that do not bear on
+             the recording (``skip``, with a reason), or ``not_adopted`` (not_documented with its searches).
+``checklist`` One row per list item on the subjects' articles: a move, an attack, a phase, an AI habit, a
+             number, quoted in ``source_refs``, and carried by ``requirement_ids`` (one of which has a scored
+             rule probe, or says why it cannot) or ``not_adopted: {reason, detail}``. A list item outside
+             the skipped sections that no row quotes keeps the analysis pending, so a move list cannot be
+             summed up in one sentence.
 
 ``coverage`` reports both: rows by outcome, inputs and HUD types without a row, pages read against the
 limit, systems with no page read, probes, and what is still open. Open items are ``pending`` for the
@@ -41,6 +49,12 @@ MAP_STATUSES = ("found", "none_found")
 _MAP_WORDS = re.compile(r"(?i)(?<![a-z])(?:mini-?map|maps?|floor[ _-]?plans?|layouts?|blueprints?|schematics?|diagrams?)(?![a-z])")
 _ROW_LINES = 12   # open rows listed one per line; the rest are counted
 _LISTED = 30      # ids listed in a report before "…"
+# Catalog categories of the game's characters: each needs a checklist subject.
+ACTOR_CATEGORIES = ("character", "enemy", "boss", "npc", "creature", "animal", "player")
+SKIP_REASONS = ("out_of_scope", "version_conflict")
+_ITEM_CHARS = 12      # list items shorter than this are navigation
+_QUOTE_CHARS = 40     # a quote inside a longer list item covers it from this length on
+_ITEM_LINES = 10      # uncovered list items listed in pending before "…"
 
 
 def required(package: Path | str) -> bool:
@@ -207,6 +221,202 @@ def _quote_problem(package: Path, label: str, refs: Any) -> str | None:
     return None
 
 
+# The checklist ------------------------------------------------------------------------------
+# A systems row may close with one requirement, so a boss's whole move list could hide behind one line. The
+# checklist goes item by item instead: every character and place the recording shows is a subject with the
+# articles about it, and every list item on those articles (a move, an attack, a phase, an AI habit, a number)
+# is a checklist row carried by requirements with a scored probe, or not adopted with a reason. Whole sections
+# that do not bear on the recording (another boss on the same page, the item list of a region) are skipped
+# with a reason instead of row by row.
+
+def _words(value: Any) -> str:
+    return " ".join(str(value or "").split()).casefold()
+
+
+def _actor_types(design: Mapping[str, Any]) -> list[str]:
+    """Catalog types that are characters of the game (player, bosses, enemies, people), in catalog order."""
+    return [str(entry["type_id"]) for entry in design.get("object_catalog") or []
+            if isinstance(entry, dict) and entry.get("type_id")
+            and str(entry.get("category") or "").casefold().startswith(ACTOR_CATEGORIES)
+            and not entry.get("reference_only") and not entry.get("non_game")]
+
+
+def _place_ids(design: Mapping[str, Any]) -> list[str]:
+    return [str(place["id"]) for place in design.get("places") or [] if isinstance(place, dict) and place.get("id")]
+
+
+def page_items(text: str) -> list[tuple[int, str]]:
+    """The documented items of a saved article: its list items (``- …`` lines) with their line numbers.
+    Shorter items are navigation, not documentation."""
+    return [(index, line[2:].strip()) for index, line in enumerate(text.splitlines())
+            if line.startswith("- ") and len(line[2:].strip()) >= _ITEM_CHARS]
+
+
+def _covered(item: str, quotes: Sequence[str]) -> bool:
+    """A quote covers a list item when it contains the item, or is a long enough part of it."""
+    item = _words(item)
+    return any(item in quote or (quote in item and len(quote) >= min(len(item), _QUOTE_CHARS)) for quote in quotes)
+
+
+def _span(lines: Sequence[str], skip: Mapping[str, Any]) -> tuple[range | None, str | None]:
+    """The lines a skip covers: from the line equal to ``from`` up to the next line equal to ``to`` (or the
+    end of the article)."""
+    words = [_words(line) for line in lines]
+    start_text, end_text = _words(skip.get("from")), _words(skip.get("to"))
+    if not start_text or start_text not in words:
+        return None, f"`from` is a whole line of the article ({str(skip.get('from'))[:60]!r} is not)"
+    start = words.index(start_text)
+    if not end_text:
+        return range(start, len(lines)), None
+    if end_text not in words[start + 1:]:
+        return None, f"`to` is a whole line after `from` ({str(skip.get('to'))[:60]!r} is not)"
+    return range(start, words.index(end_text, start + 1)), None
+
+
+def _searched(skip: Mapping[str, Any], queries: Sequence[str]) -> bool:
+    return any(len(query) >= 3 and query.casefold() in recorded
+               for query in _strings(skip.get("searched")) for recorded in queries)
+
+
+def _checklist(package: Path, design: Mapping[str, Any], report: Mapping[str, Any],
+               requirements: Mapping[str, Mapping[str, Any]], probes: Sequence[Mapping[str, Any]],
+               sources: Sequence[Mapping[str, Any]], queries: Sequence[str], blocked: bool) -> dict[str, Any]:
+    """Subjects and checklist rows: their problems, the list items no row covers, and counts."""
+    subjects = [row for row in report.get("subjects") or [] if isinstance(row, dict)] \
+        if isinstance(report.get("subjects"), list) else []
+    rows = [row for row in report.get("checklist") or [] if isinstance(row, dict)] \
+        if isinstance(report.get("checklist"), list) else []
+    catalog = {str(entry.get("type_id")) for entry in design.get("object_catalog") or [] if isinstance(entry, dict)}
+    actors, places = _actor_types(design), _place_ids(design)
+    by_id = {str(source.get("id")): source for source in sources}
+    read = {key for key, source in by_id.items() if source.get("read_complete")}
+    scored = {str(probe.get("requirement_id")) for probe in probes if probe.get("expect")}
+    open_rows: list[str] = []
+
+    # Subjects: which articles document which characters and places, and the sections left out.
+    subject_ids: set[str] = set()
+    named: set[str] = set()
+    pages_of: list[tuple[str, str, list[range]]] = []   # (subject, source id, skipped spans)
+    for index, row in enumerate(subjects):
+        key = str(row.get("id") or "").strip()
+        label = f"wiki_research.subjects.{key}" if key else f"wiki_research.subjects[{index}]"
+        problems = []
+        if not key or key in subject_ids:
+            problems.append("needs a unique id")
+        subject_ids.add(key)
+        types, place_ids = _strings(row.get("type_ids")), _strings(row.get("place_ids"))
+        named.update(types + place_ids)
+        if not types and not place_ids:
+            problems.append("names the characters (`type_ids`) or places (`place_ids`) it covers")
+        unknown = [item for item in types if item not in catalog] + [item for item in place_ids if item not in places]
+        if unknown:
+            problems.append(f"not in object_catalog or places: {_listed(unknown, 5)}")
+        pages, skip = _strings(row.get("pages")), row.get("not_adopted")
+        if skip is not None:
+            reason = skip.get("reason") if isinstance(skip, dict) else None
+            if reason not in ("not_documented", "no_access"):
+                problems.append("a subject's not_adopted is not_documented (with `searched`) or no_access")
+            elif not str(skip.get("detail") or "").strip():
+                problems.append("not_adopted.detail says why in one sentence")
+            elif reason == "not_documented" and not _searched(skip, queries):
+                problems.append("not_documented names the search_wiki queries run for it in not_adopted.searched; "
+                                "none of them is in the research record")
+            elif reason == "no_access" and not blocked:
+                problems.append("no_access applies after a failed request or at the page limit; neither is recorded")
+        elif not pages:
+            problems.append("`pages` lists the fully read articles about it (search_wiki its name and read them), "
+                            "or not_adopted: {reason: not_documented, detail, searched}")
+        else:
+            unread = [item for item in pages if item not in read]
+            if unread:
+                problems.append(f"pages not fully read: {_listed(unread, 5)} (read every chunk)")
+            spans: dict[str, list[range]] = {item: [] for item in pages if item in read}
+            for number, item in enumerate(row.get("skip") or []):
+                where = f"skip[{number}]"
+                if not isinstance(item, dict) or str(item.get("source_id")) not in spans:
+                    problems.append(f"{where}.source_id names one of its read `pages`")
+                    continue
+                if item.get("reason") not in SKIP_REASONS or not str(item.get("detail") or "").strip():
+                    problems.append(f"{where} gives reason ({' | '.join(SKIP_REASONS)}) and detail")
+                    continue
+                path = package / str(by_id[str(item["source_id"])].get("path") or "")
+                span, problem = _span(path.read_text(encoding="utf-8").splitlines(), item)
+                if problem:
+                    problems.append(f"{where}: {problem}")
+                else:
+                    spans[str(item["source_id"])].append(span)
+            pages_of += [(key, source_id, ranges) for source_id, ranges in spans.items()]
+        if problems:
+            open_rows.append(f"{label}: " + "; ".join(problems))
+    actors_without = [item for item in actors if item not in named]
+    places_without = [item for item in places if item not in named]
+
+    # Checklist rows: each quotes the item and carries it, or says why not.
+    counts = {"rows": len(rows), "adopted": 0, "not_adopted": 0, "open": 0}
+    quotes: dict[str, list[str]] = {}
+    seen: set[str] = set()
+    for index, row in enumerate(rows):
+        key = str(row.get("id") or "").strip()
+        label = f"wiki_research.checklist.{key}" if key else f"wiki_research.checklist[{index}]"
+        problems = []
+        if not key or key in seen:
+            problems.append("needs a unique id")
+        seen.add(key)
+        if str(row.get("subject") or "") not in subject_ids:
+            problems.append("`subject` names a wiki_research.subjects id")
+        refs = row.get("source_refs")
+        problem = _quote_problem(package, label, refs)
+        if problem:
+            problems.append(f"source_refs quote the item exactly ({problem})")
+        else:
+            for ref in refs:
+                quotes.setdefault(str(ref.get("source_id")), []).append(_words(ref.get("quote")))
+        ids, skip = _strings(row.get("requirement_ids")), row.get("not_adopted")
+        outcome = "open"
+        if ids and skip is not None:
+            problems.append("has both requirement_ids and not_adopted; keep one")
+        elif ids:
+            missing = [item for item in ids if item not in requirements]
+            cited = [item for item in ids if item in requirements and _source_ids(requirements[item].get("source_refs"))]
+            if missing:
+                problems.append(f"requirement_ids not in observable_requirements: {_listed(missing, 5)}")
+            elif not cited:
+                problems.append("none of its requirement_ids cites the Wiki: put the item's rule, timing or numbers "
+                                "in a requirement's acceptance text and the passage in its source_refs")
+            elif not scored & set(ids) and not any(str(requirements[item].get("unprobeable") or "").strip()
+                                                   for item in cited):
+                problems.append(f"no scored rule probe: add a rule_probes entry with a state `expect` for {cited[0]} "
+                                '(the builder exposes the state it reads), or "unprobeable": "<reason>" on it')
+            else:
+                outcome = "adopted"
+        elif not isinstance(skip, dict) or skip.get("reason") not in REASONS:
+            problems.append("is neither adopted nor explained: give requirement_ids or "
+                            f"not_adopted {{reason: {' | '.join(REASONS)}, detail}}")
+        elif not str(skip.get("detail") or "").strip():
+            problems.append("not_adopted.detail says why in one sentence")
+        else:
+            outcome = "not_adopted"
+        if problems:
+            outcome = "open"
+            open_rows.append(f"{label}: " + "; ".join(problems))
+        counts[outcome] += 1
+
+    # The items of every subject's articles, outside its skipped sections, that no row quotes.
+    uncovered: list[str] = []
+    listed: set[tuple[str, int]] = set()
+    for _, source_id, spans in pages_of:
+        source = by_id[source_id]
+        for line, item in page_items((package / str(source.get("path") or "")).read_text(encoding="utf-8")):
+            if (source_id, line) in listed or any(line in span for span in spans):
+                continue
+            listed.add((source_id, line))
+            if not _covered(item, quotes.get(source_id, [])):
+                uncovered.append(f"{source.get('title') or source_id} ({source_id}): \"{item[:90]}\"")
+    return {"subjects": subjects, "rows": rows, "counts": counts, "open_rows": open_rows,
+            "actors_without": actors_without, "places_without": places_without, "uncovered": uncovered,
+            "items": len(listed)}
+
+
 def coverage(package: Path | str, design: Mapping[str, Any]) -> dict[str, Any]:
     """Coverage of the systems table and the maps item for one analysis (see the module text).
 
@@ -355,6 +565,33 @@ def coverage(package: Path | str, design: Mapping[str, Any]) -> dict[str, Any]:
     pending += open_rows[:_ROW_LINES]
     if len(open_rows) > _ROW_LINES:
         pending.append(f"wiki_research.systems: {len(open_rows) - _ROW_LINES} more rows are open (get_wiki_status)")
+    checklist = _checklist(package, design, report, requirements, probes, sources, queries, blocked)
+    if not checklist["subjects"] and (_actor_types(design) or _place_ids(design)):
+        pending.append(
+            "wiki_research.subjects: missing. One row per character and place the recording shows: {id, type_ids "
+            "and/or place_ids, pages: [fully read articles about it], skip: [{source_id, from, to, reason: "
+            f"{' | '.join(SKIP_REASONS)}, detail}}] for sections that do not bear on the recording}}, or not_adopted: "
+            "{reason: not_documented, detail, searched}. Then wiki_research.checklist: one row per list item of those "
+            "articles (each move, attack, phase, AI habit, number): {id, subject, kind, source_refs: [the item quoted], "
+            "requirement_ids (with a scored rule probe)} or not_adopted: {reason, detail}.")
+    else:
+        if checklist["actors_without"]:
+            pending.append("wiki_research.subjects: characters no subject names in type_ids: "
+                           + _listed(checklist["actors_without"], 16))
+        if checklist["places_without"]:
+            pending.append("wiki_research.subjects: places no subject names in place_ids: "
+                           + _listed(checklist["places_without"], 16))
+    pending += checklist["open_rows"][:_ROW_LINES]
+    if len(checklist["open_rows"]) > _ROW_LINES:
+        pending.append(f"wiki_research: {len(checklist['open_rows']) - _ROW_LINES} more subject or checklist rows "
+                       "are open (get_wiki_status)")
+    if checklist["uncovered"]:
+        missing = checklist["uncovered"]
+        pending.append(f"wiki_research.checklist: {len(missing)} of {checklist['items']} documented items on the "
+                       "subjects' articles have no row; quote each in a row's source_refs and adopt it or say why "
+                       "not, or skip its whole section on the subject: " + "; ".join(missing[:_ITEM_LINES])
+                       + (f" … ({len(missing)} in all)" if len(missing) > _ITEM_LINES else ""))
+
     if map_problem:
         pending.append("wiki_research.maps: " + map_problem)
 
@@ -380,7 +617,11 @@ def coverage(package: Path | str, design: Mapping[str, Any]) -> dict[str, Any]:
         "rule_probes": {"total": len(probes), "observe_only": observe_only[:_LISTED]},
         "maps": {"status": maps.get("status") if maps.get("status") in MAP_STATUSES else "missing",
                  "cited_images": cited_maps, "candidates_not_opened": candidates[:_LISTED]},
-        "open_rows": open_rows[:_LISTED], "pending": pending, "advice": advice,
+        "subjects": {"rows": len(checklist["subjects"]), "characters_without": checklist["actors_without"][:_LISTED],
+                     "places_without": checklist["places_without"][:_LISTED]},
+        "checklist": {**checklist["counts"], "items": checklist["items"], "uncovered": len(checklist["uncovered"]),
+                      "uncovered_items": checklist["uncovered"][:_LISTED]},
+        "open_rows": (open_rows + checklist["open_rows"])[:_LISTED], "pending": pending, "advice": advice,
     }
 
 
@@ -411,9 +652,13 @@ def summary(report: Mapping[str, Any] | None) -> str:
         return ""
     pages, maps = report.get("pages") or {}, report.get("maps") or {}
     skipped = sum(systems.get(reason, 0) for reason in REASONS)
+    checklist = report.get("checklist") or {}
     return (f"Wiki: {systems.get('adopted', 0)} of {systems.get('rows', 0)} systems adopted, {skipped} explained, "
             f"{systems.get('open', 0)} open; {(report.get('rule_probes') or {}).get('total', 0)} rule probes; "
-            f"{pages.get('read', 0)} of {pages.get('limit', 0)} pages read; maps {maps.get('status', 'missing')}")
+            f"{pages.get('read', 0)} of {pages.get('limit', 0)} pages read; maps {maps.get('status', 'missing')}"
+            + (f"; checklist {checklist.get('adopted', 0)} adopted, {checklist.get('not_adopted', 0)} explained, "
+               f"{checklist.get('open', 0)} open, {checklist.get('uncovered', 0)} of {checklist.get('items', 0)} items "
+               "uncovered" if checklist.get("rows") or checklist.get("items") else ""))
 
 
 # Builder handoff ----------------------------------------------------------------------------
@@ -433,4 +678,21 @@ def adopted_rules(contract: Mapping[str, Any], limit: int = 16) -> list[str]:
                      + " → " + ", ".join(f"`{item}`" for item in _strings(row["requirement_ids"])[:6]))
     if len(rows) > limit:
         lines.append(f"- … and {len(rows) - limit} more in `wiki_research.systems`")
+    return lines
+
+
+def checklist_rules(contract: Mapping[str, Any], limit: int = 60) -> list[str]:
+    """One line per adopted checklist item for the Builder's instructions: the subject, the quoted item and
+    the requirements that carry it. ``[]`` for a contract without a checklist."""
+    report = contract.get("wiki_research") if isinstance(contract.get("wiki_research"), dict) else {}
+    rows = [row for row in report.get("checklist") or [] if isinstance(row, dict) and _strings(row.get("requirement_ids"))] \
+        if isinstance(report.get("checklist"), list) else []
+    lines = []
+    for row in rows[:limit]:
+        quote = " / ".join(" ".join(str(ref.get("quote") or "").split())
+                           for ref in row.get("source_refs") or [] if isinstance(ref, dict))
+        lines.append(f"- {row.get('subject')}{' (' + str(row['kind']) + ')' if row.get('kind') else ''}: "
+                     f"{quote[:260]} → " + ", ".join(f"`{item}`" for item in _strings(row["requirement_ids"])[:6]))
+    if len(rows) > limit:
+        lines.append(f"- … and {len(rows) - limit} more in `wiki_research.checklist`")
     return lines

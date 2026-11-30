@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
@@ -206,6 +207,7 @@ def test_maps_are_found_and_cited_or_searched_and_not_found(package):
     design["wiki_research"]["maps"] = {"status": "found"}
     assert "no place or requirement cites a saved Wiki image" in systems.coverage(package, design)["pending"][-1]
     design["places"] = [{"id": "level-1", "source_refs": [{"source_id": "wiki-img-plan", "claim": "Two rooms."}]}]
+    design["wiki_research"]["subjects"] = [{"id": "level-1", "place_ids": ["level-1"], "pages": ["wiki-reload"]}]
     report = systems.coverage(package, design)
     assert report["ready"] and report["maps"] == {"status": "found", "cited_images": ["wiki-img-plan"],
                                                   "candidates_not_opened": []}
@@ -365,3 +367,118 @@ def test_adopted_rules_reach_the_builder_instructions():
     plain = _design()
     del plain["wiki_research"]
     assert "the Wiki documents" not in _space_lines(plain) and systems.adopted_rules({}) == []
+
+
+BOSS = ("The Boss\nPart 1\nThe Squire\n- Squire Slash: a quick slash from the left side, twice.\nPart 2\nThe Boss\n"
+        "Phase 1\n- Cloud Walk: bows his head then dashes a long distance forward, slashing once.\n"
+        "- Ashina Cross: sheathes his katana and channels for 2.8 seconds, then unleashes the art.\n- Gallery\n")
+CROSS = {"source_id": "wiki-boss", "quote": "Ashina Cross: sheathes his katana and channels for 2.8 seconds",
+         "claim": "Ashina Cross wind-up"}
+CLOUD = "Cloud Walk: bows his head then dashes a long distance forward"
+
+
+def _with_boss_page(package) -> dict:
+    article = package / "wiki/pages/wiki-boss.txt"
+    article.write_text(BOSS, encoding="utf-8")
+    manifest = read_json(package / "wiki/manifest.json")
+    manifest["sources"].append({"id": "wiki-boss", "url": "https://wiki.example.org/wiki/Boss", "title": "The Boss",
+                                "final_url": "https://wiki.example.org/wiki/Boss", "kind": "community_wiki",
+                                "path": "wiki/pages/wiki-boss.txt", "read_complete": True,
+                                "sha256": hashlib.sha256(article.read_bytes()).hexdigest()})
+    save_json(package / "wiki/manifest.json", manifest)
+    design = _design()
+    design["object_catalog"].append({"type_id": "boss", "category": "character"})
+    return design
+
+
+def _cross_requirement_and_probe(design: dict) -> None:
+    design["observable_requirements"].append({
+        "id": "boss.cross", "priority": "important", "category": "gameplay", "evidence_status": "documented",
+        "source_kind": "wiki", "evidence_refs": [], "acceptance": "Ashina Cross winds up for 2.8 s.",
+        "source_refs": [CROSS]})
+    design["rule_probes"].append({"id": "probe.cross", "requirement_id": "boss.cross", "checkpoint": None,
+                                  "inputs": [], "duration_seconds": 5,
+                                  "expect": [{"kind": "state", "path": "boss.windup_seconds", "op": "approx",
+                                              "value": 2.8, "at": 3}]})
+
+
+def _boss_subject() -> list:
+    return [{"id": "boss", "type_ids": ["boss"], "pages": ["wiki-boss"], "skip": [
+        {"source_id": "wiki-boss", "from": "Part 1", "to": "Part 2", "reason": "out_of_scope",
+         "detail": "The squire is not fought in the recording."}]}]
+
+
+def _boss_checklist(cloud_quote: str = CLOUD) -> list:
+    return [
+        {"id": "boss.cross", "subject": "boss", "kind": "move", "source_refs": [CROSS],
+         "requirement_ids": ["boss.cross"]},
+        {"id": "boss.cloud", "subject": "boss", "kind": "move",
+         "source_refs": [{"source_id": "wiki-boss", "quote": cloud_quote, "claim": "Opener"}],
+         "not_adopted": {"reason": "out_of_scope", "detail": "Never used in the recorded fight."}}]
+
+
+def test_every_list_item_on_a_characters_articles_needs_a_checklist_row(package):
+    design = _with_boss_page(package)
+    report = systems.coverage(package, design)
+    assert not report["ready"] and report["subjects"]["characters_without"] == ["boss"]
+    assert report["pending"][0].startswith("wiki_research.subjects: missing. One row per character and place")
+    design["wiki_research"]["subjects"] = _boss_subject()
+    report = systems.coverage(package, design)
+    # The squire's section is skipped and "- Gallery" is navigation: two moves are left, and neither has a row.
+    assert report["checklist"]["items"] == 2 and report["checklist"]["uncovered"] == 2
+    line = next(line for line in report["pending"] if line.startswith("wiki_research.checklist: 2 of 2"))
+    assert "Cloud Walk: bows his head" in line and "Squire" not in line
+    _cross_requirement_and_probe(design)
+    design["rule_probes"][-1]["expect"] = []
+    design["wiki_research"]["checklist"] = _boss_checklist("Cloud Walk: bows his head")
+    report = systems.coverage(package, design)
+    # A quote shorter than 40 characters does not stand for a longer item; an adopted item needs a scored probe.
+    assert report["checklist"]["uncovered"] == 1 and "Cloud Walk" in report["checklist"]["uncovered_items"][0]
+    assert any("checklist.boss.cross: no scored rule probe" in line for line in report["pending"])
+    design["wiki_research"]["checklist"] = _boss_checklist()
+    design["rule_probes"][-1]["expect"] = [{"kind": "state", "path": "boss.windup_seconds", "op": "approx",
+                                            "value": 2.8, "at": 3}]
+    report = systems.coverage(package, design)
+    assert report["ready"], report["pending"]
+    assert report["checklist"] == {"rows": 2, "adopted": 1, "not_adopted": 1, "open": 0, "items": 2,
+                                   "uncovered": 0, "uncovered_items": []}
+    assert systems.summary(report).endswith("checklist 1 adopted, 1 explained, 0 open, 0 of 2 items uncovered")
+    assert systems.checklist_rules(design) == [
+        "- boss (move): Ashina Cross: sheathes his katana and channels for 2.8 seconds → `boss.cross`"]
+
+
+@pytest.mark.parametrize("mutate, message", [
+    (lambda d: d["wiki_research"]["subjects"][0].update(pages=[]), "`pages` lists the fully read articles"),
+    (lambda d: d["wiki_research"]["subjects"][0].update(pages=["wiki-unread"]), "pages not fully read: wiki-unread"),
+    (lambda d: d["wiki_research"]["subjects"][0]["skip"][0].update({"from": "Part 9"}), "`from` is a whole line"),
+    (lambda d: d["wiki_research"]["subjects"][0]["skip"][0].update(reason="boring"), "gives reason"),
+    (lambda d: d["wiki_research"]["subjects"][0].update(type_ids=["ghost"]), "not in object_catalog or places: ghost"),
+    (lambda d: d["wiki_research"]["subjects"][0].update(
+        not_adopted={"reason": "not_documented", "detail": "x", "searched": ["boss moves"]}), "not_documented names"),
+    (lambda d: d["wiki_research"]["checklist"][0].update(subject="nobody"), "`subject` names a wiki_research.subjects"),
+    (lambda d: d["wiki_research"]["checklist"][0]["source_refs"][0].update(quote="Ashina Cross: invented"),
+     "source_refs quote the item exactly"),
+    (lambda d: d["wiki_research"]["checklist"][0].pop("requirement_ids"), "is neither adopted nor explained"),
+    (lambda d: d["wiki_research"]["checklist"][0].update(requirement_ids=["ui.ammo"]), "none of its requirement_ids cites"),
+])
+def test_an_open_subject_or_checklist_row_says_what_is_missing(package, mutate, message):
+    design = _with_boss_page(package)
+    _cross_requirement_and_probe(design)
+    design["wiki_research"]["subjects"] = _boss_subject()
+    design["wiki_research"]["checklist"] = _boss_checklist()
+    assert systems.coverage(package, design)["ready"]
+    design = json.loads(json.dumps(design))
+    for row in design["wiki_research"]["checklist"]:
+        row["source_refs"] = [dict(ref) for ref in row["source_refs"]]
+    mutate(design)
+    report = systems.coverage(package, design)
+    assert not report["ready"] and any(message in line for line in report["pending"]), report["pending"]
+
+
+def test_the_video_agent_skill_asks_for_the_checklist():
+    """From tests/test_video_agent.py, which RecreateAAA no longer carries (it tests the harness's runner)."""
+    root = Path(__file__).resolve().parents[1] / "skills" / "video-to-game-understanding"
+    skill = (root / "SKILL.md").read_text(encoding="utf-8")
+    contract = (root / "references" / "contract.md").read_text(encoding="utf-8")
+    assert "`wiki_research.systems`, `wiki_research.subjects`, `wiki_research.checklist` and `wiki_research.maps`" in skill
+    assert "**Checklist, item by item.**" in skill and "`checklist`: `[{id, subject, kind" in contract

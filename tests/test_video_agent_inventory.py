@@ -232,7 +232,11 @@ def _ready_design(workflow):
         "coverage_matrix": [{"type_id": "shape", "state": "visible", "requirement_ids": ["shape.outline"]}],
         "lifecycle": {"victory_conditions": [{"evidence_status": "not_observed"}],
                       "failure_conditions": [{"evidence_status": "not_observed"}],
-                      "restart": {"evidence_status": "not_observed"}}}
+                      "restart": {"evidence_status": "not_observed"}},
+        # Gameplay footage without a recorded trace: the inputs read from it (bench_builder.inferred_input).
+        "input_timeline": {"controls": {"jump": "Space"}, "mouse_deg_per_px": 0.1,
+                           "control": [{"start": 0.0, "end": 1.0, "camera": "none"}],
+                           "actions": [{"t": 0.5, "action": "jump"}]}}
     return design, frame
 
 

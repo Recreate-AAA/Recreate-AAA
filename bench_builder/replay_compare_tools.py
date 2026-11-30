@@ -54,6 +54,8 @@ QUEUE_LIMIT_SECONDS = 3600
 # Harness clients cap one tool call (Codex: 300 s), while a replay may queue for the slot and then run for
 # the recording plus overhead. A call waits at most this long, then hands back a replay id to collect.
 CALL_WAIT_SECONDS = 240
+# rule_probes starts no further probe after this long in one call (a probe is up to 30 s plus the replay's start).
+RULE_PROBE_BUDGET_SECONDS = 150
 ROWS_PER_SHEET = 6
 AUDIO_LOG_NAME = "audio.json"
 MOTION_FPS = 6.0
@@ -801,12 +803,18 @@ class ReplayCompareService:
         if mode is None:
             return {"status": "skipped", "reason": "the contract's player_camera is not first or third person"}
         out = self.candidate / "verification" / "controls-check" / time.strftime("%Y%m%dT%H%M%S")
+        from bench_builder.builder_progress import game_version
         from bench_builder.feel_track import look_against_source, run_feel_track
+        from bench_builder.self_check import record_controls
 
         with self._lock:
-            return look_against_source(
-                controls_probe.run_controls_probe(self.candidate, out, mode=mode, walk_speed_mps=speed,
-                                                  checkpoint=checkpoint or None), run_feel_track(self.run_dir))
+            version = game_version(self.candidate)[0]
+            probe = controls_probe.run_controls_probe(self.candidate, out, mode=mode, walk_speed_mps=speed,
+                                                      checkpoint=checkpoint or None)
+            # A check from load is the one completion asks for (bench_builder.self_check).
+            entry = record_controls(self.candidate, version, checkpoint, probe, self._display_path(out))
+            return {**look_against_source(probe, run_feel_track(self.run_dir)),
+                    "self_check": {key: entry[key] for key in ("build_version", "checkpoint", "playable", "responds")}}
 
     def grade_match(self, replay_dir: str = "", windows: list[list[float]] | None = None,
                     every_seconds: float = 2.0, hud_margin: float = 0.15) -> dict:
@@ -832,25 +840,58 @@ class ReplayCompareService:
         finally:
             self._lock.release()
 
-    def rule_probes(self) -> dict:
+    def rule_probes(self, probe_ids: list[str] | None = None, rerun: bool = False) -> dict:
         """Run the contract's scripted rule probes against your build now: each starts the build at a
         checkpoint, plays its scripted inputs and reads `window.__gameState`, the same way the review
         does. Returns pass/fail/inconclusive counts and one line per probe (failed first). A probe is
-        inconclusive when the state it reads is missing: expose that state rather than leaving it."""
+        inconclusive when the state it reads is missing: expose that state rather than leaving it.
+
+        Verdicts are kept per build version: a requirement with probes counts as passed in your progress
+        only once its probes passed on the build as it stands, so run them again after every change. By
+        default a call runs the probes that have no result on this build yet, for about three minutes, and
+        lists the rest in `remaining`: call again until it is empty. `probe_ids` picks probes; `rerun`
+        runs them even when this build already has their result."""
         from bench_builder import rule_probes as probes
+        from bench_builder.builder_progress import game_version
+        from bench_builder.self_check import probe_results, record_probes
 
         contract = story_beats.load_contract(self.run_dir) or {}
-        if not contract.get("rule_probes"):
+        listed = [probe for probe in contract.get("rule_probes") or [] if isinstance(probe, dict)]
+        if not listed:
             raise ReplayCompareError("this contract has no rule probes")
+        known = {str(probe.get("id")) for probe in listed}
+        unknown = sorted(set(probe_ids or ()) - known)
+        if unknown:
+            raise ReplayCompareError(f"no such rule probe: {', '.join(unknown[:5])}")
         if not self._lock.acquire(blocking=False):
             raise ReplayCompareError("a replay is running; run rule_probes after it finishes")
         try:
+            version = game_version(self.candidate)[0]
+            done = probe_results(self.candidate)
+            chosen = [probe for probe in listed if (str(probe.get("id")) in probe_ids if probe_ids else True)
+                      and (rerun or probe_ids or not version
+                           or (done.get(str(probe.get("id"))) or {}).get("build_version") != version)]
             output = self.candidate / "verification" / "rule-probes" / time.strftime("%Y%m%dT%H%M%S")
-            summary = probes.merge_probe_results({}, probes.run_probes(contract, self.candidate, output))["rule_probes"]
+            results: list[dict] = []
+            remaining: list[str] = []
+            started = time.monotonic()
+            for index, probe in enumerate(chosen):
+                if results and time.monotonic() - started > RULE_PROBE_BUDGET_SECONDS:
+                    remaining = [str(item.get("id")) for item in chosen[index:]]
+                    break
+                ran = probes.run_probes({**contract, "rule_probes": [probe]}, self.candidate, output / f"{index:03d}")
+                results += ran
+                record_probes(self.candidate, version, ran, self._display_path(output))
+            summary = probes.merge_probe_results({}, results)["rule_probes"]
             order = ("fail", "inconclusive", "pass")
-            return {"counts": summary["counts"], "total": summary["total"],
+            on_build = [entry for key, entry in probe_results(self.candidate).items()
+                        if key in known and entry.get("build_version") == version]
+            return {"build_version": version, "counts": summary["counts"], "total": summary["total"],
                     "probes": sorted(({key: probe.get(key) for key in ("id", "requirement_id", "verdict", "reason")}
                                       for probe in summary["probes"]), key=lambda probe: order.index(probe["verdict"])),
+                    "remaining": remaining,
+                    "this_build": {"probes": len(known), "run": len(on_build),
+                                   "passed": sum(entry.get("verdict") == "pass" for entry in on_build)},
                     "output": self._display_path(output)}
         finally:
             self._lock.release()
@@ -1375,7 +1416,14 @@ def _completion_instructions(probes: bool = False) -> str:
             "Harness runs one on the build as it stands and sends you the findings. The latest review's findings "
             "are kept in `verification/latest-review.md`.\n"
             + ("`mcp__reference_replay__rule_probes` runs the contract's scripted rule probes against your build "
-               "whenever you want, with the same checks the review uses.\n" if probes else ""))
+               "whenever you want, with the same checks the review uses.\n" if probes else "")
+            + "Every completion claim is first checked on the build as it stands, before any review: "
+            + ("a requirement with a scored probe counts as passed only once the probes passed it on this exact "
+               "build (a call runs the probes without a result on this build for about three minutes; call it until "
+               "`remaining` is empty), and " if probes else "")
+            + "`controls_check` with no checkpoint must find the build steerable from load, so an opening cinematic "
+            "gives way to play on a click or a key. Every change to the game is a new build: check again after your "
+            "last change.\n")
 
 
 def _clock_instructions() -> str:

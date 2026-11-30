@@ -752,11 +752,31 @@ def test_the_builder_can_run_the_rule_probes_itself(tmp_path, monkeypatch):
     with pytest.raises(rc.ReplayCompareError, match="no rule probes"):
         service.rule_probes()
     monkeypatch.setattr(rc.story_beats, "load_contract", lambda _run: {"rule_probes": [{"id": "a"}, {"id": "b"}]})
-    monkeypatch.setattr(probes, "run_probes", lambda contract, project, out: [
-        {"id": "a", "requirement_id": "r1", "verdict": "pass", "reason": "ok"},
-        {"id": "b", "requirement_id": "r2", "verdict": "fail", "reason": "health stayed 100"}])
+    verdicts = {"a": {"id": "a", "requirement_id": "r1", "verdict": "pass", "reason": "ok"},
+                "b": {"id": "b", "requirement_id": "r2", "verdict": "fail", "reason": "health stayed 100"}}
+    runs: list[list[str]] = []
+
+    def fake_run(contract, project, out):
+        runs.append([probe["id"] for probe in contract["rule_probes"]])
+        return [verdicts[probe["id"]] for probe in contract["rule_probes"]]
+
+    monkeypatch.setattr(probes, "run_probes", fake_run)
     report = service.rule_probes()
     assert report["counts"]["pass"] == 1 and report["counts"]["fail"] == 1 and report["total"] == 2
     assert [probe["id"] for probe in report["probes"]] == ["b", "a"]  # failed first
     assert report["output"].startswith("verification/rule-probes/") and session.is_dir()
+    assert runs == [["a"], ["b"]] and report["remaining"] == []
+    # Verdicts are kept per build version: the next call runs only what this build has no result for.
+    (candidate / "index.html").write_text("<canvas></canvas>", encoding="utf-8")
+    first = service.rule_probes()
+    assert first["build_version"] and first["this_build"] == {"probes": 2, "run": 2, "passed": 1}
+    runs.clear()
+    again = service.rule_probes()
+    assert runs == [] and again["total"] == 0 and again["this_build"]["passed"] == 1
+    assert service.rule_probes(probe_ids=["b"])["total"] == 1 and runs == [["b"]]
+    with pytest.raises(rc.ReplayCompareError, match="no such rule probe"):
+        service.rule_probes(probe_ids=["z"])
+    (candidate / "index.html").write_text("<canvas id=changed></canvas>", encoding="utf-8")
+    runs.clear()
+    assert service.rule_probes()["this_build"]["run"] == 2 and runs == [["a"], ["b"]]   # a new build runs all again
     assert "rule_probes" in rc._completion_instructions(True) and "rule_probes" not in rc._completion_instructions(False)

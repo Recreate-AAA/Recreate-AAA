@@ -247,6 +247,33 @@ def _requirement_scores(checks: list[dict[str, Any]], catalog: dict[str, Any],
     }
 
 
+def _measured_by_probes(checks: list[dict[str, Any]], contract: dict[str, Any], candidate: Path,
+                        version: str | None, errors: list[str]) -> None:
+    """A requirement with scored rule probes takes its status from them, not from a report: passed when they
+    all passed on ``version``, otherwise at most partial (bench_builder.self_check)."""
+    from bench_builder.self_check import PROBES, probe_gate, scored_probes
+
+    probed = scored_probes(contract)
+    blocked = probe_gate(contract, candidate, version)
+    held = []
+    for row in checks:
+        key = row["requirement_id"]
+        if key not in probed:
+            continue
+        if key not in blocked:
+            if row["status"] != "passed":
+                row.update(status="passed", reason="its rule probes passed on this build", assessment="rechecked",
+                           verified_version=version)
+            if not row.get("evidence"):
+                row["evidence"] = [{"source_path": PROBES, "build_version": version}]
+        elif row["status"] == "passed":
+            row["status"] = "partial"
+            held.append(key)
+    if held:
+        errors.append(f"{', '.join(held[:20])}{' …' if len(held) > 20 else ''}: counted once their rule probes pass on "
+                      "this build (" + "; ".join(f"{key}: {blocked[key]}" for key in held[:3]) + ")")
+
+
 def summarize(snapshot: dict[str, Any], target: int, *, strict: bool = False) -> dict[str, Any]:
     """Progress toward ``target``. ``strict`` (strict completion) gates passes on their prerequisites,
     weights them and leaves contract-audit not-visible rows out; otherwise every pass counts once."""
@@ -674,6 +701,7 @@ class BuilderProgressService:
                         snapshot["attachment_errors"].append(
                             f"{key}: times keeps passed/partial/failed entries for its evidence times "
                             f"({', '.join(map(time_key, cited)) or 'none'}) on a graded check; others ignored")
+        _measured_by_probes(snapshot["checks"], contract, self.candidate, version, snapshot["attachment_errors"])
         snapshot.update(snapshot_id=f"s{len(history)+1:06d}", parent_snapshot_id=base_snapshot_id,
                         build_version=version, created_at=timestamp, summary=str(summary), request_id=request_id,
                         request_hash=request_hash, contract_sha256=contract_hash,
@@ -744,11 +772,15 @@ class BuilderProgressService:
         if not history:
             seed = self._seed(contract)
             seed.update(created_at=None, build_version=version, **scoring)
+            _measured_by_probes(seed["checks"], contract, self.candidate, version, seed.setdefault("attachment_errors", []))
             return {"snapshot_id": "", "current_version": version, "progress": summarize(seed, self.target(), strict=self.strict()),
                     **selection(seed["checks"]), "captures": []}
         latest = deepcopy(history[-1])
         requirements_changed = self._reconcile_requirements(latest, contract, digest, lineage)
         changed = version != latest["build_version"]
+        # Probed requirements take their status from the probes on the build as it stands.
+        latest.setdefault("attachment_errors", [])
+        _measured_by_probes(latest["checks"], contract, self.candidate, version, latest["attachment_errors"])
         latest.update(scoring)
         latest["progress"] = summarize(latest, self.target(), strict=self.strict())
         latest["progress"]["unreportedVersion"] = changed

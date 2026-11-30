@@ -19,7 +19,9 @@ def test_inventory_reuses_only_request_local_source_metadata(tmp_path, monkeypat
     inventory._save(analysis / 'game_design.json', {'evidence': [
         {'id': f'e{i}', 'frame_path': relative, 'video_id': 'v1',
          'timestamp_seconds': 1, 'image_size': [16, 12]} for i in range(40)
-    ]})
+    ], 'input_timeline': {'controls': {'jump': 'Space'}, 'mouse_deg_per_px': 0.1,
+                          'control': [{'start': 0.0, 'end': 1.0, 'camera': 'none'}],
+                          'actions': [{'t': 0.5, 'action': 'jump'}]}})
     monkeypatch.setattr(inventory, '_status', lambda *_: {'ready': True, 'pending': [], 'counts': {}})
     monkeypatch.setattr(inventory, 'validate_requirement_taxonomy', lambda *a, **k: [])
     counts = Counter()

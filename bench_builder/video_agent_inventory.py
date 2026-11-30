@@ -353,6 +353,10 @@ def inventory_status(samples_dir: Path, analysis_dir: Path) -> dict:
             # First, so the lines survive the cut the status tool and the runner's feedback apply.
             status["pending"][:0] = wiki_coverage["pending"]
             status["wiki_coverage"] = {key: value for key, value in wiki_coverage.items() if key != "pending"}
+        # Gameplay footage without a recorded trace owes the inputs read from it: the replay plays them.
+        from bench_builder import inferred_input
+        timeline = inferred_input.pending(analysis_dir.parent, design)
+        status["pending"][len(wiki_coverage["pending"]) if wiki_coverage else 0:0] = timeline
         # Packages created since the asset manifest existed pin its version; older ones stay valid without it.
         if "asset_manifest_version" in manifest and manifest["asset_manifest_version"] != ASSET_MANIFEST_VERSION:
             status["pending"].append(f"input-manifest.json.asset_manifest_version: expected {ASSET_MANIFEST_VERSION}")

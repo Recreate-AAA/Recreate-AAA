@@ -15,6 +15,11 @@ or extra verification harnesses. Version changes preserve previous statuses;
 update affected items yourself when their behavior changes. Do not produce audit
 files merely to report progress.
 
+Requirements with a scored rule probe are measured, not reported: their status comes
+from `rule_probes` on the build as it stands, so do not report them. After any change to
+the game they wait for the probes again. Run `rule_probes` (and `controls_check` from
+load) after your last change, before you declare the goal complete: the Harness checks both.
+
 Checks use requirement_id and status (passed, partial, failed, pending, unavailable).
 Reason and evidence are optional. Keep assessments honest and unknowns explicit.
 Report runtime_checks and instance_checks when useful. Preserve the requested scope.

@@ -49,21 +49,37 @@ def _freeze(task, draft: str) -> str:
 
 
 def _draft(task_id: str) -> str | None:
-    """The development draft the build starts from, when the task has a recording for it to replay: a cinematic
-    source (a trailer, edited footage) gets an empty-input recording, so its builds replay against the footage, as
-    the benchmark's recipe runner does for it. None: the task's own inputs."""
+    """Every build replays inputs against the footage and is checked the same way; only where the inputs come
+    from differs. A cinematic source (a trailer, edited footage) replays an empty trace, gameplay its recorded
+    trace, and gameplay without one the inputs the analysis read from the footage (bench_builder.inferred_input),
+    as the benchmark's recipe runner does for the first two. Returns the development draft to build from."""
     root = footage.task_root() / task_id
     try:
         mode = json.loads((root / "video_agent" / "analysis" / "game_design.json").read_text(encoding="utf-8")).get("source_mode")
     except (OSError, ValueError):
         return None
-    if mode != "cinematic":
-        return None
-    from bench_builder.video_build_task import prepare_cinematic_task
+    from bench_builder.video_build_task import VideoBuildTaskError, prepare_cinematic_task, prepare_gameplay_task
 
-    if not (root / "recordings" / "trailer").is_dir():
-        prepare_cinematic_task(root)
-        footage.log("cinematic source: an empty-input recording and trailer-mode instruction are in the default draft")
+    if mode == "cinematic":
+        if not (root / "recordings" / "trailer").is_dir():
+            prepare_cinematic_task(root)
+            footage.log("cinematic source: an empty-input recording and trailer-mode instruction are in the default draft")
+        return "default"
+    from bench_builder import inferred_input
+
+    folder = inferred_input.recorded_folder(root)
+    if folder is None:
+        try:
+            inferred_input.write_session(root)
+        except ValueError as exc:
+            raise SystemExit(f"{exc}") from exc
+        folder = inferred_input.FOLDER
+        footage.log("gameplay without recorded inputs: the inputs read from the footage are the replayed recording")
+    try:
+        prepare_gameplay_task(root, f"imported-{folder}")
+    except VideoBuildTaskError as exc:
+        raise SystemExit(f"preparing the build: {exc}") from exc
+    footage.log(f"recording imported-{folder}, the contract, the measurements and the instruction are in the default draft")
     return "default"
 
 
@@ -235,8 +251,8 @@ You are the builder. Nothing else runs in the background: the game exists when y
     does not have is not part of this build.
   - **Looking at images.** `view_image` means opening the image file with whatever you look at images with.
   - **Goals, turns and rounds.** There is no goal to create or update and no harness that ends a turn. You are
-    done when `uv run python -m recreate status {name}` says the target ({target}%) and the runtime checks are
-    met; until then, go on. If your session ends first, a later one reads this file and `get_progress` and goes on
+    done when `uv run python -m recreate status {name}` says `complete`: the target ({target}%) and the runtime
+    checks met, and the build's own checks (rule probes and controls, under `checks`) holding; until then, go on. If your session ends first, a later one reads this file and `get_progress` and goes on
     from the workspace as it is.
   - **Network and installs.** The workspace's modules are complete; do not install others into the game.
 - **Helpers.** Use subagents of your own for parts of the work if you have them. Keep one builder's record:
@@ -272,6 +288,20 @@ def build(argv: list[str]) -> int:
     return 0
 
 
+def checks(name: str) -> str | None:
+    """What the build's own checks (rule probes and controls from load, bench_builder.self_check) still find on the
+    build as it stands; None when they hold. A completion claim is not complete while they find something."""
+    from bench_builder.self_check import completion_findings
+
+    run = (load(name).get("build") or {}).get("run")
+    if not run:
+        return None
+    try:
+        return completion_findings(Path(run))
+    except Exception as exc:  # noqa: BLE001 - a broken check is a finding, not a pass
+        return f"The build's own checks could not run: {type(exc).__name__}: {exc}"
+
+
 def progress(name: str) -> dict[str, Any] | None:
     """The build's own record against its target, as the pipeline reads it; None before there is a build."""
     from bench_builder.build_progress import read_build_progress
@@ -300,6 +330,9 @@ def status(argv: list[str]) -> int:
         out["build"] = {key: record.get(key) for key in (
             "passed", "partial", "failed", "pending", "total", "percentage", "weightedPercentage", "targetPercent",
             "targetSatisfied", "runtimeChecks", "runtimeSatisfied", "scoredBy", "warnings") if record.get(key) is not None}
-        out["build"]["complete"] = bool(record.get("targetSatisfied") and record.get("runtimeSatisfied"))
+        findings = checks(name)
+        if findings:
+            out["build"]["checks"] = findings
+        out["build"]["complete"] = bool(record.get("targetSatisfied") and record.get("runtimeSatisfied") and not findings)
     emit(out)
     return 0

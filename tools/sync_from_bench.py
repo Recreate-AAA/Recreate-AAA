@@ -108,7 +108,16 @@ TEST_SUPPORT = ("tests/conftest.py", "tests/fixtures/")
 EXCLUDE = ("tests/test_container_recipes.py", "tests/test_runtime_bootstrap.py", "tests/test_taxonomy_judge_wiring.py", "tests/fixtures/taxonomy_judge_wiring.py")
 # RecreateAAA's own files: never written or removed here, whatever an earlier manifest listed.
 OWNED = ("README.md", "README_zh.md", "pyproject.toml", "uv.lock", "setup.sh", "setup.ps1", ".gitignore", ".gitattributes",
-         "tools/", "vendor/", "recreate/", "skills/recording-to-game/")
+         "tools/", "vendor/", "recreate/", "skills/recording-to-game/",
+         "bench_builder/self_check.py", "tests/test_self_check.py",
+         "bench_builder/inferred_input.py", "tests/test_inferred_input.py", "tests/video_tasks.py")
+# Synced files that carry RecreateAAA's own changes (the Wiki checklist, inputs read from footage without a
+# recorded trace, and the build's own checks: see bench_builder/self_check.py and inferred_input.py): never copied
+# over. When upstream changes one, the sync names it and the change is merged by hand.
+LOCAL = ("bench_builder/wiki_systems.py", "bench_builder/builder_progress.py", "bench_builder/replay_compare_tools.py",
+         "bench_builder/video_build_task.py", "bench_builder/video_agent_inventory.py",
+         "tests/test_wiki_systems.py", "tests/test_replay_compare_tools.py",
+         "tests/test_video_agent_inventory.py", "tests/test_wiki_evidence.py", "tests/test_source_evidence_io.py")
 # Kept code names other files of the repository in string literals (a worker started by its path, a page, a table):
 # those under these folders come along.
 REFERENCED_UNDER = ("bench_builder/", "scripts/")
@@ -397,8 +406,16 @@ def main(argv=None) -> int:
         files = {f for f in files if not f.startswith(OWNED)}
 
         manifest_path = HERE / "upstream.json"
-        before = set(json.loads(manifest_path.read_text(encoding="utf-8"))["files"]) if manifest_path.is_file() else set()
+        old = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+        before = set(old.get("files") or ())
         after = files | set(lifted_files)
+        # Files with RecreateAAA's own changes stay as they are; upstream's newer version is merged by hand.
+        local = sorted(f for f in LOCAL if f in files)
+        upstream_was = {**(old.get("files") or {}), **(old.get("local") or {})}
+        for f in local:
+            if sha(root / f) != upstream_was.get(f):
+                print(f"  upstream changed {f}, which carries RecreateAAA's own changes: merge it by hand")
+        files -= set(LOCAL)
         added = sorted(after - before)
         removed = sorted(f for f in before - after if not f.startswith(SKILLS) and not f.startswith(OWNED))
         lifted_counts = ", ".join("%s: %d" % (m.rsplit(".", 1)[-1], len(n)) for m, n in sorted(wanted.items()))
@@ -431,6 +448,7 @@ def main(argv=None) -> int:
             "lifted": {m: sorted(n) for m, n in sorted(wanted.items())},
             "third_party_imports": sorted(external),
             "files": {f: sha(HERE / f) for f in sorted(after)},
+            "local": {f: sha(root / f) for f in local},   # upstream's version of each, as of this sync
         }
         manifest_path.write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8", newline="\n")
     return 0

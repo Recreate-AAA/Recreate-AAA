@@ -26,7 +26,11 @@ def package(tmp_path):
               "observable_requirements": [{"id": "heal", "evidence_status": "documented", "evidence_refs": [],
                   "acceptance": "Drinking a potion at low health restores 50 HP", "evaluation_unit": "event",
                   "source_refs": [{"source_id": "wiki-potion", "quote": "a healing potion restores 50 HP.",
-                                   "claim": "Potion restores 50 HP in version 1.0"}]}]}
+                                   "claim": "Potion restores 50 HP in version 1.0"}]}],
+              # Gameplay footage without a recorded trace: the inputs read from it (bench_builder.inferred_input).
+              "input_timeline": {"controls": {"drink": "KeyR"}, "mouse_deg_per_px": 0.1,
+                                 "control": [{"start": 0.0, "end": 1.0, "camera": "none"}],
+                                 "actions": [{"t": 0.5, "action": "drink"}]}}
     save_json(root / "analysis/game_design.json", design)
     return root, design, article
 
