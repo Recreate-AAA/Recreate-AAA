@@ -6,7 +6,7 @@ beside the footage, and a script that serves it.
 Measured here on the build's files: the page exists, holds no footage, runs offline, loads without uncaught errors,
 and (first and third person) answers keys and mouse. Where the task has a recording to replay (a cinematic source's
 empty-input recording, or a recording with inputs), the judge's replay is scored against it too. The builder's own
-report of its requirements and the pipeline's verdict on the build are read from the run. The verdict is PASS only
+record of its requirements is read from the run, counted as the pipeline counts it. The verdict is PASS only
 when every check that applies passes. Exit status 0 on PASS, 2 otherwise.
 """
 
@@ -139,15 +139,14 @@ def main(argv: list[str]) -> int:
             if source.is_file():
                 shutil.copy2(source, delivery / "pictures" / source.name)
 
-    from bench_builder.benchmark_pipeline import poll_benchmark_pipeline
-    from recreate.pipeline import _summary
+    from recreate.building import progress as build_progress
 
-    job = _summary(poll_benchmark_pipeline(data["build"]["job_id"], verify_artifacts=False))
-    progress = job.get("requirement_progress") or {}
-    reached = job.get("status") == "completed"
-    checks.append({"check": "the build reached its target", "value": f"{job.get('status')}; self-reported {progress.get('passed')}/{progress.get('total')} "
-                   f"({progress.get('percentage')}%, weighted {progress.get('weightedPercentage')}%), target {job.get('completion_threshold_percent')}%",
-                   "pass": reached, "why": "the pipeline ends a build when its goal is met"})
+    progress = build_progress(name) or {}
+    reached = bool(progress.get("targetSatisfied") and progress.get("runtimeSatisfied"))
+    runtime = ", ".join(f"{c.get('id')} {c.get('status')}" for c in progress.get("runtimeChecks") or [])
+    checks.append({"check": "the build reached its target", "value": f"the builder's record: {progress.get('passed')}/{progress.get('total')} "
+                   f"({progress.get('percentage')}%), target {progress.get('targetPercent')}%; runtime checks: {runtime or 'none'}",
+                   "pass": reached, "why": "the requirements the builder checked and its runtime checks, as the pipeline counts them"})
 
     frames = sorted((Path(run) / "public-inputs").rglob("frame-*.png"))[:: max(1, len(sorted((Path(run) / 'public-inputs').rglob('frame-*.png'))) // 3 or 1)][:3]
     for frame in frames:

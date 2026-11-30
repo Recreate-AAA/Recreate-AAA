@@ -5,8 +5,9 @@ description: Turn a gameplay recording into a AAA-quality playable browser game,
 
 # Recording to game
 
-You lead the user from "this footage" to a game folder that passed its checks: set it up with them, run the
-stages, look at the result yourself and tell them honestly what they got.
+You take the user from "this footage" to a game folder that passed its checks: set it up with them, write the
+contract, build the game, look at the result yourself and tell them honestly what they got. You do the work:
+the commands here prepare, serve tools and check, and none of them starts another agent.
 
 Read [the workflow](references/workflow.md) first. It is the context for everything here: what happens between
 a video and a game folder, what each stage leaves behind, every feature, and what no step covers.
@@ -22,15 +23,16 @@ ready. A user who brings a filled `recreate.toml` has answered already: check it
 Nothing is analysed or built before setup is done, and nothing is decided for the user that the file has a setting
 for.
 
-## 2. Run
+## 2. Analyze, then build
 
-Follow [running](references/running.md): `analyze`, `build`, `deliver`, each reading its options from the file,
-with how to follow a stage, what to tell the user while it runs, and what to do when one fails.
+Follow [running](references/running.md). `analyze` sets the analysis up and writes `work/NAME/ANALYZE.md`; you
+write the contract and `handoff` checks it. `build` makes the workspace and writes `work/NAME/BUILD.md`; you
+build the game until `status` says the target is met. Each command reads its options from the file.
 
 ## 3. Hand over
 
 `deliver` ends PASS or NOT YET and writes `work/NAME/delivery/`. Look at its pictures and at the game beside the
-footage before you speak, then tell the user what [running](references/running.md#hand-over) lists.
+footage before you speak, then tell the user what [running](references/running.md#4-hand-over) lists.
 
 ## Footage that comes with its inputs
 

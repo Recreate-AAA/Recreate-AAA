@@ -9,13 +9,12 @@ COMMANDS = {
     "doctor": ("recreate.doctor", "main"),
     "init": ("recreate.config", "init"),
     "check": ("recreate.config", "check"),
-    "prepare": ("recreate.config", "prepare"),          # these four take their options from work/NAME/recreate.toml
-    "look": ("recreate.look", "main"),
-    "analyze": ("recreate.config", "analyze"),
+    "prepare": ("recreate.config", "prepare"),          # prepare, analyze and build take their options from
+    "analyze": ("recreate.config", "analyze"),          # work/NAME/recreate.toml
+    "handoff": ("recreate.analysis", "handoff"),
     "build": ("recreate.config", "build"),
-    "continue": ("recreate.config", "continue_build"),
-    "cancel": ("recreate.pipeline", "cancel"),
-    "status": ("recreate.pipeline", "status"),
+    "tool": ("recreate.tools", "main"),
+    "status": ("recreate.building", "status"),
     "deliver": ("recreate.deliver", "main"),
 }
 

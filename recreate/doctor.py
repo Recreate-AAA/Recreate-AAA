@@ -1,4 +1,8 @@
-"""What this machine can do: which routes of the skill are open, and what each closed one is missing."""
+"""What this machine can do: which routes of the skill are open, and what each closed one is missing.
+
+The work is done by the agent that runs the skill, so nothing here asks which agent that is or whether it is
+signed in anywhere.
+"""
 
 from __future__ import annotations
 
@@ -18,34 +22,13 @@ def _run(argv: list[str], timeout: int = 30) -> subprocess.CompletedProcess | No
         return None
 
 
-def _claude() -> dict:
-    if not shutil.which("claude"):
-        return {"ok": False, "why": "claude is not on PATH"}
-    done = _run(["claude", "auth", "status"])
-    try:
-        signed_in = bool(json.loads(done.stdout).get("loggedIn")) if done else False
-    except ValueError:
-        signed_in = False
-    signed_in = signed_in or bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"))
-    return {"ok": signed_in, "why": "" if signed_in else "not signed in: run `claude auth login` in a terminal"}
-
-
-def _codex() -> dict:
-    if not shutil.which("codex"):
-        return {"ok": False, "why": "codex is not on PATH"}
-    done = _run(["codex", "login", "status"])
-    text = ((done.stdout or "") + (done.stderr or "")) if done else ""
-    signed_in = bool(done and done.returncode == 0 and "logged in" in text.casefold() and "not logged" not in text.casefold())
-    return {"ok": signed_in, "why": "" if signed_in else "not signed in: run `codex login` in a terminal"}
-
-
 def check(gpu: bool = True) -> dict:
     checks: dict[str, dict] = {}
     for tool in ("ffmpeg", "ffprobe"):
         checks[tool] = {"ok": bool(shutil.which(tool)), "why": "" if shutil.which(tool) else f"{tool} is not on PATH (install FFmpeg)"}
-    for tool in ("node", "npx"):
+    for tool in ("node", "npm"):
         checks[tool] = {"ok": bool(shutil.which(tool)), "why": "" if shutil.which(tool) else
-                        f"{tool} is not on PATH: Agent Build runs its agents through acpx (npx acpx) and gives builders a Node toolchain"}
+                        f"{tool} is not on PATH: a build's workspace gets a Node toolchain (install Node.js)"}
     three = sorted(ROOT.glob("runs/agent-toolchain/*/node_modules/three/build/three.module.js"))
     checks["three.js"] = {"ok": bool(three), "why": "" if three else "run setup.sh / setup.ps1"}
     try:
@@ -76,21 +59,12 @@ def check(gpu: bool = True) -> dict:
 
     tripo = tripo_tools.tripo_configured()
     checks["Tripo key"] = {"ok": tripo, "why": "" if tripo else "no Tripo key: figures stay flat pictures (TRIPO_API_KEY or ~/.config/gamedevbench/tripo.env)"}
-    from recreate.pipeline import codex_home
-
-    home = codex_home()
-    os.environ["CODEX_HOME"] = str(home)              # the agents' own home: this repository's skills only
-    checks["builder: claude"] = _claude()
-    checks["builder: codex"] = _codex()
-    checks["Codex home of its own"] = {"ok": (home / "auth.json").is_file(), "path": str(home),
-                                       "why": "" if (home / "auth.json").is_file() else "no Codex sign-in to copy: run `codex login` first"}
-
     ok = lambda name: checks.get(name, {}).get("ok", False)
     base = all(ok(n) for n in ("ffmpeg", "ffprobe", "three.js", "browser"))
     routes = {
         "prepare and look at a video": base,
-        "analyze (the Video Agent runs on Codex)": base and ok("builder: codex") and ok("Codex home of its own"),
-        "build": base and ok("node") and ok("npx") and (ok("builder: claude") or ok("builder: codex")),
+        "analyze": base,
+        "build": base and ok("node") and ok("npm"),
         "reconstruct the place (recording with inputs, 3D camera)": base and ok("CV runtime") and ok("splat trainer")
         and ok("graphics card for replays"),
         "measured camera for a video without inputs": ok("CV runtime") and ok("geometry model (videos without inputs)"),

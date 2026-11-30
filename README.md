@@ -23,8 +23,9 @@
   <sub>The promo film (41 s, with sound). Click to play.</sub>
 </p>
 
-Give the agent a link or a video file and say which part. A Video Agent studies the footage and writes down what
-the game is: its rules, objects, places and measurements. Agent Build then builds the game from that, turn after
+Give your agent a link or a video file and say which part. It first does the Video Agent's part: studies the
+footage and writes down what the game is, its rules, objects, places and measurements. Then it does Agent Build:
+builds the game from that, turn after
 turn, until the builder's checked requirements reach the target, replaying its game against the footage as it
 goes. A physically based render kit is on by default; Wiki research, Tripo 3D models and Gaussian-splat
 reconstruction of the place are options.
@@ -44,11 +45,11 @@ Only use footage you own or are licensed to copy: the game is built from it.
   driven by that same input and set beside the original moment by moment, aligned the way evaluation aligns them.
 - **AAA-looking scenes.** A physically based render kit with colour grading by default; as options, Tripo 3D models and a
   Gaussian-splat reconstruction of the place from the footage itself.
-- **Your own coding agent drives it.** Open the folder in Claude Code or Codex and ask; setup installs the skills
-  for both. The pipeline's own agents run on the Codex CLI, in a Codex home of their own, so your other skills and
-  settings do not reach them.
-- **Every step is a command.** The skill runs the same commands you can run yourself: prepare, analyze, build,
-  status, continue, deliver.
+- **Your own coding agent does it.** Open the folder with the agent you use and ask. The analysis and the build
+  are done by that agent, with the pipeline's instructions and tools; nothing starts another agent, and no
+  particular agent or sign-in is needed.
+- **Every command is yours too.** The skill runs the same commands you can run yourself: init, check, prepare,
+  analyze, tool, handoff, build, status, deliver.
 
 ## How it works
 
@@ -72,8 +73,8 @@ Zombies. Elden Ring, NieR:Automata and Black Myth: Wukong can be played in the b
 
 ## Set up
 
-Python 3.11+, [uv](https://docs.astral.sh/uv/), Node.js (with `npx`), ffmpeg on `PATH`, a signed-in Codex CLI
-(`codex login`; it runs the Video Agent and, by default, the builder) and a graphics card for replays.
+Python 3.11+, [uv](https://docs.astral.sh/uv/), Node.js (with `npm`), ffmpeg on `PATH`, a graphics card for
+replays, and the coding agent you already use.
 
 ```sh
 ./setup.sh            # macOS / Linux; add --cv for the CV runtime (detection, depth, reconstruction)
@@ -84,30 +85,30 @@ Python 3.11+, [uv](https://docs.astral.sh/uv/), Node.js (with `npx`), ffmpeg on 
 ```
 
 Setup installs the Python environment and the replay browser, lays out three.js where the scripts look for it,
-and copies the skills into `.claude/skills/` and `.agents/skills/`. The pipeline's agents run with their own Codex
-home (`runs/codex-home`, a copy of your sign-in and nothing else), so your other skills and settings do not reach
-them.
+and copies the skills into `.claude/skills/` and `.agents/skills/`, where the agents that read those folders find
+them; another agent reads `skills/recording-to-game/SKILL.md` directly.
 
 ## Use
 
 Open this folder with your coding agent and say what you want, for example "recreate this gameplay video as a
 game: <link>". The `recording-to-game` skill takes it from there. Its setup asks which part, whether you have the
 original inputs, what you want from it and which options, and writes every answer into one file,
-`work/NAME/recreate.toml`. Then it runs the stages from that file and hands over `work/NAME/delivery/` with the
-game, a report of its checks and pictures of the game beside the footage.
+`work/NAME/recreate.toml`. Then your agent writes the contract, builds the game and hands over
+`work/NAME/delivery/` with the game, a report of its checks and pictures of the game beside the footage.
 
-The file is yours too: fill it in yourself and the questions are answered, and the same file runs the same
-recreation again. So are the commands:
+The file is yours too: fill it in yourself and the questions are answered, and the same file sets the same
+recreation up again. The commands prepare, serve the pipeline's tools and check; none of them starts an agent:
 
 ```sh
 uv run python -m recreate doctor            # what this machine can do
 uv run python -m recreate init demo         # work/demo/recreate.toml: the footage and every option, with defaults
 uv run python -m recreate check demo        # what the file and this machine still lack
 uv run python -m recreate prepare demo      # fetch the part, sample the reference frames
-uv run python -m recreate analyze demo      # the Video Agent's contract
-uv run python -m recreate build demo        # Agent Build
-uv run python -m recreate status demo       # where it is
-uv run python -m recreate continue demo     # another round, when it stopped short
+uv run python -m recreate analyze demo      # set the analysis up: work/demo/ANALYZE.md says how to write the contract
+uv run python -m recreate tool demo         # the pipeline's tools as commands: footage, progress, replays, Tripo
+uv run python -m recreate handoff demo      # the contract's completion check
+uv run python -m recreate build demo        # set the build up: work/demo/BUILD.md says how to build the game
+uv run python -m recreate status demo       # what the contract still owes, or how far the build has come
 uv run python -m recreate deliver demo      # checks, then work/demo/delivery/
 ```
 
@@ -125,18 +126,18 @@ game_name = "..."
 tripo = true           # 3D models for characters, weapons, vehicles and props
 ```
 
-With no options this is the benchmark pipeline's default run, plus what costs nothing and only helps. All of
-this is on without asking:
+With no options this is the benchmark pipeline's default: its contract, its build instructions, its tools and
+its checks, with your agent where the benchmark starts one of its own, plus what costs nothing and only helps.
+All of this is on without asking:
 
 | Feature | What it does |
 |---|---|
-| Video Agent | Codex with its goals feature studies the footage for up to an hour (`analyze --minutes`) and writes the contract: GAMEPLAY.md and the other notes, and game_design.json |
-| Agent Build | the builder (Codex through acpx) builds in goal mode until its checked requirements reach the target, 100%; a turn ends after 30 minutes without activity (`--agent`, `--model`, `--target`, `--idle-minutes`) |
+| The Video Agent's part | your agent studies the footage with the pipeline's footage tools and writes the contract: GAMEPLAY.md and the other notes, and game_design.json; the pipeline's own check says when it is complete |
+| Agent Build | your agent builds in the workspace the pipeline prepares, with its build instructions and tools, until the requirements it has checked reach the target, 100% (`target` in the file) |
 | Replays against the footage (`replay_tools`) | the builder replays its game with the footage's inputs and sets it beside the footage, where there is a recording to replay; a cinematic source (a trailer, edited footage) gets an empty-input recording so it is replayed too |
 | Aligned replays (`align_videos`) | those replays start and run as evaluation's do |
 | The graphics card (`search_gpu`) | replays are drawn on the graphics card when there is one |
 | Render kit (`render_kit`) | physically based rendering, a PBR material library and look fitting for the builder (`build --no-render-kit` leaves it out) |
-| Agents kept apart | the pipeline's agents run in a Codex home of their own (`runs/codex-home`, a copy of your sign-in): your other skills, Codex's bundled skills and your plugins do not reach them |
 
 | Skill | What it covers |
 |---|---|
@@ -147,7 +148,8 @@ this is on without asking:
 ## Where the code comes from
 
 The pipeline is developed in gamedev-bench-builder, the benchmark's repository. `tools/sync_from_bench.py` takes
-its build pipeline from a commit there (video projects, the Video Agent, Agent Build, the harness, the
+its build pipeline from a commit there (video projects, the Video Agent, Agent Build, the harness the benchmark
+starts its agents with, the
 reconstruction, every workflow feature) and leaves out the rest of the benchmark: the web interface, evaluation
 and experiment management. Where the pipeline names something of evaluation, a stand-in of the same name is written
 that refuses to run. `upstream.json` records the commit and every file. Change those files upstream and sync again;

@@ -37,7 +37,7 @@ build's place again, and `scripts.direct_build --place PLACE` starts from one al
 In `work/NAME/recreate.toml`, set `footage.inputs` to the recording folder and `options.reconstruct` to `"first"`
 or `"third"` (the view to reconstruct with), then run with the graphics card's settings in the environment:
 
-    GBB_SPLAT_ENV=runs/gpu.env uv run python -m recreate run NAME
+    GBB_SPLAT_ENV=runs/gpu.env uv run python -m recreate build NAME
 
 `prepare` copies the recording into the task (`recordings/recorded`). The build has to select it as the recording
 it replays and freeze it into its public inputs; a build that does not (see `<run>/public-inputs/recordings/`)
@@ -82,8 +82,8 @@ uv run python -m scripts.direct_build SESSION --out OUT --about "..." --place PL
 ## A game that exists
 
 For a build made before from this recording (a candidate with its own scenery, rules and interface). The game is
-kept; the place comes in beside it and takes over what it does better. `recreate continue` does not add the
-reconstruction to a build, so this is done by hand:
+kept; the place comes in beside it and takes over what it does better. `recreate build` starts a build from the
+starter page, so for a game that exists this is done by hand:
 
 1. Make the place (`scripts.splat_build SESSION --out PLACE`) and copy it into the game as `place/`, without
    `PLACE/.splat` and without `recording.mp4`. None of the game's files is touched; `place/index.html` is the place

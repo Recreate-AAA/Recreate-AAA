@@ -23,7 +23,6 @@ brief = "the boss fight"
 wiki = true
 game_name = "Some Game"
 tripo = true
-review = true
 audit = true
 render_kit = false
 target = 90
@@ -53,6 +52,8 @@ def test_the_template_holds_every_setting_at_its_default():
 def test_the_file_never_names_who_builds():
     settings = {key for section in config.DEFAULTS.values() for key in section}
     assert not settings & {"agent", "model", "harness", "minutes", "idle_minutes", "network"}
+    for command in ("analyze", "build"):
+        assert not {"--agent", "--model"} & set(config._flags(command, "demo", config.DEFAULTS))
 
 
 def test_an_empty_file_says_what_is_needed():
@@ -83,8 +84,7 @@ def test_settings_become_each_commands_options():
         "https://example.com/watch?v=1", "--name", "demo", "--start", "70", "--end", "183.5", "--brief", "the boss fight"]
     assert config.expand("analyze", ["demo"]) == ["demo", "--wiki", "--game-name", "Some Game", "--tripo", "--audit"]
     assert config.expand("build", ["demo", "--target", "80"]) == [
-        "demo", "--tripo", "--review", "--no-render-kit", "--target", "90", "--target", "80"]   # typed last, so it wins
-    assert config.expand("continue", ["demo"]) == ["demo", "--target", "90"]
+        "demo", "--tripo", "--no-render-kit", "--target", "90", "--target", "80"]              # typed last, so it wins
 
 
 def test_without_a_file_a_command_is_left_as_typed():

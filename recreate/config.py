@@ -4,8 +4,8 @@
     python -m recreate check NAME       what the file still lacks, and what this machine lacks for it
 
 The skill's setup fills the file in with the user; a file the user brings instead answers the same questions.
-``prepare``, ``analyze``, ``build`` and ``continue`` read it when it is there: its settings become the command's
-options, and an option typed on the command line wins. The file says what to build, never which agent builds it.
+``prepare``, ``analyze`` and ``build`` read it when it is there: its settings become the command's options, and
+an option typed on the command line wins. The file says what to build, never which agent builds it.
 """
 
 from __future__ import annotations
@@ -37,15 +37,14 @@ wiki = false         # Wiki research: the game's documented rules, numbers and m
 game_name = ""       # the game's name, for Wiki research
 tripo = false        # Tripo models for characters, weapons, vehicles and props (Tripo credits; needs a Tripo key)
 reconstruct = ""     # "first" or "third": the place as Gaussian splats, seen in first or third person (needs inputs)
-review = false       # strict completion: fresh reviewers judge each requirement (their tokens, every round)
-audit = false        # contract audit: reviewers mark what the footage cannot show, before the build (their tokens)
+audit = false        # contract audit: the camera the recorded inputs can reach is measured before the build
 render_kit = true    # physically based rendering, the material library and look fitting
 target = 100         # percent of the requirements that must pass for the build to count as complete
 '''
 
 DEFAULTS: dict[str, dict[str, Any]] = {
     "footage": {"source": "", "start": 0, "end": 0, "inputs": "", "brief": ""},
-    "options": {"wiki": False, "game_name": "", "tripo": False, "reconstruct": "", "review": False, "audit": False,
+    "options": {"wiki": False, "game_name": "", "tripo": False, "reconstruct": "", "audit": False,
                 "render_kit": True, "target": 100},
 }
 # What an option needs of the machine, by the name `recreate.doctor` checks it under.
@@ -168,9 +167,8 @@ def _flags(command: str, name: str, settings: dict[str, dict[str, Any]]) -> list
                 *switch("--tripo", options["tripo"]), *switch("--audit", options["audit"])]
     if command == "build":
         return [*switch("--tripo", options["tripo"]), *value("--reconstruct", options["reconstruct"]),
-                *switch("--review", options["review"]), *switch("--no-render-kit", not options["render_kit"]),
-                "--target", str(options["target"])]
-    return ["--target", str(options["target"])]                                                       # continue
+                *switch("--no-render-kit", not options["render_kit"]), "--target", str(options["target"])]
+    raise ValueError(command)
 
 
 def expand(command: str, argv: list[str]) -> list[str]:
@@ -257,18 +255,12 @@ def prepare(argv: list[str]) -> int:
 
 
 def analyze(argv: list[str]) -> int:
-    from recreate import pipeline
+    from recreate import analysis
 
-    return pipeline.analyze(expand("analyze", argv))
+    return analysis.analyze(expand("analyze", argv))
 
 
 def build(argv: list[str]) -> int:
-    from recreate import pipeline
+    from recreate import building
 
-    return pipeline.build(expand("build", argv))
-
-
-def continue_build(argv: list[str]) -> int:
-    from recreate import pipeline
-
-    return pipeline.continue_build(expand("continue", argv))
+    return building.build(expand("build", argv))
