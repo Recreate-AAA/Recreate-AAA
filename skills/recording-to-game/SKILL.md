@@ -27,7 +27,7 @@ for.
 
 Follow [running](references/running.md). `analyze` sets the analysis up and writes `work/NAME/ANALYZE.md`; you
 write the contract and `handoff` checks it. `build` makes the workspace and writes `work/NAME/BUILD.md`; you
-build the game until `status` says the target is met. Each command reads its options from the file.
+build the game until `status` says `complete`. Each command reads its options from the file.
 
 ## 3. Hand over
 

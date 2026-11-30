@@ -38,13 +38,14 @@ game_name = ""       # the game's name, for Wiki research
 tripo = false        # Tripo models for characters, weapons, vehicles and props (Tripo credits; needs a Tripo key)
 reconstruct = ""     # "first" or "third": the place as Gaussian splats, seen in first or third person (needs inputs)
 audit = false        # contract audit: the camera the recorded inputs can reach is measured before the build
+review = false       # strict completion: fresh reviewers (your subagents) decide completion on replays, not your own record
 render_kit = true    # physically based rendering, the material library and look fitting
 target = 100         # percent of the requirements that must pass for the build to count as complete
 '''
 
 DEFAULTS: dict[str, dict[str, Any]] = {
     "footage": {"source": "", "start": 0, "end": 0, "inputs": "", "brief": ""},
-    "options": {"wiki": False, "game_name": "", "tripo": False, "reconstruct": "", "audit": False,
+    "options": {"wiki": False, "game_name": "", "tripo": False, "reconstruct": "", "audit": False, "review": False,
                 "render_kit": True, "target": 100},
 }
 # What an option needs of the machine, by the name `recreate.doctor` checks it under.
@@ -167,7 +168,8 @@ def _flags(command: str, name: str, settings: dict[str, dict[str, Any]]) -> list
                 *switch("--tripo", options["tripo"]), *switch("--audit", options["audit"])]
     if command == "build":
         return [*switch("--tripo", options["tripo"]), *value("--reconstruct", options["reconstruct"]),
-                *switch("--no-render-kit", not options["render_kit"]), "--target", str(options["target"])]
+                *switch("--review", options["review"]), *switch("--no-render-kit", not options["render_kit"]),
+                "--target", str(options["target"])]
     raise ValueError(command)
 
 

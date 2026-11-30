@@ -15,6 +15,7 @@ COMMANDS = {
     "build": ("recreate.config", "build"),
     "tool": ("recreate.tools", "main"),
     "status": ("recreate.building", "status"),
+    "review": ("recreate.review", "main"),            # strict completion: your subagents are the reviewers
     "deliver": ("recreate.deliver", "main"),
     "wait": ("recreate.inbox", "wait"),               # what the page asks the agent to do (recreate/inbox.py)
     "inbox": ("recreate.inbox", "inbox"),

@@ -1,6 +1,6 @@
 """Agent Build, done by the agent that runs these commands: no agent is started here.
 
-    python -m recreate build NAME [--tripo] [--reconstruct first|third] [--no-render-kit] [--target PERCENT]
+    python -m recreate build NAME [--tripo] [--reconstruct first|third] [--review] [--no-render-kit] [--target PERCENT]
     python -m recreate status NAME
 
 ``build`` makes the run the way the pipeline's Agent Build does before it would hand it to an agent: the
@@ -8,7 +8,9 @@ workspace with the contract, the footage's frames and the toolchain, the Tripo m
 chosen, the render kit, the pipeline's own build instructions and its tool servers. It uses the pipeline's own
 functions for each of those steps (``bench_builder/program_bench.py``'s ``run_agent_build`` calls the same ones, in
 this order) and none of the harness. Then it writes ``work/NAME/BUILD.md``. Whoever reads that file builds the game,
-with the tools as commands (``python -m recreate tool``). ``status`` says how far the build's own record has come.
+with the tools as commands (``python -m recreate tool``). ``status`` says how far the build's own record has come;
+with strict completion (``--review``), whether the newest independent review (``python -m recreate review``)
+confirmed the build as it stands.
 """
 
 from __future__ import annotations
@@ -82,7 +84,7 @@ def _draft(task_id: str) -> str | None:
 
 
 def prepare(name: str, features: list[str], *, view: str = "", target: int = 100) -> dict[str, Any]:
-    """Make the run. Returns ``{"run", "candidate", "prompt", "tools", "gl_backend"}``."""
+    """Make the run. Returns ``{"run", "candidate", "prompt", "tools", "gl_backend", "reviewed"}``."""
     from bench_builder import program_bench as pb
     from bench_builder.builder_progress_tools import prepare_builder_progress_prompt
     from bench_builder.development_inputs import prepare_progress_contract, verify
@@ -129,11 +131,24 @@ def prepare(name: str, features: list[str], *, view: str = "", target: int = 100
         if task.development_inputs is not None:
             prepare_progress_contract(run)
         workspace = pb._prepare_shell_workspace(task, candidate=candidate, public_inputs=public_inputs, root=pb.RUN_ROOT)
+        # strict completion: fresh reviewers decide completion (recreate/review.py), where there is a recording to replay
+        reviewed = False
+        if option_on(options, "independent_review"):
+            from bench_builder.independent_review import independent_review_enabled
+
+            reviewed = independent_review_enabled(options, task.engine, run)
+            if not reviewed:
+                options.pop("independent_review")
+                footage.log("strict completion is off for this build: there is no recording to replay")
         # the instructions, and a tool server for each tool the build gets
         prompt = pb.agent_harness_prompt_text(task, mode="lite", build_round=1, goal_mode=True, autoplay_demo=False,
                                               shell_workspace=workspace, browser_broker_available=False,
                                               completion_threshold_percent=target, progress_tools_available=True,
-                                              independent_review=False)
+                                              independent_review=reviewed)
+        if reviewed:
+            from bench_builder.independent_review import prepare_independent_review
+
+            prompt = prepare_independent_review(prompt, run_dir=run, target_percent=target)
         prompt, servers = prepare_builder_progress_prompt(prompt, run_dir=run, candidate=candidate, public=workspace.public,
                                                           plugin_id=RUN_LABEL, resume=False)
         servers, pregenerate = list(servers), None
@@ -180,7 +195,7 @@ def prepare(name: str, features: list[str], *, view: str = "", target: int = 100
     (run / "agent" / SERVERS_FILE).write_text(json.dumps({"mcpServers": servers}, indent=2) + "\n", encoding="utf-8")
     pb._write_json(run / "workspace-state.json", {"status": "open", "opened_at": _now()})
     return {"run": run, "candidate": candidate, "prompt": prompt_path, "tools": [s["name"] for s in servers],
-            "gl_backend": (gpu or {}).get("backend")}
+            "gl_backend": (gpu or {}).get("backend"), "reviewed": reviewed}
 
 
 def _spatial(prompt: str, run: Path, candidate: Path) -> str:
@@ -234,6 +249,22 @@ def instructions(name: str, prepared: dict[str, Any], target: int) -> str:
     """BUILD.md: how to read the pipeline's build instructions when you are the builder, then those instructions."""
     tool = f"uv run python -m recreate tool {name}"
     body = MCP_TOOL.sub(lambda match: match.group(1), Path(prepared["prompt"]).read_text(encoding="utf-8"))
+    review = f"uv run python -m recreate review {name}"
+    if prepared.get("reviewed"):
+        done = (f"the newest independent review confirmed the build as it stands, and its runtime checks and own checks "
+                f"(rule probes and controls, under `checks`) hold")
+        reviewed = f"""
+  - **The independent review.** Where they say the Harness replays your build and has fresh reviewers judge it,
+    you start that review: `{review}`, in the background, once your own record reaches the target. It prints a
+    line starting with `REVIEWER` for each reviewer's brief: give the brief file to a fresh subagent of yours,
+    the file alone (one that has not seen your notes, reading only), save its whole reply where the line says,
+    then create the `.done` file it names. The findings come back in `verification/latest-review.md`: fix them,
+    then review again. Nothing interrupts you when the scene stops improving: `{review} --scene-only` asks the
+    scene critic alone whenever you want its report."""
+    else:
+        done = (f"the target ({target}%) and the runtime checks met, and the build's own checks (rule probes and "
+                f"controls, under `checks`) holding")
+        reviewed = ""
     return f"""# Build {name}
 
 You are the builder. Nothing else runs in the background: the game exists when you have built it.
@@ -242,16 +273,15 @@ You are the builder. Nothing else runs in the background: the game exists when y
   the contract, the footage's frames (`reference_screenshots/`), the toolchain (`.runtime/toolchain/`: Node, the
   modules in `node_modules/`, and the Chromium for your own screenshots under `.runtime/toolchain/browsers`).
 - **Instructions**: the pipeline's own, below this line of rules. They were written for a builder that a harness
-  starts, so read four things your way:
+  starts, so read these things your way:
   - **Tools.** A tool they name (`update_progress`, `get_progress`, `sample_frames`, `replay_compare`, ...) is a
     command, run from the repository root: `{tool} TOOL '{{"json": "arguments"}}'`. `{tool}` alone lists the
     tools this build has with their arguments (its tool servers: {', '.join(prepared['tools'])}). A tool the list
     does not have is not part of this build.
   - **Looking at images.** `view_image` means opening the image file with whatever you look at images with.
   - **Goals, turns and rounds.** There is no goal to create or update and no harness that ends a turn. You are
-    done when `uv run python -m recreate status {name}` says `complete`: the target ({target}%) and the runtime
-    checks met, and the build's own checks (rule probes and controls, under `checks`) holding; until then, go on. If your session ends first, a later one reads this file and `get_progress` and goes on
-    from the workspace as it is.
+    done when `uv run python -m recreate status {name}` says `complete`: {done}; until then, go on. If your
+    session ends first, a later one reads this file and `get_progress` and goes on from the workspace as it is.{reviewed}
   - **Network and installs.** The workspace's modules are complete; do not install others into the game.
 - **Helpers.** Use subagents of your own for parts of the work if you have them. Keep one builder's record:
   `update_progress` is the only writer of `builder_checks.json`.
@@ -268,20 +298,22 @@ def build(argv: list[str]) -> int:
     parser.add_argument("name")
     parser.add_argument("--tripo", action="store_true", help="Tripo models: pre-generated from the asset list, and the Tripo tools")
     parser.add_argument("--reconstruct", choices=("first", "third"), help="Gaussian-splat reconstruction of the place (a recording with inputs)")
+    parser.add_argument("--review", action="store_true", help="strict completion: fresh reviewers, your subagents, decide completion on replays (recreate review)")
     parser.add_argument("--no-render-kit", action="store_true", help="leave out the physically based render kit and its look fitting (on by default)")
     parser.add_argument("--target", type=int, default=100, help="the requirement pass target in percent (default 100)")
     args = parser.parse_args(argv)
     features = [*CORE_FEATURES, *(f for f, on in (("tripo_assets", args.tripo), ("render_kit", not args.no_render_kit),
-                                                  ("reconstruction", bool(args.reconstruct))) if on)]
+                                                  ("reconstruction", bool(args.reconstruct)),
+                                                  ("strict_completion", args.review)) if on)]
     prepared = prepare(args.name, features, view=args.reconstruct or "", target=args.target)
     file = folder(args.name) / INSTRUCTIONS
     file.write_text(instructions(args.name, prepared, args.target), encoding="utf-8")
     data = load(args.name)
     data.update(status="building", build={"run": str(prepared["run"]), "features": features, "target": args.target,
-                                          "gl_backend": prepared["gl_backend"]})
+                                          "gl_backend": prepared["gl_backend"], "reviewed": prepared["reviewed"]})
     save(args.name, data)
     emit({"instructions": str(file), "workspace": str(prepared["candidate"]), "run": str(prepared["run"]),
-          "tools": prepared["tools"], "target": args.target,
+          "tools": prepared["tools"], "target": args.target, "strict_completion": prepared["reviewed"],
           "next": f"read {file.name} and build the game, then python -m recreate deliver {args.name}"})
     return 0
 
@@ -331,6 +363,16 @@ def status(argv: list[str]) -> int:
         findings = checks(name)
         if findings:
             out["build"]["checks"] = findings
-        out["build"]["complete"] = bool(record.get("targetSatisfied") and record.get("runtimeSatisfied") and not findings)
+        run = Path(data["build"]["run"])
+        from bench_builder.builder_progress import strict_scoring
+
+        if strict_scoring(run):                     # fresh reviewers decide, not the builder's own record
+            from recreate.review import standing
+
+            review = out["build"]["review"] = standing(run, record.get("independentReview"))
+            met = review["confirmed"]
+        else:
+            met = bool(record.get("targetSatisfied"))
+        out["build"]["complete"] = bool(met and record.get("runtimeSatisfied") and not findings)
     emit(out)
     return 0

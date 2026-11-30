@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -26,9 +27,13 @@ def test_no_command_is_routed_to_code_that_starts_an_agent():
     modules = {module for module, _function in commands.COMMANDS.values()}
     assert not (RECREATE / "pipeline.py").exists()
     assert set(commands.COMMANDS) == {"doctor", "init", "check", "prepare", "analyze", "handoff", "build", "tool",
-                                      "status", "deliver", "wait", "inbox", "done", "serve"}
-    for name in ("analysis", "building", "footage", "tools", "config", "doctor", "deliver", "inbox", "web", "project"):
+                                      "status", "review", "deliver", "wait", "inbox", "done", "serve"}
+    for name in ("analysis", "building", "footage", "tools", "config", "doctor", "deliver", "inbox", "web", "project",
+                 "review"):
         source = (RECREATE / f"{name}.py").read_text(encoding="utf-8")
+        if name == "review":     # it gives make_completion_review the record it imports by that name, and imports none
+            assert not re.search(r"(from|import) gamedev_bench_harness", source)
+            source = source.replace('"gamedev_bench_harness"', "")
         for started in ("subprocess.Popen", "codex login", "claude auth", "npx", "CODEX_HOME", "start_agent_build",
                         "run_agent_build(", "start_video_agent_job", "load_video_agent_job", "poll_benchmark_pipeline",
                         "harness_plugins", "gamedev_bench_harness", "harness_settings", "benchmark_pipeline"):

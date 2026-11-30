@@ -38,6 +38,16 @@ pipeline's build instructions with how to read them here. Read it and build.
     uv run python -m recreate tool NAME update_progress '{...}'  # record what you checked; the only writer of the record
     uv run python -m recreate status NAME                        # passed / total, the target, the runtime checks
 
+With strict completion (`review` in the file) your record does not decide when the build is complete:
+
+    uv run python -m recreate review NAME                        # in the background, once your record reaches the target
+
+It replays the build beside the footage and prints a `REVIEWER` line for each reviewer's brief (a scene critic and
+three graders). Give each brief file to a fresh subagent of yours, the file alone, save its whole reply where the
+line says, then create the `.done` file. The findings land in the workspace's `verification/latest-review.md`: fix
+them and review again. `status` says `complete` only when the newest review confirmed the build as it stands.
+`review NAME --scene-only` asks the scene critic alone, whenever you want its report.
+
 - This is hours of work. Tell the user at milestones: the game first runs, half the requirements, the target.
 - Look at your game beside the footage often: the footage's frames are in the workspace, and with a recording to
   replay, `replay_compare` sets the two side by side and scores them.

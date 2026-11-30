@@ -81,9 +81,12 @@ A game may never show the footage itself: no `<video>`, no footage frames as tex
    - With Tripo on: tools to generate further models.
 4. **Replays run on a fixed-step clock** (30 steps a second), so the same inputs give the same game whatever the
    machine is doing, and a replay can be compared frame for frame.
-5. **The end of a build.** The build is complete when its own record of checked requirements reaches the target
-   and its runtime checks pass (`status`). The benchmark can put an independent review in that place (fresh
-   reviewers judging every requirement on replays); that review is not wired up here yet, see the end of this page.
+5. **The end of a build.** Without strict completion the build is complete when its own record of checked
+   requirements reaches the target and its runtime checks pass (`status`). With it, `review` replays the build and
+   fresh reviewers judge it, your subagents who never saw your notes: a scene critic reads every comparison sheet,
+   the others grade every requirement on frame pairs. Their findings come back
+   (`candidate/verification/latest-review.md`) for another round; only their confirmation of the build as it
+   stands completes it.
 
 ## Features
 
@@ -106,6 +109,7 @@ Chosen in setup ([setup](setup.md#4-the-options) has what each costs):
 | Tripo models | analyze, build | textured, rigged 3D models with preset animations for what the contract lists |
 | Reconstruction | build | the place itself as Gaussian splats, with a controller measured from the inputs |
 | Contract audit | analyze | at the handoff, the camera the recorded inputs can reach is measured and unreachable requirements are marked |
+| Strict completion | build | fresh reviewers, your subagents, decide completion on replays instead of the builder's own record (step 5) |
 | Target | build | how complete is complete: the share of requirements that must pass |
 
 ## What no step covers
@@ -115,11 +119,11 @@ Say these to the user rather than let a number speak for them:
 - **`deliver` checks that the game runs, not that it is good.** The page loads, holds no footage, runs offline,
   answers keys and mouse, and replays like the footage where there is a recording. Looks and motion are judged
   by replays and reviewers, which need a recording.
-- **The target is your own word.** A build can record every requirement as passed and still differ plainly
-  from the footage. The benchmark's independent review (fresh reviewers deciding completion) is not wired up
-  here yet: its reviewers are agents the benchmark starts. Until it is, before you call a build done, give a
-  subagent of your own that has not seen your notes the contract's requirements and your replay sheets or
-  screenshots beside the footage, and take what it does not confirm as not passed.
+- **Without strict completion the target is your own word.** A build can record every requirement as passed and
+  still differ plainly from the footage. Strict completion (`review`) puts fresh reviewers in that place. Without
+  it, before you call a build done, give a subagent of your own that has not seen your notes the contract's
+  requirements and your replay sheets or screenshots beside the footage, and take what it does not confirm as not
+  passed.
 - **Motion is as good as its source.** Tripo's animations are a fixed set of presets (idle, walk, run, a slash,
   hurt, fall, jump); a move the footage shows and no preset has must be animated by the builder.
 - **The contract decides what is built.** What the Video Agent did not write down, a boss's move list say, is

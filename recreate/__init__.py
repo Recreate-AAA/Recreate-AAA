@@ -9,12 +9,13 @@
     python -m recreate build NAME                     set the build up and write work/NAME/BUILD.md
     python -m recreate tool NAME [TOOL [JSON]]        the pipeline's tools (footage, progress, replays, Tripo) as commands
     python -m recreate status NAME                    what the contract still owes, or how far the build's record has come
+    python -m recreate review NAME                    strict completion: the build replayed and judged by your subagents
     python -m recreate deliver NAME                   the checks, then work/NAME/delivery/
     python -m recreate serve                          the pipeline's pages: watch the work, and send work from them
     python -m recreate wait                           take what the pages send (inbox, done: recreate/inbox.py)
 
 No command starts an agent. The agent that runs them does the Video Agent's part (ANALYZE.md) and the builder's
-(BUILD.md) itself, with the pipeline's instructions and tools. A button on the pages writes a request that the
+(BUILD.md) itself, with the pipeline's instructions and tools; a review's reviewers are its subagents. A button on the pages writes a request that the
 same agent takes with `wait`.
 
 Each recreation's own notes live in work/NAME/project.json; the pipeline's task is under dataset/task/ and its runs
