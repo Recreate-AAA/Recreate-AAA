@@ -1,6 +1,27 @@
-# RecreateAAA
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo-dark.svg">
+    <img src="docs/media/logo.svg" alt="RecreateAAA" width="132">
+  </picture>
+</p>
 
-Turn a gameplay video into a playable browser game, with your coding agent.
+<h1 align="center">RecreateAAA</h1>
+
+<p align="center">
+  <b>Turn a gameplay video into a playable browser game, with your coding agent.</b>
+</p>
+
+<p align="center">
+  <a href="https://recreate-aaa.github.io/">Website</a> ·
+  <a href="docs/media/recreateaaa-promo.mp4">Promo film</a> ·
+  <a href="https://recreate-aaa.github.io/games/elden/">Play the Elden Ring recreation</a>
+</p>
+
+<p align="center">
+  <a href="docs/media/recreateaaa-promo.mp4"><img src="docs/media/promo-poster.jpg" alt="The promo film: the original Elden Ring beside its recreation, replayed with the same controller input" width="820"></a>
+  <br>
+  <sub>The promo film (41 s, with sound). Click to play.</sub>
+</p>
 
 Give the agent a link or a video file and say which part. A Video Agent studies the footage and writes down what
 the game is: its rules, objects, places and measurements. Agent Build then builds the game from that, turn after
@@ -9,6 +30,45 @@ goes. Wiki research, Tripo 3D models, a physically based render kit and Gaussian
 are options.
 
 Only use footage you own or are licensed to copy: the game is built from it.
+
+## Features
+
+- **Video in, game out.** A link or a file, and the part you want. What comes back is a three.js browser game you
+  can play, with a report of its checks and pictures of the game beside the footage.
+- **A written contract before any code.** The Video Agent samples the frames (and, as an option, searches the
+  game's wiki) and writes down the rules, objects, places and measurements the build must meet.
+- **Built in rounds until it passes.** Agent Build edits the game turn after turn, replaying it against the
+  footage as it goes; what does not match yet goes into the next round, until the checked requirements reach the
+  target.
+- **Replayed with the same input.** When the footage comes with its recorded controller input, the recreation is
+  driven by that same input and set beside the original moment by moment, aligned the way evaluation aligns them.
+- **AAA-looking scenes as options.** Tripo 3D models, a physically based render kit with colour grading, and a
+  Gaussian-splat reconstruction of the place from the footage itself.
+- **Your own coding agent drives it.** Open the folder in Claude Code or Codex and ask; setup installs the skills
+  for both. The pipeline's own agents run on the Codex CLI, in a Codex home of their own, so your other skills and
+  settings do not reach them.
+- **Every step is a command.** The skill runs the same commands you can run yourself: prepare, analyze, build,
+  status, continue, deliver.
+
+## How it works
+
+<p align="center">
+  <img src="docs/media/workflow.gif" alt="The workflow: the original game's video and inputs go to the Video Agent and the controller; Agent Build edits the game; Replay runs it with the same inputs; Compare sets it against the original and sends a fix list back, until it passes and the game artifact comes out" width="820">
+</p>
+
+1. **Original game.** The footage, and its recorded inputs when it has them.
+2. **Video Agent.** Writes the contract: frame sampling, wiki search.
+3. **Agent Build.** Edits the game: rule probes, Tripo assets, scene rebuild, colour grading.
+4. **Replay.** Runs the game with the same inputs as the footage.
+5. **Compare.** Sets it against the original; what does not match goes back to Agent Build as a fix list.
+6. **Game artifact.** When it passes: a playable web game.
+
+## What it has made
+
+The website shows each recreation beside its original: Elden Ring (Promised Consort Radahn), GTA VI,
+NieR:Automata, Assassin's Creed Odyssey, Black Myth: Wukong, Sekiro, Street Fighter 6, Celeste and Plants vs.
+Zombies. Elden Ring, NieR:Automata and Black Myth: Wukong can be played in the browser:
+[recreate-aaa.github.io](https://recreate-aaa.github.io/).
 
 ## Set up
 
@@ -71,4 +131,4 @@ uv run python tools/sync_from_bench.py ../gamedev-bench-builder --ref main --che
 ```
 
 `third_party/gamegym` is the replay backend; `harness_runtime/` the agent harness; `vendor/three` is three.js
-0.185.1 (MIT).
+0.185.1 (MIT). `docs/media/` holds the logo, the promo film and the workflow figure shown above.
