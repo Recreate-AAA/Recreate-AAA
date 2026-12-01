@@ -21,8 +21,6 @@ authors:
     given-names: Shuheng
   - family-names: Wang
     given-names: Haoze
-  - family-names: Xiao
-    given-names: Yunze
   - family-names: Zhu
     given-names: Kunlun
   - family-names: Tian
@@ -31,6 +29,10 @@ authors:
     given-names: Hongyi
   - family-names: Chen
     given-names: Ruiqi
+  - family-names: Karten
+    given-names: Seth
+  - family-names: Xiao
+    given-names: Yunze
 version: 0.1.0
 license: Apache-2.0
 repository-code: "https://github.com/Recreate-AAA/Recreate-AAA"
