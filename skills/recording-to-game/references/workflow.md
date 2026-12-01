@@ -39,14 +39,14 @@ Every stage takes its options from `work/NAME/recreate.toml` ([setup](setup.md))
 
 ## Where the inputs come from
 
-Replaying a build with the footage's inputs and setting it beside the footage is how most checks work. Which
-inputs there are decides how much of the workflow acts:
+Replaying a build with the footage's inputs and setting it beside the footage is how most checks work. Every build
+is replayed and checked the same way; only where the inputs come from differs:
 
 | Footage | Inputs replayed | What follows |
 |---|---|---|
 | Gameplay with its original inputs (`footage.inputs`) | the recorded keys, mouse or gamepad | every check below; the reconstruction is possible |
 | Cinematic (a trailer, a cutscene, edited footage; the Video Agent marks it `source_mode: cinematic`) | none: an empty-input recording | the game replays the footage's shots on its own (trailer mode: cut times, framing, camera moves) and hands over to the player at the first key; replays and reviews compare shot by shot |
-| Gameplay without inputs | the inputs read from the footage during the analysis | until that is in the pipeline: no replay, so no replay tools, no look fitting and no strict completion; the builder checks itself by sampling the footage and its own screenshots |
+| Gameplay without inputs | the inputs the Video Agent read from the footage (`input_timeline` in the contract, written as `recordings/inferred/`) | every check below, as with recorded inputs; the replay drifts where the game answers a moment differently from the source |
 
 A game may never show the footage itself: no `<video>`, no footage frames as textures.
 
@@ -73,7 +73,7 @@ A game may never show the footage itself: no `<video>`, no footage frames as tex
 3. **The builder's turns.** It has the footage's frames and the contract, and these tools:
    - `sample_frames`, `get_video_metadata`: look at the footage.
    - `update_progress`, `get_progress`: record which requirements it has checked, with evidence.
-   - With a recording to replay: `replay_compare` and `replay_result` (the build replayed as the judge replays
+   - With `replay_tools` (on by default): `replay_compare` and `replay_result` (the build replayed as the judge replays
      it, beside the footage, with a scorecard of `scene`, `control` and `audio`), `beat_timeline` (did prompts,
      subtitles and events come on time), `grade_match` and `look_fit` (fit exposure, grade, light and surfaces to
      the footage), `rule_probes` (run the Wiki's documented rules), `controls_check` (does it answer mouse, keys
@@ -96,7 +96,7 @@ On without asking:
 |---|---|---|
 | Video Agent | analyze | writes the contract from the footage |
 | Agent Build in goal mode | build | builds until the requirements that pass reach the target (100%) |
-| Replays against the footage (`replay_tools`) | build | the replay tools of step 3, where there is a recording to replay |
+| Replays against the footage (`replay_tools`) | build | the replay tools of step 3 |
 | Aligned replays (`align_videos`) | build | those replays start and run as evaluation's do |
 | The graphics card (`search_gpu`) | build | replays are drawn on the graphics card when there is one |
 | Render kit (`render_kit`) | build | physically based rendering, a PBR material library and `look.json`, the one object that decides how a frame looks; `look_fit` fits it to the footage |
@@ -116,8 +116,7 @@ Chosen in setup ([setup](setup.md#4-the-options) has what each costs):
 Say these to the user rather than let a number speak for them:
 
 - **`deliver` checks that the game runs, not that it is good.** The page loads, holds no footage, runs offline,
-  answers keys and mouse, and replays like the footage where there is a recording. Looks and motion are judged
-  by replays and reviewers, which need a recording.
+  answers keys and mouse, and replays like the footage. Looks and motion are judged by replays and reviewers.
 - **Without strict completion the target is your own word.** A build can record every requirement as passed and
   still differ plainly from the footage. Strict completion (`review`) puts fresh reviewers in that place. Without
   it, before you call a build done, give a subagent of your own that has not seen your notes the contract's

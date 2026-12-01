@@ -4,8 +4,9 @@ beside the footage, and a script that serves it.
     python -m recreate deliver NAME
 
 Measured here on the build's files: the page exists, holds no footage, runs offline, loads without uncaught errors,
-and (first and third person) answers keys and mouse. Where the task has a recording to replay (a cinematic source's
-empty-input recording, or a recording with inputs), the judge's replay is scored against it too. The builder's own
+and (first and third person) answers keys and mouse. Where the task has a recording to replay (its recorded inputs,
+the inputs read from gameplay footage, or a cinematic source's empty trace), the judge's replay is scored against
+it too. The builder's own
 record of its requirements is read from the run, counted as the pipeline counts it. The verdict is PASS only
 when every check that applies passes. Exit status 0 on PASS, 2 otherwise.
 """

@@ -40,7 +40,13 @@
 Install RecreateAAA by following https://raw.githubusercontent.com/Recreate-AAA/Recreate-AAA/main/INSTALL.md
 ```
 
-然后在任何文件夹里说：`把这段游戏视频复刻成一个游戏：<链接>`
+然后在任何文件夹里说：`把这段游戏视频复刻成一个游戏：<链接>`。用 Claude Code 或 Codex 的话，先在
+RecreateAAA 文件夹里把 `CLAUDE.md` 作为系统提示词启动：
+
+```sh
+claude --system-prompt-file ".\CLAUDE.md"                        # Claude Code
+codex -c model_instructions_file="$HOME/RecreateAAA/CLAUDE.md"   # Codex
+```
 
 <sub>agent 会检查机器，把 RecreateAAA 克隆到 `~/RecreateAAA`，运行 setup，并为这台机器上的每个编码 agent 装好
 `recording-to-game` skill。</sub>

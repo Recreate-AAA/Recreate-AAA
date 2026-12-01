@@ -46,9 +46,9 @@ The inputs question has two answers:
 - **Yes, here they are.** Write the folder into `inputs`; they are used as they are. The camera, the controls and
   their timing are measured from them instead of read off the pictures, builds are replayed with the same inputs
   against the footage, and the reconstruction becomes possible ([reconstruction](reconstruction.md)).
-- **No.** Leave `inputs` empty: the inputs are to be read from the footage during the analysis. Until that is in
-  the pipeline, a build without inputs is not replayed against the footage, so the features that need a replay
-  (below) do nothing for it.
+- **No.** Leave `inputs` empty: the Video Agent reads the inputs from the footage into the contract's
+  `input_timeline`, and builds are replayed with those against the footage, with every check a recorded trace gets.
+  The replay drifts where the game answers a moment differently from the source (a boss that attacks later).
 
 Then `prepare NAME`: it fetches the part, makes the reference frames and says the title and length it found. Look
 at the footage yourself before recommending anything:

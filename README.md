@@ -40,7 +40,13 @@ Tell your coding agent (Claude Code, Codex, Cursor, Gemini CLI, …):
 Install RecreateAAA by following https://raw.githubusercontent.com/Recreate-AAA/Recreate-AAA/main/INSTALL.md
 ```
 
-Then, in any folder: `recreate this gameplay video as a game: <link>`
+Then, in any folder: `recreate this gameplay video as a game: <link>`. With Claude Code or Codex, start it in the
+RecreateAAA folder with `CLAUDE.md` as its system prompt first:
+
+```sh
+claude --system-prompt-file ".\CLAUDE.md"                        # Claude Code
+codex -c model_instructions_file="$HOME/RecreateAAA/CLAUDE.md"   # Codex
+```
 
 <sub>The agent checks the machine, clones RecreateAAA to `~/RecreateAAA`, runs setup and installs the
 `recording-to-game` skill for every coding agent on it.</sub>

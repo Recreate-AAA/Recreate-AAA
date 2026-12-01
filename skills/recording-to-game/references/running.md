@@ -63,7 +63,7 @@ them and review again. `status` says `complete` only when the newest review conf
     uv run python -m recreate deliver NAME
 
 Checks the build's files (the page loads without errors, holds no footage, runs offline, answers keys and mouse
-for a first- or third-person camera, replays like the footage where there is a recording), reads the build's
+for a first- or third-person camera, replays like the footage), reads the build's
 record against its target, and writes `work/NAME/delivery/`: `game/`, `REPORT.md`, `pictures/` (footage frames,
 the game's own screenshots, side-by-side sheets) and play scripts. It ends PASS or NOT YET.
 
@@ -88,6 +88,6 @@ Tell the user, briefly:
 | `handoff` lists pending items | each line says what the contract still owes: write it, then hand off again |
 | `build` says the contract is not handed off | `handoff NAME` first |
 | A command cannot start | `check NAME` says what the machine lacks; that is the user's to install |
-| A tool is not in the list | it is not part of this build: replays, probes and look fitting need a recording to replay; Tripo's tools need that option |
+| A tool is not in the list | it is not part of this build: replays, probes and look fitting need `replay_tools` (on by default); Tripo's tools need that option |
 | NOT YET at delivery | the report names the check: fix it in the workspace, then `deliver` again |
 | A footage setting changed after `prepare` | the part is fixed once prepared: `init` a new name |
