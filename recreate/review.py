@@ -83,7 +83,7 @@ def handover(timeout_seconds: int = REPLY_MINUTES * 60, poll: float = REPLY_POLL
 
 def completion_record() -> None:
     """``make_completion_review`` returns the harness's CompletionReview, a plain record of four fields, and imports it
-    when it is called. RecreateAAA carries no harness package (tools/sync_from_bench.py, DROPPED), so the record is
+    when it is called. Recreate-AAA carries no harness package (tools/sync_from_bench.py, DROPPED), so the record is
     given under the name it is imported by. Nothing else of the harness is: importing any more of it still fails."""
     if "gamedev_bench_harness" in sys.modules:
         return
@@ -95,7 +95,7 @@ def completion_record() -> None:
         summary: Mapping[str, Any] = field(default_factory=dict)
         stop_reason: str = ""
 
-    module = types.ModuleType("gamedev_bench_harness", "RecreateAAA: only the review's record (recreate/review.py)")
+    module = types.ModuleType("gamedev_bench_harness", "Recreate-AAA: only the review's record (recreate/review.py)")
     module.CompletionReview = CompletionReview
     sys.modules["gamedev_bench_harness"] = module
 

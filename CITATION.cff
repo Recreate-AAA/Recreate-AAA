@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use RecreateAAA in your work, please cite it as below."
+message: "If you use Recreate-AAA in your work, please cite it as below."
 type: software
-title: "RecreateAAA: Turn a Gameplay Video into a Playable Browser Game"
+title: "Recreate-AAA: Turn a Gameplay Video into a Playable Browser Game"
 authors:
   - family-names: Zhang
     given-names: Weijia
@@ -29,7 +29,7 @@ authors:
     given-names: Ruiqi
   - family-names: Karten
     given-names: Seth
-  - family-names: Zhou
+  - family-names: Zou
     given-names: Junbo
   - family-names: Zhang
     given-names: Xuan

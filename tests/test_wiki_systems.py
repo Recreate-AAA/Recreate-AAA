@@ -476,7 +476,7 @@ def test_an_open_subject_or_checklist_row_says_what_is_missing(package, mutate, 
 
 
 def test_the_video_agent_skill_asks_for_the_checklist():
-    """From tests/test_video_agent.py, which RecreateAAA no longer carries (it tests the harness's runner)."""
+    """From tests/test_video_agent.py, which Recreate-AAA no longer carries (it tests the harness's runner)."""
     root = Path(__file__).resolve().parents[1] / "skills" / "video-to-game-understanding"
     skill = (root / "SKILL.md").read_text(encoding="utf-8")
     contract = (root / "references" / "contract.md").read_text(encoding="utf-8")

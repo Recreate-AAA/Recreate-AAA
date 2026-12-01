@@ -33,7 +33,7 @@ INSTRUCTIONS = "BUILD.md"
 CORE_FEATURES = ("replay_tools", "align_videos", "search_gpu")
 # The name of a build made here: the run folder's suffix, where the pipeline puts the name of the agent it started,
 # and the name the progress, replay and Tripo preparations hand their tool servers to (builder_progress_tools,
-# tripo_tools, replay_compare_tools: RecreateAAA's own versions of them say so).
+# tripo_tools, replay_compare_tools: Recreate-AAA's own versions of them say so).
 RUN_LABEL = "own-agent"
 MCP_TOOL = re.compile(r"mcp__[a-z0-9]+(?:_[a-z0-9]+)*?__([a-z0-9_]+)")
 STARTER_PAGE = "<!doctype html><html><body><canvas></canvas></body></html>"   # program_bench's starter, for a draft

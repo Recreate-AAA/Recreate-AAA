@@ -1,8 +1,8 @@
-"""Bring RecreateAAA's code up to date from gamedev-bench-builder.
+"""Bring Recreate-AAA's code up to date from gamedev-bench-builder.
 
     uv run python tools/sync_from_bench.py PATH/TO/gamedev-bench-builder [--ref main] [--init] [--check]
 
-The build workflow is developed in gamedev-bench-builder (the benchmark's repository). RecreateAAA carries its
+The build workflow is developed in gamedev-bench-builder (the benchmark's repository). Recreate-AAA carries its
 build pipeline (video projects, the Video Agent's tools and contract, Agent Build's workspace, instructions and tools,
 the reconstruction and every workflow feature) and none of the benchmark around it: no web interface, no evaluation,
 no experiment management, and no harness: nothing that starts an agent, since the agent that runs the skill does
@@ -19,7 +19,7 @@ be half done):
 3. Copies the kept modules, the data files they read, the tests that exercise only kept code, and the vendored
    GameGym backend. ``upstream.json`` records the source commit, every file and what was lifted.
 
-Files RecreateAAA owns (README, pyproject, setup scripts, tools/, vendor/, and skills/ after ``--init``) are
+Files Recreate-AAA owns (README, pyproject, setup scripts, tools/, vendor/, and skills/ after ``--init``) are
 never written. A file synced before and no longer in the set is removed. ``--check`` reports without writing.
 """
 
@@ -69,7 +69,7 @@ ENTRY_FILES = ("bench_builder/cv_inventory.py", "bench_builder/cv_spatial.py", "
 ENTRY_DIRS = ("scripts/splat/", "bench_builder/render_kit/", "bench_builder/task_workflows/", "bench_builder/harness_scripts/")
 DATA_FILES = ("bench_builder/play_ceilings.json",)
 # The harness: what starts an agent and runs its session (the harness plugins, acpx among them, the Video Agent's
-# runners, the build jobs and their workers, the harness settings, the ChatGPT-subscription check). RecreateAAA starts
+# runners, the build jobs and their workers, the harness settings, the ChatGPT-subscription check). Recreate-AAA starts
 # no agent: the agent that runs the skill does the work with the pipeline's instructions and tools.
 HARNESS = (
     "bench_builder.harness_plugins", "bench_builder.video_agent_goal_runner", "bench_builder.video_agent_harness_runner",
@@ -77,7 +77,7 @@ HARNESS = (
     "bench_builder.chromium_broker", "bench_builder.metrics",          # its screenshot helper, its usage records
 )
 # Not carried and not stood in for: the harness runtime package. Kept code imports it only inside the functions that
-# start an agent, which RecreateAAA never calls; tests that import it are left out.
+# start an agent, which Recreate-AAA never calls; tests that import it are left out.
 DROPPED = ("gamedev_bench_harness",)
 # What the benchmark has besides the pipeline: the web interface, evaluation (judge cases, judges, runs), experiment
 # management and exports, and the NitroGen dataset import. Imports into these are lifted, never followed.
@@ -101,7 +101,7 @@ EXTRA_LIFT: dict[str, tuple[str, ...]] = {"bench_builder.authoring_repository": 
 # constants keep their values.
 STUBBED = ("bench_builder.evaluation", "bench_builder.lite_judge", "bench_builder.judge_monitor",
            "bench_builder.runtime_bootstrap", *HARNESS)
-# Copied by --init only; RecreateAAA edits its own skills from then on (the taxonomy reads one JSON of them).
+# Copied by --init only; Recreate-AAA edits its own skills from then on (the taxonomy reads one JSON of them).
 SKILLS = ("skills/video-to-game-understanding/", "skills/tripo3d/", "skills/builder-progress/")
 VENDOR = ("third_party/gamegym/", "third_party/gamegym.vendor.json", "third_party/gamegym-patches/")
 TEST_SUPPORT = ("tests/conftest.py", "tests/fixtures/")
@@ -113,12 +113,12 @@ CARRIED_TESTS = ("tests/test_video_recreation.py", "tests/test_video_build_task.
 # Tests of the benchmark itself that only look like ours: the container recipes (containers/ is not here) and the
 # evaluation's taxonomy wiring (its fixture runs the evaluation's own tests).
 EXCLUDE = ("tests/test_container_recipes.py", "tests/test_runtime_bootstrap.py", "tests/test_taxonomy_judge_wiring.py", "tests/fixtures/taxonomy_judge_wiring.py")
-# RecreateAAA's own files: never written or removed here, whatever an earlier manifest listed.
+# Recreate-AAA's own files: never written or removed here, whatever an earlier manifest listed.
 OWNED = ("README.md", "README_zh.md", "pyproject.toml", "uv.lock", "setup.sh", "setup.ps1", ".gitignore", ".gitattributes",
          "tools/", "vendor/", "recreate/", "skills/recording-to-game/",
          "bench_builder/self_check.py", "tests/test_self_check.py",
          "bench_builder/inferred_input.py", "tests/test_inferred_input.py", "tests/test_direct_build_turns.py")
-# Synced files that carry RecreateAAA's own changes (the Wiki checklist, inputs read from footage without a
+# Synced files that carry Recreate-AAA's own changes (the Wiki checklist, inputs read from footage without a
 # recorded trace, and the build's own checks: see bench_builder/self_check.py and inferred_input.py): never copied
 # over. When upstream changes one, the sync names it and the change is merged by hand.
 LOCAL = ("bench_builder/wiki_systems.py", "bench_builder/builder_progress.py", "bench_builder/replay_compare_tools.py",
@@ -133,7 +133,7 @@ LOCAL = ("bench_builder/wiki_systems.py", "bench_builder/builder_progress.py", "
 # those under these folders come along.
 REFERENCED_UNDER = ("bench_builder/", "scripts/")
 LITERAL = re.compile(r"""["']\.?/?([A-Za-z0-9_][A-Za-z0-9_./-]*\.(?:py|json|md|js|mjs|html|sh|txt|example))["']""")
-GENERATED = "# Generated by tools/sync_from_bench.py from {source}: only the names RecreateAAA needs. Edit upstream.\n"
+GENERATED = "# Generated by tools/sync_from_bench.py from {source}: only the names Recreate-AAA needs. Edit upstream.\n"
 
 
 def is_cut(name: str) -> bool:
@@ -263,7 +263,7 @@ def lift(path: Path, names: set[str]) -> tuple[str, set[str]]:
 
 
 def stub(path: Path, names: set[str], module: str) -> str:
-    """A module with ``names`` that refuse to run: evaluation and the harness are not part of RecreateAAA."""
+    """A module with ``names`` that refuse to run: evaluation and the harness are not part of Recreate-AAA."""
     tree = ast.parse(path.read_text(encoding="utf-8"))
     literal = {}
     for node in tree.body:
@@ -277,7 +277,7 @@ def stub(path: Path, names: set[str], module: str) -> str:
                         pass
     what = ("the harness that starts the benchmark's agents" if is_harness(module) else "the benchmark's evaluation")
     lines = [
-        f'"""Stand-ins for {what}, which RecreateAAA does not carry: the pipeline imports these',
+        f'"""Stand-ins for {what}, which Recreate-AAA does not carry: the pipeline imports these',
         'names and never needs them to build a game."""',
         "",
         "",
@@ -287,7 +287,7 @@ def stub(path: Path, names: set[str], module: str) -> str:
         "",
         "    def __call__(self, *args, **kwargs):",
         "        raise RuntimeError(f\"{self.__name__} belongs to " + what + " (" + module
-        + "), which RecreateAAA does not carry\")",
+        + "), which Recreate-AAA does not carry\")",
         "",
         "",
     ]
@@ -420,12 +420,12 @@ def main(argv=None) -> int:
         old = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
         before = set(old.get("files") or ())
         after = files | set(lifted_files)
-        # Files with RecreateAAA's own changes stay as they are; upstream's newer version is merged by hand.
+        # Files with Recreate-AAA's own changes stay as they are; upstream's newer version is merged by hand.
         local = sorted(f for f in LOCAL if f in files)
         upstream_was = {**(old.get("files") or {}), **(old.get("local") or {})}
         for f in local:
             if sha(root / f) != upstream_was.get(f):
-                print(f"  upstream changed {f}, which carries RecreateAAA's own changes: merge it by hand")
+                print(f"  upstream changed {f}, which carries Recreate-AAA's own changes: merge it by hand")
         files -= set(LOCAL)
         added = sorted(after - before)
         removed = sorted(f for f in before - after if not f.startswith(SKILLS) and not f.startswith(OWNED))

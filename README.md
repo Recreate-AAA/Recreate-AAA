@@ -1,11 +1,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo-dark.svg">
-    <img src="docs/media/logo.svg" alt="RecreateAAA" width="132">
+    <img src="docs/media/logo.svg" alt="Recreate-AAA" width="132">
   </picture>
 </p>
 
-<h1 align="center">RecreateAAA</h1>
+<h1 align="center">Recreate-AAA</h1>
 
 <p align="center">
   <b>Turn a gameplay video into a playable browser game, with your coding agent.</b>
@@ -18,7 +18,7 @@
 <p align="center">
   <a href="#install"><b>Install</b></a> ·
   <a href="#showcase">Showcase</a> ·
-  <a href="#why-recreateaaa">Why RecreateAAA</a> ·
+  <a href="#why-recreateaaa">Why Recreate-AAA</a> ·
   <a href="#recording-2-game">Recording 2 Game</a> ·
   <a href="#use">Use</a> ·
   <a href="#citation">Citation</a> ·
@@ -37,18 +37,18 @@
 Tell your coding agent (Claude Code, Codex, Cursor, Gemini CLI, …):
 
 ```text
-Install RecreateAAA by following https://raw.githubusercontent.com/Recreate-AAA/Recreate-AAA/main/INSTALL.md
+Install Recreate-AAA by following https://raw.githubusercontent.com/Recreate-AAA/Recreate-AAA/main/INSTALL.md
 ```
 
 Then, in any folder: `recreate this gameplay video as a game: <link>`. With Claude Code or Codex, start it in the
-RecreateAAA folder with `CLAUDE.md` as its system prompt first:
+Recreate-AAA folder with `CLAUDE.md` as its system prompt first:
 
 ```sh
 claude --system-prompt-file ".\CLAUDE.md"                        # Claude Code
-codex -c model_instructions_file="$HOME/RecreateAAA/CLAUDE.md"   # Codex
+codex -c model_instructions_file="$HOME/Recreate-AAA/CLAUDE.md"   # Codex
 ```
 
-<sub>The agent checks the machine, clones RecreateAAA to `~/RecreateAAA`, runs setup and installs the
+<sub>The agent checks the machine, clones Recreate-AAA to `~/Recreate-AAA`, runs setup and installs the
 `recording-to-game` skill for every coding agent on it.</sub>
 
 ## Showcase
@@ -66,9 +66,9 @@ codex -c model_instructions_file="$HOME/RecreateAAA/CLAUDE.md"   # Codex
 | **Celeste**<br><sub>Chapter 1, rebuilt in 2 h 21 min.</sub> | <img src="https://recreate-aaa.github.io/media/figures/hero-celeste-original.webp" alt="Celeste, original" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/hero-celeste-recreation.webp" alt="Celeste, recreation" width="300"> |
 | **Plants vs. Zombies**<br><sub>Pool level 3-7: the same plantings at the same moments.</sub> | <img src="https://recreate-aaa.github.io/media/figures/pvz-original.webp" alt="Plants vs. Zombies, original" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/pvz-recreation.webp" alt="Plants vs. Zombies, recreation" width="300"> |
 
-## Why RecreateAAA
+## Why Recreate-AAA
 
-| | World models<br><sub>Genie 3, Matrix-Game</sub> | Prompt-to-game agents<br><sub>OpenGame, single-prompt builds</sub> | **RecreateAAA** |
+| | World models<br><sub>Genie 3, Matrix-Game</sub> | Prompt-to-game agents<br><sub>OpenGame, single-prompt builds</sub> | **Recreate-AAA** |
 |:--|:-:|:-:|:-:|
 | Recreates the game you show it | — | — | ✅ |
 | AAA visuals | ✅ | — | ✅ |
@@ -78,12 +78,12 @@ codex -c model_instructions_file="$HOME/RecreateAAA/CLAUDE.md"   # Codex
 | Runs in a browser tab, no GPU server | — | ✅ | ✅ |
 | Open source | some | ✅ | ✅ |
 
-World models generate frames. Prompt-to-game agents generate a guess. RecreateAAA recreates the game you show it,
+World models generate frames. Prompt-to-game agents generate a guess. Recreate-AAA recreates the game you show it,
 and proves it by replaying the original's own input. **Same input. Same game.**
 
 ## Recording 2 Game
 
-The method behind RecreateAAA: a gameplay recording goes in, a game that replays like it comes out.
+The method behind Recreate-AAA: a gameplay recording goes in, a game that replays like it comes out.
 
 <p align="center">
   <img src="docs/media/workflow.gif" alt="The workflow: the original game's video and inputs go to the Video Agent and the controller; Agent Build edits the game; Replay runs it with the same inputs; Compare sets it against the original and sends a fix list back, until it passes and the game artifact comes out" width="820">
@@ -165,10 +165,10 @@ All of this is on without asking:
 
 ## Citation
 
-If you use RecreateAAA in your work, please cite the repository:
+If you use Recreate-AAA in your work, please cite the repository:
 
 Weijia Zhang\*, Runkun Chen\*, Wayne Chi\*, Tianyi Zhang, Zeyi Liu, Tianyi Ma, Yinting Chen, Shuheng Cao, Haozhe Wang,
-Kunlun Zhu, Hongyi Du, Ruiqi Chen, Seth Karten, Junbo Zhou, Xuan Zhang, Yunze Xiao, Juanxi Tian
+Kunlun Zhu, Hongyi Du, Ruiqi Chen, Seth Karten, Junbo Zou, Xuan Zhang, Yunze Xiao, Juanxi Tian
 
 <sub>\* Co-lead</sub>
 
@@ -176,9 +176,9 @@ Kunlun Zhu, Hongyi Du, Ruiqi Chen, Seth Karten, Junbo Zhou, Xuan Zhang, Yunze Xi
 @misc{zhang2026recreateaaa,
   author       = {Zhang, Weijia and Chen, Runkun and Chi, Wayne and Zhang, Tianyi and Liu, Zeyi and
                   Ma, Tianyi and Chen, Yinting and Cao, Shuheng and Wang, Haozhe and Zhu, Kunlun and
-                  Du, Hongyi and Chen, Ruiqi and Karten, Seth and Zhou, Junbo and Zhang, Xuan and
+                  Du, Hongyi and Chen, Ruiqi and Karten, Seth and Zou, Junbo and Zhang, Xuan and
                   Xiao, Yunze and Tian, Juanxi},
-  title        = {{RecreateAAA}: Turn a Gameplay Video into a Playable Browser Game},
+  title        = {{Recreate-AAA}: Turn a Gameplay Video into a Playable Browser Game},
   year         = {2026},
   howpublished = {\url{https://github.com/Recreate-AAA/Recreate-AAA}},
   note         = {Version 0.1.0}
@@ -193,6 +193,6 @@ GitHub's "Cite this repository" button reads the same entry from [`CITATION.cff`
 
 ## Disclaimer
 
-- RecreateAAA is a non-commercial research project. All datasets are collected from open-source datasets or online videos. All games and footage belong to their owners.
+- Recreate-AAA is a non-commercial research project. All datasets are collected from open-source datasets or online videos. All games and footage belong to their owners.
 - Only the agent workflow/skill is open-source. We aren’t open-sourcing or claiming anyone’s game IP.
 - There is no decompilation. Zero original game files, source code, or ripped assets are used. Agent writes Three.js from scratch purely by observing video frames.

@@ -39,7 +39,7 @@ KEY_FILE = Path(os.environ.get("GBB_TRIPO_ENV", "~/.config/gamedevbench/tripo.en
 DEFAULT_BUDGET_CREDITS = 3000
 SKILL_SOURCE = Path(__file__).resolve().parents[1] / "skills/tripo3d/SKILL.md"
 # Harnesses that run MCP servers next to the live local candidate.
-# RecreateAAA: the builds `recreate build` prepares, whose tools run as local servers (`recreate tool`).
+# Recreate-AAA: the builds `recreate build` prepares, whose tools run as local servers (`recreate tool`).
 TRIPO_HARNESSES = frozenset({"own-agent"})
 
 SERIES = {"h3.1": "v3.1-20260211", "h3.0": "v3.0-20250812", "p1": "P1-20260311", "p2": "P2-20260801"}

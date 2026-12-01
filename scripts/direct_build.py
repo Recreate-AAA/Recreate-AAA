@@ -41,7 +41,7 @@ One builder at a time is the default. Two attempts and two improvers per round w
 Classroom target (2026-11-13) and did not beat one builder followed by one round: builders differ from run
 to run by about 0.03 in scene score, as much as a round gains, so breadth bought little there.
 
-RecreateAAA starts no agent: each builder's turn is the turn of the agent that runs this script. Run it in the
+Recreate-AAA starts no agent: each builder's turn is the turn of the agent that runs this script. Run it in the
 background. When a turn is due it writes the turn's task to a file under OUT/.engine/prompts/, prints a line
 starting with ``YOUR TURN``, and waits: do what the file says in the build folder it names (yourself, or with a
 subagent of your own that starts from that file alone), write your notes beside it (``.notes.md``) and then create

@@ -29,7 +29,7 @@ _CAPTURE_SUGGESTION = (
 )
 # These harnesses execute tools against the live local candidate. DSH is local,
 # but builds in a separate copy until the turn ends.
-# RecreateAAA: the builds `recreate build` prepares, whose tools run as local servers (`recreate tool`).
+# Recreate-AAA: the builds `recreate build` prepares, whose tools run as local servers (`recreate tool`).
 LOCAL_BUILDER_PROGRESS_HARNESSES = frozenset({"own-agent"})
 
 

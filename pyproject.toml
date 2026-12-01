@@ -30,7 +30,7 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-# Tests that come over with the pipeline's test files but test the harness, which RecreateAAA does not carry
+# Tests that come over with the pipeline's test files but test the harness, which Recreate-AAA does not carry
 # (tools/sync_from_bench.py: HARNESS). Their modules are stand-ins here, so these would only test the stand-ins.
 addopts = [
     "--deselect=tests/test_render_kit.py::test_the_feature_is_a_builder_switch",   # acpx's option check

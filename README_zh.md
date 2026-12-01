@@ -1,11 +1,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo-dark.svg">
-    <img src="docs/media/logo.svg" alt="RecreateAAA" width="132">
+    <img src="docs/media/logo.svg" alt="Recreate-AAA" width="132">
   </picture>
 </p>
 
-<h1 align="center">RecreateAAA</h1>
+<h1 align="center">Recreate-AAA</h1>
 
 <p align="center">
   <b>用你自己的编码 agent，把一段游戏视频变成能玩的浏览器游戏。</b>
@@ -18,7 +18,7 @@
 <p align="center">
   <a href="#安装"><b>安装</b></a> ·
   <a href="#作品展示">作品展示</a> ·
-  <a href="#为什么是-recreateaaa">为什么是 RecreateAAA</a> ·
+  <a href="#为什么是-recreateaaa">为什么是 Recreate-AAA</a> ·
   <a href="#recording-2-game">Recording 2 Game</a> ·
   <a href="#使用">使用</a> ·
   <a href="#引用">引用</a> ·
@@ -37,18 +37,18 @@
 把这句话发给你的编码 agent（Claude Code、Codex、Cursor、Gemini CLI……）：
 
 ```text
-Install RecreateAAA by following https://raw.githubusercontent.com/Recreate-AAA/Recreate-AAA/main/INSTALL.md
+Install Recreate-AAA by following https://raw.githubusercontent.com/Recreate-AAA/Recreate-AAA/main/INSTALL.md
 ```
 
 然后在任何文件夹里说：`把这段游戏视频复刻成一个游戏：<链接>`。用 Claude Code 或 Codex 的话，先在
-RecreateAAA 文件夹里把 `CLAUDE.md` 作为系统提示词启动：
+Recreate-AAA 文件夹里把 `CLAUDE.md` 作为系统提示词启动：
 
 ```sh
 claude --system-prompt-file ".\CLAUDE.md"                        # Claude Code
-codex -c model_instructions_file="$HOME/RecreateAAA/CLAUDE.md"   # Codex
+codex -c model_instructions_file="$HOME/Recreate-AAA/CLAUDE.md"   # Codex
 ```
 
-<sub>agent 会检查机器，把 RecreateAAA 克隆到 `~/RecreateAAA`，运行 setup，并为这台机器上的每个编码 agent 装好
+<sub>agent 会检查机器，把 Recreate-AAA 克隆到 `~/Recreate-AAA`，运行 setup，并为这台机器上的每个编码 agent 装好
 `recording-to-game` skill。</sub>
 
 ## 作品展示
@@ -68,9 +68,9 @@ codex -c model_instructions_file="$HOME/RecreateAAA/CLAUDE.md"   # Codex
 | **蔚蓝**<br><sub>第 1 章，2 小时 21 分钟重建完成。</sub> | <img src="https://recreate-aaa.github.io/media/figures/hero-celeste-original.webp" alt="蔚蓝原作" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/hero-celeste-recreation.webp" alt="蔚蓝复刻版" width="300"> |
 | **植物大战僵尸**<br><sub>泳池 3-7 关：同样的种植，同样的时刻。</sub> | <img src="https://recreate-aaa.github.io/media/figures/pvz-original.webp" alt="植物大战僵尸原作" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/pvz-recreation.webp" alt="植物大战僵尸复刻版" width="300"> |
 
-## 为什么是 RecreateAAA
+## 为什么是 Recreate-AAA
 
-| | 世界模型<br><sub>Genie 3、Matrix-Game</sub> | Prompt 生成游戏的 agent<br><sub>OpenGame、一句话生成</sub> | **RecreateAAA** |
+| | 世界模型<br><sub>Genie 3、Matrix-Game</sub> | Prompt 生成游戏的 agent<br><sub>OpenGame、一句话生成</sub> | **Recreate-AAA** |
 |:--|:-:|:-:|:-:|
 | 复刻你给它看的那个游戏 | — | — | ✅ |
 | 3A 级画面 | ✅ | — | ✅ |
@@ -80,12 +80,12 @@ codex -c model_instructions_file="$HOME/RecreateAAA/CLAUDE.md"   # Codex
 | 浏览器标签页里直接运行，不需要 GPU 服务器 | — | ✅ | ✅ |
 | 开源 | 部分 | ✅ | ✅ |
 
-世界模型生成的是画面，prompt 生成的是想象。RecreateAAA 复刻你给它看的那个游戏，并用原作自己的输入回放来证明。
+世界模型生成的是画面，prompt 生成的是想象。Recreate-AAA 复刻你给它看的那个游戏，并用原作自己的输入回放来证明。
 **同样的输入，同样的游戏。**
 
 ## Recording 2 Game
 
-RecreateAAA 的方法：一段游戏录像进去，出来一个回放起来和它一样的游戏。
+Recreate-AAA 的方法：一段游戏录像进去，出来一个回放起来和它一样的游戏。
 
 <p align="center">
   <img src="docs/media/workflow.gif" alt="工作流程：原作的视频和输入交给 Video Agent 和控制器；Agent Build 修改游戏；Replay 用同一份输入运行它；Compare 和原作对照，把修改清单发回去，直到通过、产出游戏" width="820">
@@ -163,10 +163,10 @@ tripo = true           # 给角色、武器、载具和道具做 3D 模型
 
 ## 引用
 
-如果你的工作用到了 RecreateAAA，请引用本仓库：
+如果你的工作用到了 Recreate-AAA，请引用本仓库：
 
 Weijia Zhang\*, Runkun Chen\*, Wayne Chi\*, Tianyi Zhang, Zeyi Liu, Tianyi Ma, Yinting Chen, Shuheng Cao, Haozhe Wang,
-Kunlun Zhu, Hongyi Du, Ruiqi Chen, Seth Karten, Junbo Zhou, Xuan Zhang, Yunze Xiao, Juanxi Tian
+Kunlun Zhu, Hongyi Du, Ruiqi Chen, Seth Karten, Junbo Zou, Xuan Zhang, Yunze Xiao, Juanxi Tian
 
 <sub>\* 共同负责人（co-lead）</sub>
 
@@ -174,9 +174,9 @@ Kunlun Zhu, Hongyi Du, Ruiqi Chen, Seth Karten, Junbo Zhou, Xuan Zhang, Yunze Xi
 @misc{zhang2026recreateaaa,
   author       = {Zhang, Weijia and Chen, Runkun and Chi, Wayne and Zhang, Tianyi and Liu, Zeyi and
                   Ma, Tianyi and Chen, Yinting and Cao, Shuheng and Wang, Haozhe and Zhu, Kunlun and
-                  Du, Hongyi and Chen, Ruiqi and Karten, Seth and Zhou, Junbo and Zhang, Xuan and
+                  Du, Hongyi and Chen, Ruiqi and Karten, Seth and Zou, Junbo and Zhang, Xuan and
                   Xiao, Yunze and Tian, Juanxi},
-  title        = {{RecreateAAA}: Turn a Gameplay Video into a Playable Browser Game},
+  title        = {{Recreate-AAA}: Turn a Gameplay Video into a Playable Browser Game},
   year         = {2026},
   howpublished = {\url{https://github.com/Recreate-AAA/Recreate-AAA}},
   note         = {Version 0.1.0}
@@ -191,6 +191,6 @@ GitHub 页面上的 “Cite this repository” 按钮读取的是 [`CITATION.cff
 
 ## 声明
 
-- RecreateAAA 是非商业的研究项目。所有数据集都来自开源数据集或网络视频。所有游戏和画面归各自所有者所有。
+- Recreate-AAA 是非商业的研究项目。所有数据集都来自开源数据集或网络视频。所有游戏和画面归各自所有者所有。
 - 只开源智能体工作流 / 技能。我们不开源、也不主张任何人的游戏 IP。
 - 没有任何反编译。没有使用任何原版游戏文件、源代码或提取的资源。智能体只通过观察视频画面，从零编写 Three.js。

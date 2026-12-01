@@ -575,7 +575,7 @@ def bootstrap() -> dict[str, Any]:
     by_task: dict[str, list[ProgramBenchRun]] = {}
     for run in runs:
         by_task.setdefault(run.task_id, []).append(run)
-    return {"product": {"name": "RecreateAAA", "mode": "Your agent"},
+    return {"product": {"name": "Recreate-AAA", "mode": "Your agent"},
             "counts": {"tasks": len(tasks), "validTasks": sum(not task.validation_errors for task in tasks),
                        "runs": len(runs), "repositories": 0, "videoProjects": len(discover_video_projects(TASK_ROOT))},
             "tasks": [_task_summary(task, by_task.get(task.task_id, [])) for task in tasks],
@@ -793,7 +793,7 @@ def send_build(task_id: str, request: BuildRequest) -> dict[str, Any]:
     """Send a new build to the agent: ``recreate build`` with what was chosen here, then BUILD.md."""
     project = next((item for item in discover_video_projects(TASK_ROOT) if item.task_id == task_id), None)
     if project is None:
-        raise HTTPException(status_code=409, detail="RecreateAAA builds from a video project: start from a video "
+        raise HTTPException(status_code=409, detail="Recreate-AAA builds from a video project: start from a video "
                                                     "(its recorded inputs go in recreate.toml at the repository root)")
     if not _video_agent_record(project)["builderReady"]:
         raise HTTPException(status_code=409, detail="The contract is not handed off yet: finish the analysis first")
@@ -1205,7 +1205,7 @@ def run_artifact(task_id: str, run_id: str, artifact_id: str) -> FileResponse:
 # ------------------------------------------------------------------ the app
 
 def app() -> FastAPI:
-    application = FastAPI(title="RecreateAAA", docs_url=None, redoc_url=None, openapi_url=None)
+    application = FastAPI(title="Recreate-AAA", docs_url=None, redoc_url=None, openapi_url=None)
     application.include_router(router)
     if DIST.is_dir():
         application.mount("/", StaticFiles(directory=DIST, html=True), name="pages")

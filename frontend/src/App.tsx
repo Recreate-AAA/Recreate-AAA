@@ -13,7 +13,7 @@ const BuildWorkspace = lazy(() => import('./workspaces/BuildWorkspace'))
 const ExperimentsWorkspace = lazy(() => import('./workspaces/ExperimentsWorkspace'))
 const VideoWorkspace = lazy(() => import('./workspaces/VideoWorkspace'))
 
-// RecreateAAA's frontend: the pipeline's pages for a video, its builds and the games they made. Every button that
+// Recreate-AAA's frontend: the pipeline's pages for a video, its builds and the games they made. Every button that
 // starts work sends it to the agent of the conversation that opened this page; there is no other agent.
 const workspaceCopy: Record<WorkspaceId, { label: string; summary: string }> = {
   video: {
@@ -133,7 +133,7 @@ function Rail({
       <aside ref={railRef} className={`rail ${open ? 'open' : ''}`} role={open ? 'dialog' : undefined} aria-modal={open || undefined} aria-label="Workspace navigation">
         <div className="brand">
           <img className="brand-mark" src="/logo-dark.svg" alt="" aria-hidden="true" />
-          <div><strong>RecreateAAA</strong><span>Your agent builds. You watch.</span></div>
+          <div><strong>Recreate-AAA</strong><span>Your agent builds. You watch.</span></div>
           <button className="icon-button rail-close" onClick={onClose} aria-label="Close navigation"><X size={18} /></button>
         </div>
         <nav aria-label="Workspaces">
