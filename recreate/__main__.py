@@ -9,8 +9,9 @@ COMMANDS = {
     "doctor": ("recreate.doctor", "main"),
     "init": ("recreate.config", "init"),
     "check": ("recreate.config", "check"),
+    "confirm": ("recreate.config", "confirm"),          # the user's yes: analyze and build need it
     "prepare": ("recreate.config", "prepare"),          # prepare, analyze and build take their options from
-    "analyze": ("recreate.config", "analyze"),          # work/NAME/recreate.toml
+    "analyze": ("recreate.config", "analyze"),          # recreate.toml at the repository root
     "handoff": ("recreate.analysis", "handoff"),
     "build": ("recreate.config", "build"),
     "tool": ("recreate.tools", "main"),

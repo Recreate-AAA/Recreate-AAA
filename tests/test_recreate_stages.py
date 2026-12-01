@@ -26,7 +26,7 @@ def work(tmp_path, monkeypatch):
 def test_no_command_is_routed_to_code_that_starts_an_agent():
     modules = {module for module, _function in commands.COMMANDS.values()}
     assert not (RECREATE / "pipeline.py").exists()
-    assert set(commands.COMMANDS) == {"doctor", "init", "check", "prepare", "analyze", "handoff", "build", "tool",
+    assert set(commands.COMMANDS) == {"doctor", "init", "check", "confirm", "prepare", "analyze", "handoff", "build", "tool",
                                       "status", "review", "deliver", "wait", "inbox", "done", "serve"}
     for name in ("analysis", "building", "footage", "tools", "config", "doctor", "deliver", "inbox", "web", "project",
                  "review"):

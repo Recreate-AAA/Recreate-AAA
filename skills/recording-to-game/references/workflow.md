@@ -35,7 +35,7 @@ benchmark makes. [Running](running.md) has the steps.
 | Build | `build` | `build` makes the workspace (Tripo models and the reconstruction first, when chosen) and writes `BUILD.md`. You build the game there with the tools below, recording which requirements you have checked | `runs/video-NAME/<run>/candidate/` (the game), `prompt.md`, `agent/` (logs, progress, reviews) |
 | Deliver | `deliver` | checks the build's files and the pipeline's verdict, copies the game without footage or tooling, writes the report | `work/NAME/delivery/`: `game/`, `REPORT.md`, `pictures/`, play scripts |
 
-Every stage takes its options from `work/NAME/recreate.toml` ([setup](setup.md)).
+Every stage takes its options from `recreate.toml` at the repository root ([setup](setup.md)).
 
 ## Where the inputs come from
 
@@ -48,7 +48,6 @@ is replayed and checked the same way; only where the inputs come from differs:
 | Cinematic (a trailer, a cutscene, edited footage; the Video Agent marks it `source_mode: cinematic`) | none: an empty-input recording | the game replays the footage's shots on its own (trailer mode: cut times, framing, camera moves) and hands over to the player at the first key; replays and reviews compare shot by shot |
 | Gameplay without inputs | the inputs the Video Agent read from the footage (`input_timeline` in the contract, written as `recordings/inferred/`) | every check below, as with recorded inputs; the replay drifts where the game answers a moment differently from the source |
 
-A game may never show the footage itself: no `<video>`, no footage frames as textures.
 
 ## What the contract holds
 

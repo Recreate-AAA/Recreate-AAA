@@ -10063,7 +10063,7 @@ def _build_completion_prompt(
         "\n\n## Build completion target\n\n"
         f"The user-selected requirement pass target is {completion_threshold_percent}%. "
         "This target replaces any earlier instruction to eliminate every visual mismatch "
-        "or keep polishing indefinitely. Keep the authorized game scope and original reference IDs.\n\n"
+        "or keep polishing indefinitely.\n\n"
         "Use the existing builder_checks.json requirement_checks ledger. Completion is the "
         "weighted share of passed requirement IDs among all requirement IDs from the canonical handoff "
         "plus any explicitly user-authorized requirement additions supplied for this run. "

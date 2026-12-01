@@ -1,7 +1,7 @@
 # Running a recreation: the contract, the build, the delivery
 
-Setup is done ([setup](setup.md)): `work/NAME/recreate.toml` is filled, `check NAME` says ready and the footage is
-prepared. You do the two parts of the work yourself, each from a file its command writes. The commands read their
+Setup is done ([setup](setup.md)): the user answered every question in `recreate.toml` at the repository root and
+said yes to it (`check` reports `"confirmed": "confirmed"`), and the footage is prepared. You do the two parts of the work yourself, each from a file its command writes. The commands read their
 options from `recreate.toml`; run them from the repository root as `uv run python -m recreate ...`. What each
 stage is for and what it leaves behind is in [workflow](workflow.md#stages).
 
@@ -86,6 +86,7 @@ Tell the user, briefly:
 |---|---|
 | `prepare` cannot download | the site refused or wants a sign-in: ask the user for the file |
 | `handoff` lists pending items | each line says what the contract still owes: write it, then hand off again |
+| A command says setup is not done | back to [setup](setup.md): ask the user what it lists, or get their yes to the changed file; never fill it in for them |
 | `build` says the contract is not handed off | `handoff NAME` first |
 | A command cannot start | `check NAME` says what the machine lacks; that is the user's to install |
 | A tool is not in the list | it is not part of this build: replays, probes and look fitting need `replay_tools` (on by default); Tripo's tools need that option |

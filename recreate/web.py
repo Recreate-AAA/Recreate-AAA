@@ -180,15 +180,20 @@ def _work_name(project: VideoProject) -> str:
 
 
 def _file_adds(kind: str, name: str, flags: list[str]) -> str:
-    """What ``work/NAME/recreate.toml`` turns on that the page did not choose: the file's settings come before what is
+    """What NAME's ``recreate.toml`` turns on that the page did not choose: the file's settings come before what is
     typed (``recreate.config.expand``), and a switch it sets cannot be typed off."""
     from recreate import config
 
-    if not config.path(name).is_file():
-        return ""
-    added = [arg for arg in config.expand(kind, [name, *flags])[1:]
-             if arg.startswith("--") and arg not in flags and arg not in ("--target", "--game-name")]
-    return (f" (work/{name}/recreate.toml also turns on {', '.join(added)}: tell the user, and change the file "
+    try:
+        file = config.path(name)
+        if not file.is_file():
+            return ""
+        added = [arg for arg in config.expand(kind, [name, *flags])[1:]
+                 if arg.startswith("--") and arg not in flags and arg not in ("--target", "--game-name")]
+    except SystemExit as problem:                   # a broken file: the agent's command will say the same
+        return f" ({problem})"
+    shown = file.relative_to(config.ROOT) if file.is_relative_to(config.ROOT) else file
+    return (f" ({shown} also turns on {', '.join(added)}: tell the user, and change the file "
             f"if they want it off)") if added else ""
 
 
@@ -789,7 +794,7 @@ def send_build(task_id: str, request: BuildRequest) -> dict[str, Any]:
     project = next((item for item in discover_video_projects(TASK_ROOT) if item.task_id == task_id), None)
     if project is None:
         raise HTTPException(status_code=409, detail="RecreateAAA builds from a video project: start from a video "
-                                                    "(its recorded inputs go in work/NAME/recreate.toml)")
+                                                    "(its recorded inputs go in recreate.toml at the repository root)")
     if not _video_agent_record(project)["builderReady"]:
         raise HTTPException(status_code=409, detail="The contract is not handed off yet: finish the analysis first")
     name = _work_name(project)

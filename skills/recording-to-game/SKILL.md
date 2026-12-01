@@ -15,14 +15,33 @@ a video and a game folder, what each stage leaves behind, every feature, and wha
 Run every command from the RecreateAAA checkout as `uv run python -m recreate ...`: the folder named in `CHECKOUT`
 beside this file.
 
-## 1. Set up
+## 1. Set up: the user answers, then says yes
 
-Follow [setup](references/setup.md). It checks the machine, asks the user what to build from and which options
-they want, and ends with one file, `work/NAME/recreate.toml`, that holds every answer, and with `check NAME` saying
-ready. A user who brings a filled `recreate.toml` has answered already: check it and ask only about what is missing.
+The settings live in one file at the root of the checkout, `recreate.toml`: the recreation this checkout works on
+(`name` at its top). **First, before anything else** (before you look at the footage, download it, or open
+another skill), run:
 
-Nothing is analysed or built before setup is done, and nothing is decided for the user that the file has a setting
-for.
+    uv run python -m recreate check
+
+and **tell the user the current config** before you ask or do anything: the file's path and each line of
+`current`, `?` marking what is unanswered; or that there is no `recreate.toml` yet. When their request is about
+other footage than the file holds, say so: `init NEW` starts the new one, and the old file waits in
+`work/OLD/recreate.toml` (`init OLD` brings it back). `next` is the one thing to do. Until `check` reports
+`"confirmed": "confirmed"`, setup is all you do, as [setup](references/setup.md) says:
+
+1. **Ask, then stop.** Put every question `unanswered` lists to the user in one message, with your recommendation
+   on each (with your tool for asking the user, where you have one), and end your turn. Only the
+   user's reply answers a question; never the default, your guess, or what their request seems to imply. When they
+   tell you to decide, that is their answer: write your recommendation in and say what you chose.
+2. **Write, then check.** Write their answers into `recreate.toml`, run `check` again, and ask what it still lists.
+3. **Their yes, then `confirm`.** When nothing is left, show them `current` again and what it costs, ask for their
+   go-ahead and end your turn. On their yes, `confirm NAME` records it; run it for nothing else.
+
+The commands hold you to this: `prepare` refuses while a footage question is open, and `analyze` and `build` until
+the user's yes covers the file as it is now. A refusal is never a reason to make the game another way: no
+hand-written page, no other skill, no game outside `build`'s workspace. If the pipeline cannot run here, say why
+and stop. A user who brings a filled `recreate.toml` has answered what it holds: `check` lists the rest, and their
+yes is still asked.
 
 ## 2. Analyze, then build
 
@@ -46,8 +65,8 @@ behind it. Beside it: [the machine it needs](references/reconstruction-setup.md)
 
 ## Rules
 
-- Only footage the user owns or may copy: the game is made from it, and a game never shows the footage itself.
-- The file decides: what the user chose is in `recreate.toml`, and a change of mind goes into the file first.
+- The user decides the file, and the file decides: what they chose is in `recreate.toml`, and a change of mind goes
+  into the file first, then to them for a new yes.
 - The checks decide. Do not call a build good beyond what they and the pictures show.
 - Ask before downloading for the user, and do not sign in, install or spend credits for them.
 - One recreation at a time: replays and builds share the graphics card.

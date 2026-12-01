@@ -1,8 +1,9 @@
 """The commands the recording-to-game skill runs: the build pipeline's own preparation, tools and checks.
 
     python -m recreate doctor                         what this machine can do
-    python -m recreate init NAME                      work/NAME/recreate.toml: the footage and every choice, to fill in
-    python -m recreate check NAME                     what that file and this machine still lack
+    python -m recreate init NAME                      recreate.toml at the root: every question, unanswered ("?")
+    python -m recreate check [NAME]                   the current settings, what is unanswered, what the machine lacks
+    python -m recreate confirm NAME                   the user's yes to the file; analyze and build need it
     python -m recreate prepare NAME                   fetch the footage, cut the part, sample the reference frames
     python -m recreate analyze NAME                   set the analysis up and write work/NAME/ANALYZE.md
     python -m recreate handoff NAME                   the contract's completion check; ready for the build when it passes

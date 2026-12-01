@@ -34,7 +34,7 @@ build's place again, and `scripts.direct_build --place PLACE` starts from one al
 
 ## Through the pipeline
 
-In `work/NAME/recreate.toml`, set `footage.inputs` to the recording folder and `options.gaussian_splat_reconstruct`
+In `recreate.toml` at the repository root, set `footage.inputs` to the recording folder and `options.gaussian_splat_reconstruct`
 to `"first"` or `"third"` (the view to reconstruct with), then run with the graphics card's settings in the
 environment:
 

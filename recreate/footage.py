@@ -1,10 +1,11 @@
 """The footage of one recreation: the pipeline's video project, and the Video Agent's package made from it.
 
-    python -m recreate prepare SOURCE --name NAME [--start S] [--end E] [--brief TEXT|@FILE]
+    python -m recreate prepare NAME
 
 ``prepare`` makes the video project the way the benchmark's pages do (the same functions): it fetches or takes the
-video, cuts the part, samples the reference frames and packages them for the analysis. ``recreate prepare NAME``
-takes the same from ``work/NAME/recreate.toml`` (``recreate/config.py``).
+video, cuts the part, samples the reference frames and packages them for the analysis. The command takes the
+footage from ``recreate.toml`` at the repository root once the user has answered its footage questions (``recreate/config.py``
+turns them into this module's ``SOURCE --name NAME --start S --end E --brief TEXT``).
 """
 
 from __future__ import annotations

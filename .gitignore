@@ -17,6 +17,9 @@ gpu.env
 # One folder per recreation: footage, builds, deliveries
 work/
 
+# The recreation you are working on, made by `recreate init`: yours, with your links and folders in it
+/recreate.toml
+
 # The pipeline's tasks (video projects, the Video Agent's packages), as the benchmark keeps them
 dataset/
 

@@ -1,11 +1,24 @@
 # Setup: everything decided before anything runs
 
-Setup ends with one file, `work/NAME/recreate.toml`, that holds the footage and every choice about the build, and
-with `check` saying the file and the machine are ready. Nothing is analysed or built before that.
+Setup ends with one file, `recreate.toml` at the root of the checkout, that holds the footage and every choice
+about the build, with the user's yes to it recorded by `confirm`. It is the first thing the user sees and the first
+thing you show them: `check` prints it as `current`, and you tell them what it says before you ask anything. Nothing is analysed or built before that, and the commands hold to it:
+`prepare` refuses while a footage question is unanswered, `analyze` and `build` until every question is answered
+and the user's yes covers the file as it is now.
 
-**A file instead of the questions.** A user who hands you a filled `recreate.toml` has answered already: put it at
-`work/NAME/recreate.toml`, run step 5, and ask only about what `check` lists. The same file runs the same
-recreation again on another machine.
+**Who answers.** The user, every question. A question in the file reads `"?"` until their reply answers it; you ask
+it, recommend, and write their answer in. You never fill one in yourself: not with the default, not with what
+their first message seems to say, not to save a round. When the user tells you to decide, that is their answer:
+write your recommendation in and tell them what you chose. Asking means one message with every open question, then
+the end of your turn: the next step waits for their reply.
+
+**A file instead of the questions.** A user who hands you a filled `recreate.toml` has answered what it holds: put
+it at the root (with `name = "NAME"` at its top), run `check`, and ask only what `unanswered` lists. Their yes
+(step 5) is still asked. The same file runs the same recreation again on another machine.
+
+**One recreation at the root.** The file holds one recreation. `init OTHER` starts another: the file it held moves
+to `work/ITS_NAME/recreate.toml`, where its commands still read it, and `init ITS_NAME` brings it back. Nothing is
+deleted.
 
 Run every command from the repository root as `uv run python -m recreate ...`.
 
@@ -26,13 +39,15 @@ Step 5's `check` names exactly what the chosen settings still need, each with wh
 
 ## 2. The file
 
-Ask for a short name (letters, digits, dashes), then `init NAME`. It writes `work/NAME/recreate.toml` with every
-setting at its default and a comment on each. Write each answer below into the file as you get it; the file is what
-runs, not your memory of the conversation.
+Pick a short name from the footage (letters, digits, dashes), then `init NAME`. It writes `recreate.toml` at the
+root with every question at `"?"` and a comment on each; `check` then lists the questions. Write each answer below into the file
+as you get it; the file is what runs, not your memory of the conversation.
 
 ## 3. The footage
 
-One message (use your question tool where you have one). Each answer has its place in `[footage]`:
+One message (with your tool for asking the user, where you have one), then end your turn.
+What the user's first message already answered plainly (a link they gave), write in and do not ask again. Each
+answer has its place in `[footage]`:
 
 | Ask | Setting | Notes |
 |---|---|---|
@@ -57,8 +72,10 @@ at the footage yourself before recommending anything:
 
 ## 4. The options
 
-Ask once, with your recommendation for this footage, and write the answers into `[options]`. What is on by
-default is not a question; [workflow](workflow.md#features) lists it.
+Ask once, in one message with your recommendation for this footage on each, then end your turn; write the answers
+into `[options]`. Every row below is a question, also the ones whose answer you expect to be no. The reconstruction
+is not asked when the user has no original inputs: it needs them. What is on by default is not a question;
+[workflow](workflow.md#features) lists it.
 
 | Option | Setting | What it adds | What it costs or needs |
 |---|---|---|---|
@@ -72,11 +89,18 @@ Recommend from what you saw: a named game with documented rules wants Wiki resea
 close to the camera want Tripo models; a recording with inputs in first or third person wants the reconstruction.
 Say what each chosen option will cost before the user agrees to it.
 
-## 5. Ready
+## 5. Ready, and the user's yes
 
-`check NAME` reads the file and the machine together. `problems` are settings to fix in the file; `machine` is
-what the user still has to install for these settings. Go round until it says `ready`, then show the
-user the file's settings in a few lines and get their go-ahead: a recreation takes hours of your work, so their
-tokens, and Tripo credits with that option.
+`check NAME` reads the file and the machine together, and its `next` is the one thing to do. `unanswered` are
+questions still open: ask them. `problems` are settings to fix in the file; `machine` is what the user still has to
+install for these settings. Go round until it says `"ready": true`.
+
+Then show the user `current` in a few lines, say what it costs (a recreation takes hours of your work, so their
+tokens, and Tripo credits with that option), ask for their go-ahead and end your turn. On their yes:
+
+    uv run python -m recreate confirm NAME
+
+`confirm` records that yes for the file as it is; run it for no other reason. A change of mind goes into the file
+first, and a file changed after `confirm` needs the user's yes again before `analyze` or `build` start.
 
 Then [run it](running.md).
