@@ -20,7 +20,7 @@ authors:
   - family-names: Cao
     given-names: Shuheng
   - family-names: Wang
-    given-names: Haoze
+    given-names: Haozhe
   - family-names: Zhu
     given-names: Kunlun
   - family-names: Tian
@@ -31,6 +31,8 @@ authors:
     given-names: Ruiqi
   - family-names: Karten
     given-names: Seth
+  - family-names: Zhang
+    given-names: Xuan
   - family-names: Xiao
     given-names: Yunze
 version: 0.1.0

@@ -166,16 +166,17 @@ tripo = true           # 给角色、武器、载具和道具做 3D 模型
 
 如果你的工作用到了 RecreateAAA，请引用本仓库：
 
-Weijia Zhang\*, Runkun Chen\*, Wayne Chi\*, Tianyi Zhang, Zeyi Liu, Tianyi Ma, Yinting Chen, Shuheng Cao, Haoze Wang,
-Kunlun Zhu, Juanxi Tian, Hongyi Du, Ruiqi Chen, Seth Karten, Yunze Xiao
+Weijia Zhang\*, Runkun Chen\*, Wayne Chi\*, Tianyi Zhang, Zeyi Liu, Tianyi Ma, Yinting Chen, Shuheng Cao, Haozhe Wang,
+Kunlun Zhu, Juanxi Tian, Hongyi Du, Ruiqi Chen, Seth Karten, Xuan Zhang, Yunze Xiao
 
 <sub>\* 共同负责人（co-lead）</sub>
 
 ```bibtex
 @misc{zhang2026recreateaaa,
   author       = {Zhang, Weijia and Chen, Runkun and Chi, Wayne and Zhang, Tianyi and Liu, Zeyi and
-                  Ma, Tianyi and Chen, Yinting and Cao, Shuheng and Wang, Haoze and Zhu, Kunlun and
-                  Tian, Juanxi and Du, Hongyi and Chen, Ruiqi and Karten, Seth and Xiao, Yunze},
+                  Ma, Tianyi and Chen, Yinting and Cao, Shuheng and Wang, Haozhe and Zhu, Kunlun and
+                  Tian, Juanxi and Du, Hongyi and Chen, Ruiqi and Karten, Seth and Zhang, Xuan and
+                  Xiao, Yunze},
   title        = {{RecreateAAA}: Turn a Gameplay Video into a Playable Browser Game},
   year         = {2026},
   howpublished = {\url{https://github.com/Recreate-AAA/Recreate-AAA}},
