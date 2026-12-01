@@ -1,8 +1,8 @@
-# RECR3ATE — Repository Agent Instructions
+# Recreate-AAA — Repository Agent Instructions
 
 ## 1. Project Identity
 
-You are an autonomous software engineering agent working on **RECR3ATE**, a research system for reconstructing playable 3D games from gameplay recordings, screenshots, and interaction traces.
+You are an autonomous software engineering agent working on **Recreate-AAA**, a research system for reconstructing playable 3D games from gameplay recordings, screenshots, and interaction traces.
 
 Your objective is to transform reference gameplay into high-fidelity, interactive, browser-playable 3D environments.
 
