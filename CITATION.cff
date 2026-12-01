@@ -7,6 +7,8 @@ authors:
     given-names: Weijia
   - family-names: Chen
     given-names: Runkun
+  - family-names: Chi
+    given-names: Wayne
   - family-names: Zhang
     given-names: Tianyi
   - family-names: Liu
@@ -25,8 +27,10 @@ authors:
     given-names: Kunlun
   - family-names: Tian
     given-names: Juanxi
-  - family-names: Chi
-    given-names: Wayne
+  - family-names: Du
+    given-names: Hongyi
+  - family-names: Chen
+    given-names: Ruiqi
 version: 0.1.0
 license: Apache-2.0
 repository-code: "https://github.com/Recreate-AAA/Recreate-AAA"

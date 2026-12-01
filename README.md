@@ -47,9 +47,6 @@ Then, in any folder: `recreate this gameplay video as a game: <link>`
 
 ## Showcase
 
-Every recreation, beside its original. Elden Ring, NieR:Automata and Black Myth: Wukong play in your browser right
-now; the full gallery, with videos, is at [recreate-aaa.github.io](https://recreate-aaa.github.io/).
-
 | Game | Original | Recreation |
 |:--|:-:|:-:|
 | **Elden Ring**<br><sub>Radahn, the DLC's final boss.</sub><br>[▶ Play it](https://recreate-aaa.github.io/games/elden/) | <img src="https://recreate-aaa.github.io/media/figures/elden-original.webp" alt="Elden Ring, original" width="300"> | <img src="https://recreate-aaa.github.io/media/figures/elden-recreation.webp" alt="Elden Ring, recreation" width="300"> |
@@ -101,8 +98,9 @@ of the place are options.
 
 In any folder, tell your coding agent what you want, for example `recreate this gameplay video as a game: <link>`.
 The `recording-to-game` skill takes it from there. Its setup asks which part, whether you have the original inputs,
-what you want from it and which options, and writes every answer into one file, `work/NAME/recreate.toml`. Then
-your agent writes the contract, builds the game and hands over `work/NAME/delivery/` with the game, a report of its
+what you want from it and which options, and writes every answer into one file at the root of the checkout,
+`recreate.toml`; your agent shows you that file first and starts only after your yes to it. Then your agent writes
+the contract, builds the game and hands over `work/NAME/delivery/` with the game, a report of its
 checks and pictures of the game beside the footage. Only use footage you own or are licensed to copy: the game is
 built from it.
 
@@ -114,8 +112,9 @@ recreation up again. The commands prepare, serve the pipeline's tools and check;
 
 ```sh
 uv run python -m recreate doctor            # what this machine can do
-uv run python -m recreate init demo         # work/demo/recreate.toml: the footage and every option, with defaults
-uv run python -m recreate check demo        # what the file and this machine still lack
+uv run python -m recreate init demo         # recreate.toml at the root: every question, unanswered ("?")
+uv run python -m recreate check             # the current settings, what is unanswered, what this machine lacks
+uv run python -m recreate confirm demo      # your yes to the file: analyze and build start only after it
 uv run python -m recreate prepare demo      # fetch the part, sample the reference frames
 uv run python -m recreate analyze demo      # set the analysis up: work/demo/ANALYZE.md says how to write the contract
 uv run python -m recreate tool demo         # the pipeline's tools as commands: footage, progress, replays, Tripo
@@ -147,7 +146,7 @@ All of this is on without asking:
 |---|---|
 | The Video Agent's part | your agent studies the footage with the pipeline's footage tools and writes the contract: GAMEPLAY.md and the other notes, and game_design.json; the pipeline's own check says when it is complete |
 | Agent Build | your agent builds in the workspace the pipeline prepares, with its build instructions and tools, until the requirements it has checked reach the target, 100% (`target` in the file) |
-| Replays against the footage (`replay_tools`) | the builder replays its game with the footage's inputs and sets it beside the footage, where there is a recording to replay; a cinematic source (a trailer, edited footage) gets an empty-input recording so it is replayed too |
+| Replays against the footage (`replay_tools`) | the builder replays its game with the footage's inputs and sets it beside the footage: the recorded inputs, the inputs the Video Agent read from the footage when there are none, or an empty trace for a cinematic source (a trailer, edited footage) |
 | Aligned replays (`align_videos`) | those replays start and run as evaluation's do |
 | The graphics card (`search_gpu`) | replays are drawn on the graphics card when there is one |
 | Render kit (`render_kit`) | physically based rendering, a PBR material library and look fitting for the builder (`build --no-render-kit` leaves it out) |
@@ -166,9 +165,9 @@ If you use RecreateAAA in your work, please cite the repository:
 
 ```bibtex
 @misc{zhang2026recreateaaa,
-  author       = {Zhang, Weijia and Chen, Runkun and Zhang, Tianyi and Liu, Zeyi and Ma, Tianyi and
-                  Chen, Yinting and Cao, Shuheng and Wang, Haoze and Xiao, Yunze and Zhu, Kunlun and
-                  Tian, Juanxi and Chi, Wayne},
+  author       = {Zhang, Weijia and Chen, Runkun and Chi, Wayne and Zhang, Tianyi and Liu, Zeyi and
+                  Ma, Tianyi and Chen, Yinting and Cao, Shuheng and Wang, Haoze and Xiao, Yunze and
+                  Zhu, Kunlun and Tian, Juanxi and Du, Hongyi and Chen, Ruiqi},
   title        = {{RecreateAAA}: Turn a Gameplay Video into a Playable Browser Game},
   year         = {2026},
   howpublished = {\url{https://github.com/Recreate-AAA/Recreate-AAA}},

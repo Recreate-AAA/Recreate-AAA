@@ -47,7 +47,6 @@ Install RecreateAAA by following https://raw.githubusercontent.com/Recreate-AAA/
 
 ## 作品展示
 
-每个复刻版都和原作并排。艾尔登法环、尼尔：机械纪元、黑神话：悟空现在就能在浏览器里玩；带视频的完整展示在
 [recreate-aaa.github.io](https://recreate-aaa.github.io/)。
 
 | 游戏 | 原作 | 复刻版 |
@@ -99,8 +98,8 @@ Wiki 资料研究、Tripo 3D 模型、用高斯泼溅重建场景是可选项。
 ## 使用
 
 在任何文件夹里，告诉你的编码 agent 你想要什么，比如 `把这段游戏视频复刻成一个游戏：<链接>`。接下来交给
-`recording-to-game` skill。它的 setup 会问你要哪一段、有没有原始输入、想要什么、开哪些选项，并把每个回答写进同一个文件
-`work/NAME/recreate.toml`。然后你的 agent 写合同、做游戏，交付 `work/NAME/delivery/`：游戏本身、检查报告，
+`recording-to-game` skill。它的 setup 会问你要哪一段、有没有原始输入、想要什么、开哪些选项，并把每个回答写进仓库根目录的
+同一个文件 `recreate.toml`；agent 会先把这个文件的内容告诉你，你点头之后才开始。然后你的 agent 写合同、做游戏，交付 `work/NAME/delivery/`：游戏本身、检查报告，
 以及游戏和原片并排的截图。只用你拥有或有权复制的素材：游戏是照着它做出来的。
 
 <details>
@@ -111,8 +110,9 @@ Wiki 资料研究、Tripo 3D 模型、用高斯泼溅重建场景是可选项。
 
 ```sh
 uv run python -m recreate doctor            # 这台机器能做什么
-uv run python -m recreate init demo         # work/demo/recreate.toml：素材和所有选项，带默认值
-uv run python -m recreate check demo        # 这个文件和这台机器还缺什么
+uv run python -m recreate init demo         # 根目录的 recreate.toml：所有问题，未回答的是 "?"
+uv run python -m recreate check             # 当前配置、哪些还没回答、这台机器还缺什么
+uv run python -m recreate confirm demo      # 你对这个文件点头；analyze 和 build 只在这之后才开始
 uv run python -m recreate prepare demo      # 截取那一段，抽参考帧
 uv run python -m recreate analyze demo      # 准备分析：work/demo/ANALYZE.md 说明怎么写合同
 uv run python -m recreate tool demo         # pipeline 的工具做成的命令：素材、进度、回放、Tripo
@@ -143,7 +143,7 @@ tripo = true           # 给角色、武器、载具和道具做 3D 模型
 |---|---|
 | Video Agent 的部分 | 你的 agent 用 pipeline 的素材工具研究画面，写出合同：GAMEPLAY.md 等说明文档，以及 game_design.json；由 pipeline 自己的检查判断合同是否完成 |
 | Agent Build | 你的 agent 在 pipeline 准备好的工作区里，按它的构建说明、用它的工具做游戏，直到检查过的要求达到目标，默认 100%（文件里的 `target`） |
-| 和原片回放对照（`replay_tools`） | 有录像可回放时，builder 用素材的输入回放自己的游戏，并和原片并排；影片类素材（预告片、剪辑过的视频）会得到一段空输入录像，同样能回放对照 |
+| 和原片回放对照（`replay_tools`） | builder 用素材的输入回放自己的游戏，并和原片并排：有录下的输入就用录下的；没有时用 Video Agent 从画面里读出的输入；影片类素材（预告片、剪辑过的视频）用一段空输入 |
 | 对齐回放（`align_videos`） | 这些回放的开始和运行方式和评测一致 |
 | 显卡回放（`search_gpu`） | 有显卡时，回放用显卡绘制 |
 | 渲染套件（`render_kit`） | 给 builder 的物理渲染、PBR 材质库和对照原片自动调画面（`build --no-render-kit` 可以关掉） |
@@ -162,9 +162,9 @@ tripo = true           # 给角色、武器、载具和道具做 3D 模型
 
 ```bibtex
 @misc{zhang2026recreateaaa,
-  author       = {Zhang, Weijia and Chen, Runkun and Zhang, Tianyi and Liu, Zeyi and Ma, Tianyi and
-                  Chen, Yinting and Cao, Shuheng and Wang, Haoze and Xiao, Yunze and Zhu, Kunlun and
-                  Tian, Juanxi and Chi, Wayne},
+  author       = {Zhang, Weijia and Chen, Runkun and Chi, Wayne and Zhang, Tianyi and Liu, Zeyi and
+                  Ma, Tianyi and Chen, Yinting and Cao, Shuheng and Wang, Haoze and Xiao, Yunze and
+                  Zhu, Kunlun and Tian, Juanxi and Du, Hongyi and Chen, Ruiqi},
   title        = {{RecreateAAA}: Turn a Gameplay Video into a Playable Browser Game},
   year         = {2026},
   howpublished = {\url{https://github.com/Recreate-AAA/Recreate-AAA}},
