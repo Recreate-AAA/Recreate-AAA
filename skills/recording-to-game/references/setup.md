@@ -51,10 +51,9 @@ answer has its place in `[footage]`:
 
 | Ask | Setting | Notes |
 |---|---|---|
-| Which footage | `source` | a YouTube, Bilibili or direct video link, or a video file. Only footage they own or may use: the game is made from it |
+| Which footage | `source` | a YouTube, Bilibili or direct video link, or a video file. |
 | Which part | `start`, `end` | seconds. 20 seconds to 3 minutes of continuous play builds best; cutscenes in the part become cutscenes in the game |
 | Do they have the original inputs | `inputs` | the keys, mouse or gamepad recorded with this footage: a recording folder with `recording.mp4`, `input.jsonl` and `session_metadata.json`, as GameGym records it |
-| What they want from it | `brief` | one sentence ("the boss fight", "the chase as a playable level"); the analysis reads it as the brief |
 
 The inputs question has two answers:
 

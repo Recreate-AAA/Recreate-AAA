@@ -44,17 +44,20 @@ TEMPLATE = '''# What to build and how: every setting of the recreation this chec
 name = "{name}"
 
 [footage]
-source = "?"         # a YouTube / Bilibili / direct video link, or a video file. Only footage you own or may use
+source = "?"         # a YouTube / Bilibili / direct video link, or a video file.
 start = "?"          # where the part starts, in seconds
 end = "?"            # where it ends, in seconds; 0 = the end of the video. 20 s to 3 min of continuous play builds best
 inputs = "?"         # the footage's original inputs: a recording folder (recording.mp4, input.jsonl,
                      # session_metadata.json). "" = there are none, and they are read from the footage
-brief = "?"          # one sentence on what you want from it: "the boss fight", "the chase as a playable level"
+brief = ""           # not asked: the goal is the pipeline's own, the part recreated as the original game. Text here
+                     # goes to the analysis as the editable gameplay brief, for a note the footage does not show
 
 [options]
 wiki = "?"           # true / false. Wiki research: the game's documented rules, numbers and maps go into the contract
 game_name = ""       # the game's name, for Wiki research
 tripo = "?"          # true / false. Tripo models for characters, weapons, vehicles and props (Tripo credits; a key)
+tripo_budget = 1000  # the most Tripo credits this recreation may spend; the user's yes covers spending up to it,
+                     # so the build never stops to ask, and the Tripo tools refuse past it
 gaussian_splat_reconstruct = "?"  # "first", "third" or "" (none): the place as Gaussian splats, seen in first
                                   # or third person (needs inputs)
 review = "?"         # true / false. Strict completion: your subagents mark what the footage cannot show before the
@@ -72,7 +75,6 @@ QUESTIONS: dict[str, str] = {
     "footage.end": "Which part: where does it end, in seconds (0 = the end of the video)?",
     "footage.inputs": "Are the original keyboard, mouse or gamepad inputs recorded with this footage? "
                       "Their recording folder, or none",
-    "footage.brief": "In one sentence, what do they want from it?",
     "options.wiki": "Wiki research: the game's documented rules, numbers and maps in the contract?",
     "options.tripo": "Tripo models for characters, weapons, vehicles and props (Tripo credits)?",
     "options.gaussian_splat_reconstruct": "Gaussian splat reconstruction of the place: first person, third "
@@ -83,7 +85,7 @@ QUESTIONS: dict[str, str] = {
 
 DEFAULTS: dict[str, dict[str, Any]] = {
     "footage": {"source": "", "start": 0, "end": 0, "inputs": "", "brief": ""},
-    "options": {"wiki": False, "game_name": "", "tripo": False, "gaussian_splat_reconstruct": "", "review": False,
+    "options": {"wiki": False, "game_name": "", "tripo": False, "tripo_budget": 1000, "gaussian_splat_reconstruct": "", "review": False,
                 "render_kit": True, "target": 100},
 }
 # What an option needs of the machine, by the name `recreate.doctor` checks it under.
@@ -187,12 +189,12 @@ def problems(settings: dict[str, dict[str, Any]]) -> list[str]:
         found.append(f"footage.source: {given} is neither a link nor a video file")
     if footage["start"] < 0 or footage["end"] < 0 or (footage["end"] and footage["end"] <= footage["start"]):
         found.append("footage.start / footage.end: seconds, with end after start (end = 0 means the end of the video)")
-    if not footage["brief"].strip():
-        found.append("footage.brief: one sentence on what the user wants from this footage")
     if options["gaussian_splat_reconstruct"] not in ("", "first", "third"):
         found.append('options.gaussian_splat_reconstruct: "", "first" or "third"')
     elif options["gaussian_splat_reconstruct"] and not footage["inputs"]:
         found.append("options.gaussian_splat_reconstruct needs footage.inputs: the place is reconstructed from a recording with its inputs")
+    if options["tripo"] and not options["tripo_budget"] > 0:
+        found.append("options.tripo_budget: the Tripo credits this recreation may spend, more than 0")
     if not 1 <= options["target"] <= 100:
         found.append("options.target: a percentage from 1 to 100")
     return found
@@ -313,7 +315,8 @@ def _flags(command: str, name: str, settings: dict[str, dict[str, Any]]) -> list
         return [*switch("--wiki", options["wiki"]), *(value("--game-name", options["game_name"]) if options["wiki"] else []),
                 *switch("--tripo", options["tripo"]), *switch("--review", options["review"])]
     if command == "build":
-        return [*switch("--tripo", options["tripo"]), *value("--gaussian-splat-reconstruct", options["gaussian_splat_reconstruct"]),
+        return [*switch("--tripo", options["tripo"]), *(value("--tripo-budget", options["tripo_budget"]) if options["tripo"] else []),
+                *value("--gaussian-splat-reconstruct", options["gaussian_splat_reconstruct"]),
                 *switch("--review", options["review"]), *switch("--no-render-kit", not options["render_kit"]),
                 "--target", str(options["target"])]
     raise ValueError(command)

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 from dataclasses import replace
@@ -297,11 +298,14 @@ def build(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="python -m recreate build")
     parser.add_argument("name")
     parser.add_argument("--tripo", action="store_true", help="Tripo models: pre-generated from the asset list, and the Tripo tools")
+    parser.add_argument("--tripo-budget", type=int, help="the most Tripo credits this build may spend (the Tripo tools refuse past it)")
     parser.add_argument("--gaussian-splat-reconstruct", choices=("first", "third"), help="Gaussian splat reconstruction of the place, seen in first or third person (a recording with inputs)")
     parser.add_argument("--review", action="store_true", help="strict completion: fresh reviewers, your subagents, decide completion on replays (recreate review)")
     parser.add_argument("--no-render-kit", action="store_true", help="leave out the physically based render kit and its look fitting (on by default)")
     parser.add_argument("--target", type=int, default=100, help="the requirement pass target in percent (default 100)")
     args = parser.parse_args(argv)
+    if args.tripo and args.tripo_budget:                # the user agreed to it at setup: the tools enforce it, nobody asks
+        os.environ["GBB_TRIPO_BUDGET_CREDITS"] = str(args.tripo_budget)
     features = [*CORE_FEATURES, *(f for f, on in (("tripo_assets", args.tripo), ("render_kit", not args.no_render_kit),
                                                   ("reconstruction", bool(args.gaussian_splat_reconstruct)),
                                                   ("strict_completion", args.review)) if on)]

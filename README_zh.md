@@ -104,9 +104,9 @@ Wiki 资料研究、Tripo 3D 模型、用高斯泼溅重建场景是可选项。
 ## 使用
 
 在任何文件夹里，告诉你的编码 agent 你想要什么，比如 `把这段游戏视频复刻成一个游戏：<链接>`。接下来交给
-`recording-to-game` skill。它的 setup 会问你要哪一段、有没有原始输入、想要什么、开哪些选项，并把每个回答写进仓库根目录的
+`recording-to-game` skill。它的 setup 会问你要哪一段、有没有原始输入、开哪些选项（目标不用你定：默认就是把这一段复刻成和原游戏一样），并把每个回答写进仓库根目录的
 同一个文件 `recreate.toml`；agent 会先把这个文件的内容告诉你，你点头之后才开始。然后你的 agent 写合同、做游戏，交付 `work/NAME/delivery/`：游戏本身、检查报告，
-以及游戏和原片并排的截图。只用你拥有或有权复制的素材：游戏是照着它做出来的。
+以及游戏和原片并排的截图。
 
 <details>
 <summary>命令、设置和 skill</summary>
@@ -134,7 +134,6 @@ source = "https://www.youtube.com/watch?v=..."
 start = 10
 end = 70
 inputs = ""            # 有原始输入时，填录像文件夹
-brief = "the chase as a playable level"
 
 [options]
 wiki = true            # 把游戏有文档记载的规则、数值和地图写进合同
@@ -167,7 +166,7 @@ tripo = true           # 给角色、武器、载具和道具做 3D 模型
 如果你的工作用到了 RecreateAAA，请引用本仓库：
 
 Weijia Zhang\*, Runkun Chen\*, Wayne Chi\*, Tianyi Zhang, Zeyi Liu, Tianyi Ma, Yinting Chen, Shuheng Cao, Haozhe Wang,
-Kunlun Zhu, Juanxi Tian, Hongyi Du, Ruiqi Chen, Seth Karten, Xuan Zhang, Yunze Xiao
+Kunlun Zhu, Juanxi Tian, Hongyi Du, Ruiqi Chen, Seth Karten, Junbo Zhou, Xuan Zhang, Yunze Xiao
 
 <sub>\* 共同负责人（co-lead）</sub>
 
@@ -175,8 +174,8 @@ Kunlun Zhu, Juanxi Tian, Hongyi Du, Ruiqi Chen, Seth Karten, Xuan Zhang, Yunze X
 @misc{zhang2026recreateaaa,
   author       = {Zhang, Weijia and Chen, Runkun and Chi, Wayne and Zhang, Tianyi and Liu, Zeyi and
                   Ma, Tianyi and Chen, Yinting and Cao, Shuheng and Wang, Haozhe and Zhu, Kunlun and
-                  Tian, Juanxi and Du, Hongyi and Chen, Ruiqi and Karten, Seth and Zhang, Xuan and
-                  Xiao, Yunze},
+                  Tian, Juanxi and Du, Hongyi and Chen, Ruiqi and Karten, Seth and Zhou, Junbo and
+                  Zhang, Xuan and Xiao, Yunze},
   title        = {{RecreateAAA}: Turn a Gameplay Video into a Playable Browser Game},
   year         = {2026},
   howpublished = {\url{https://github.com/Recreate-AAA/Recreate-AAA}},

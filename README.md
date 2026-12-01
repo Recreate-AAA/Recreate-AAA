@@ -103,12 +103,11 @@ of the place are options.
 ## Use
 
 In any folder, tell your coding agent what you want, for example `recreate this gameplay video as a game: <link>`.
-The `recording-to-game` skill takes it from there. Its setup asks which part, whether you have the original inputs,
-what you want from it and which options, and writes every answer into one file at the root of the checkout,
+The `recording-to-game` skill takes it from there. Its setup asks which part, whether you have the original inputs
+and which options (the goal is not asked: the part is recreated as the original game), and writes every answer into one file at the root of the checkout,
 `recreate.toml`; your agent shows you that file first and starts only after your yes to it. Then your agent writes
 the contract, builds the game and hands over `work/NAME/delivery/` with the game, a report of its
-checks and pictures of the game beside the footage. Only use footage you own or are licensed to copy: the game is
-built from it.
+checks and pictures of the game beside the footage.
 
 <details>
 <summary>Commands, settings and skills</summary>
@@ -136,7 +135,6 @@ source = "https://www.youtube.com/watch?v=..."
 start = 10
 end = 70
 inputs = ""            # a recording folder with the original inputs, when you have them
-brief = "the chase as a playable level"
 
 [options]
 wiki = true            # the game's documented rules, numbers and maps in the contract
@@ -170,7 +168,7 @@ All of this is on without asking:
 If you use RecreateAAA in your work, please cite the repository:
 
 Weijia Zhang\*, Runkun Chen\*, Wayne Chi\*, Tianyi Zhang, Zeyi Liu, Tianyi Ma, Yinting Chen, Shuheng Cao, Haozhe Wang,
-Kunlun Zhu, Juanxi Tian, Hongyi Du, Ruiqi Chen, Seth Karten, Xuan Zhang, Yunze Xiao
+Kunlun Zhu, Juanxi Tian, Hongyi Du, Ruiqi Chen, Seth Karten, Junbo Zhou, Xuan Zhang, Yunze Xiao
 
 <sub>\* Co-lead</sub>
 
@@ -178,8 +176,8 @@ Kunlun Zhu, Juanxi Tian, Hongyi Du, Ruiqi Chen, Seth Karten, Xuan Zhang, Yunze X
 @misc{zhang2026recreateaaa,
   author       = {Zhang, Weijia and Chen, Runkun and Chi, Wayne and Zhang, Tianyi and Liu, Zeyi and
                   Ma, Tianyi and Chen, Yinting and Cao, Shuheng and Wang, Haozhe and Zhu, Kunlun and
-                  Tian, Juanxi and Du, Hongyi and Chen, Ruiqi and Karten, Seth and Zhang, Xuan and
-                  Xiao, Yunze},
+                  Tian, Juanxi and Du, Hongyi and Chen, Ruiqi and Karten, Seth and Zhou, Junbo and
+                  Zhang, Xuan and Xiao, Yunze},
   title        = {{RecreateAAA}: Turn a Gameplay Video into a Playable Browser Game},
   year         = {2026},
   howpublished = {\url{https://github.com/Recreate-AAA/Recreate-AAA}},

@@ -59,14 +59,14 @@ def test_the_template_leaves_every_question_unanswered():
 
 def test_the_root_file_holds_one_recreation_and_init_swaps_without_losing_any(work):
     config.init(["first"])
-    config.ACTIVE.write_text(config.ACTIVE.read_text(encoding="utf-8").replace('brief = "?"', 'brief = "the fight"'),
+    config.ACTIVE.write_text(config.ACTIVE.read_text(encoding="utf-8").replace('start = "?"', 'start = 12'),
                              encoding="utf-8")
     config.init(["second"])
     assert config.active() == "second" and config.unanswered("second") == list(config.QUESTIONS)
     assert config.path("first") == work / "first" / "recreate.toml"
-    assert config.read("first")["footage"]["brief"] == "the fight"           # waiting in work/, still read
+    assert config.read("first")["footage"]["start"] == 12                    # waiting in work/, still read
     config.init(["first"])
-    assert config.active() == "first" and config.read("first")["footage"]["brief"] == "the fight"
+    assert config.active() == "first" and config.read("first")["footage"]["start"] == 12
     assert not (work / "first" / "recreate.toml").exists() and (work / "second" / "recreate.toml").is_file()
 
 
@@ -103,8 +103,7 @@ def test_prepare_waits_for_the_footage_answers_only():
         config.gate("prepare", "demo")
     assert "options." not in str(refused.value) and "Never answer a question for them" in str(refused.value)
     text = config.path("demo").read_text(encoding="utf-8")
-    for key, value in (("source", '"https://example.com/v"'), ("start", "0"), ("end", "60"), ("inputs", '""'),
-                       ("brief", '"the fight"')):
+    for key, value in (("source", '"https://example.com/v"'), ("start", "0"), ("end", "60"), ("inputs", '""')):
         text = text.replace(f'{key} = "?"', f"{key} = {value}", 1)
     config.path("demo").write_text(text, encoding="utf-8")
     config.gate("prepare", "demo")                                  # the options are asked after looking at it
@@ -171,8 +170,7 @@ def test_the_file_never_names_who_builds():
 def test_an_empty_file_says_what_is_needed():
     config.init(["demo"])
     assert config.problems(config.read("demo")) == [
-        "footage.source: a link or a video file is needed",
-        "footage.brief: one sentence on what the user wants from this footage"]
+        "footage.source: a link or a video file is needed"]
 
 
 @pytest.mark.parametrize("text, message", [
@@ -197,7 +195,7 @@ def test_settings_become_each_commands_options():
         "https://example.com/watch?v=1", "--name", "demo", "--start", "70", "--end", "183.5", "--brief", "the boss fight"]
     assert config.expand("analyze", ["demo"]) == ["demo", "--wiki", "--game-name", "Some Game", "--tripo", "--review"]
     assert config.expand("build", ["demo", "--target", "80"]) == [
-        "demo", "--tripo", "--review", "--no-render-kit", "--target", "90", "--target", "80"]              # typed last, so it wins
+        "demo", "--tripo", "--tripo-budget", "1000", "--review", "--no-render-kit", "--target", "90", "--target", "80"]              # typed last, so it wins
 
 
 def test_without_a_file_a_command_is_left_as_typed():

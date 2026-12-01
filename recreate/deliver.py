@@ -170,8 +170,7 @@ def main(argv: list[str]) -> int:
               "`play.sh` elsewhere), then go to http://localhost:8830 and click into the game.", "",
               "`pictures/` holds frames of the footage, screenshots of the game a few seconds in, and, where a recording was replayed, "
               "the recording beside the game at the same moments.", "",
-              f"The build's own files and log: `{run}`.", "",
-              "The footage belongs to its owner; this game is built from it for whoever may use it."]
+              f"The build's own files and log: `{run}`."]
     (delivery / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     data.update(status="delivered" if verdict else "checks failed", verdict="PASS" if verdict else "NOT YET",
                 delivered=time.strftime("%Y-%m-%d %H:%M:%S"))

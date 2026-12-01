@@ -65,7 +65,8 @@ yes is still asked.
 
 Follow [running](references/running.md). `analyze` sets the analysis up and writes `work/NAME/ANALYZE.md`; you
 write the contract and `handoff` checks it. `build` makes the workspace and writes `work/NAME/BUILD.md`; you
-build the game until `status` says `complete`. Each command reads its options from the file.
+build the game until `status` says `complete`, then `deliver`. Each command reads its options from the file. This
+is one run, with no question to the user between `confirm` and the hand-over.
 
 ## 3. Hand over
 
@@ -86,5 +87,9 @@ behind it. Beside it: [the machine it needs](references/reconstruction-setup.md)
 - The user decides the file, and the file decides: what they chose is in `recreate.toml`, and a change of mind goes
   into the file first, then to them for a new yes.
 - The checks decide. Do not call a build good beyond what they and the pictures show.
-- Ask before downloading for the user, and do not sign in, install or spend credits for them.
+- Ask everything at setup, nothing later. The user's one yes (`confirm`) covers downloading the footage and
+  spending Tripo credits up to `tripo_budget`. From `confirm` to `deliver` is one continuous run: analyze, build
+  and deliver without stopping to ask, approve or report midway. Stop only when the run cannot go on without them
+  (the site refuses the download or wants a sign-in, a key is missing, the budget is spent), and say what is needed.
+  Do not sign in or install for them.
 - One recreation at a time: replays and builds share the graphics card.
