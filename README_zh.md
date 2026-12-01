@@ -160,6 +160,11 @@ tripo = true           # 给角色、武器、载具和道具做 3D 模型
 
 如果你的工作用到了 RecreateAAA，请引用本仓库：
 
+Weijia Zhang\*, Runkun Chen\*, Wayne Chi\*, Tianyi Zhang, Zeyi Liu, Tianyi Ma, Yinting Chen, Shuheng Cao, Haoze Wang,
+Yunze Xiao, Kunlun Zhu, Juanxi Tian, Hongyi Du, Ruiqi Chen
+
+<sub>\* 共同负责人（co-lead）</sub>
+
 ```bibtex
 @misc{zhang2026recreateaaa,
   author       = {Zhang, Weijia and Chen, Runkun and Chi, Wayne and Zhang, Tianyi and Liu, Zeyi and

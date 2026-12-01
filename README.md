@@ -163,6 +163,11 @@ All of this is on without asking:
 
 If you use RecreateAAA in your work, please cite the repository:
 
+Weijia Zhang\*, Runkun Chen\*, Wayne Chi\*, Tianyi Zhang, Zeyi Liu, Tianyi Ma, Yinting Chen, Shuheng Cao, Haoze Wang,
+Yunze Xiao, Kunlun Zhu, Juanxi Tian, Hongyi Du, Ruiqi Chen
+
+<sub>\* Co-lead</sub>
+
 ```bibtex
 @misc{zhang2026recreateaaa,
   author       = {Zhang, Weijia and Chen, Runkun and Chi, Wayne and Zhang, Tianyi and Liu, Zeyi and
