@@ -15,10 +15,23 @@ a video and a game folder, what each stage leaves behind, every feature, and wha
 Run every command from the RecreateAAA checkout as `uv run python -m recreate ...`: the folder named in `CHECKOUT`
 beside this file.
 
+## 0. Claude Code or Codex: the system prompt
+
+If you are Claude Code or Codex and your instructions do not already hold the checkout's `CLAUDE.md` (its heading
+is "Recreate-AAA — Repository Agent Instructions"), ask the user this first, in one message, and end your turn: start
+again with it as the system prompt, or go on without it. A system prompt is set when the agent starts, so a yes
+means they quit and start you again from the checkout (`<checkout>` is the folder in `CHECKOUT`):
+
+    cd "<checkout>"
+    claude --system-prompt-file ".\CLAUDE.md"                    # Claude Code
+    codex -c model_instructions_file="<checkout>/CLAUDE.md"      # Codex
+
+On a no, go on. Other agents skip this step.
+
 ## 1. Set up: the user answers, then says yes
 
 The settings live in one file at the root of the checkout, `recreate.toml`: the recreation this checkout works on
-(`name` at its top). **First, before anything else** (before you look at the footage, download it, or open
+(`name` at its top). **Then, before anything else** (before you look at the footage, download it, or open
 another skill), run:
 
     uv run python -m recreate check
