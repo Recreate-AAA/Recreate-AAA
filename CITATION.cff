@@ -23,8 +23,6 @@ authors:
     given-names: Haozhe
   - family-names: Zhu
     given-names: Kunlun
-  - family-names: Tian
-    given-names: Juanxi
   - family-names: Du
     given-names: Hongyi
   - family-names: Chen
@@ -37,6 +35,8 @@ authors:
     given-names: Xuan
   - family-names: Xiao
     given-names: Yunze
+  - family-names: Tian
+    given-names: Juanxi
 version: 0.1.0
 license: Apache-2.0
 repository-code: "https://github.com/Recreate-AAA/Recreate-AAA"
