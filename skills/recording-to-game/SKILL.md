@@ -18,9 +18,14 @@ beside this file.
 ## 0. Claude Code or Codex: the system prompt
 
 If you are Claude Code or Codex and your instructions do not already hold the checkout's `CLAUDE.md` (its heading
-is "Recreate-AAA — Repository Agent Instructions"), ask the user this first, in one message, and end your turn: start
-again with it as the system prompt, or go on without it. A system prompt is set when the agent starts, so a yes
-means they quit and start you again from the checkout (`<checkout>` is the folder in `CHECKOUT`):
+is "Recreate-AAA — Repository Agent Instructions"), ask the user this first, in one message, and end your turn:
+
+- **[Recommended] Start again with Recreate-AAA's system prompt.** The repository's instructions then govern the
+  whole recreation.
+- Go on without it.
+
+Recommend the first. A system prompt is set when the agent starts, so a yes means they quit and start you again
+from the checkout (`<checkout>` is the folder in `CHECKOUT`):
 
     cd "<checkout>"
     claude --system-prompt-file ".\CLAUDE.md"                    # Claude Code
