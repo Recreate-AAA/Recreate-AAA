@@ -98,7 +98,9 @@ The method behind Recreate-AAA: a gameplay recording goes in, a game that replay
 
 Your own coding agent does every step, with the pipeline's instructions and tools; nothing starts another agent.
 A physically based render kit is on by default; Wiki research, Tripo 3D models and a Gaussian-splat reconstruction
-of the place are options.
+of the place are options. The reconstruction is GPU-heavy: training needs an NVIDIA (CUDA) card, on this machine or
+one over SSH. 24 GB (RTX 3090, 4090, 5090) is recommended and covers clips up to three minutes at 720p;
+16 GB (RTX 4080, 5080) covers about a minute. Replaying and playing the place it makes need a graphics card too.
 
 ## Use
 

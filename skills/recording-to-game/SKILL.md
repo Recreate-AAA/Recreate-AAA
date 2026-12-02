@@ -76,7 +76,10 @@ footage before you speak, then tell the user what [running](references/running.m
 ## Footage that comes with its inputs
 
 A recording (the video plus its keyboard, mouse or gamepad trace) can be measured instead of guessed: the place
-as Gaussian splats, the camera and the controls from the inputs. [Reconstruction](references/reconstruction.md)
+as Gaussian splats, the camera and the controls from the inputs. It is GPU-heavy: training needs an NVIDIA (CUDA)
+card, 24 GB (RTX 3090, 4090, 5090) recommended, and every replay and the finished game need a graphics card
+too; tell the user before they choose it.
+[Reconstruction](references/reconstruction.md)
 has the ways to run it (through the pipeline, directly without a contract, beside a game that exists) and the idea
 behind it. Beside it: [the machine it needs](references/reconstruction-setup.md),
 [its stages and logs](references/stages.md), [what the scripts decide by rule](references/deciding.md) and

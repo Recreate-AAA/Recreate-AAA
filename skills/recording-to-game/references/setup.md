@@ -80,13 +80,14 @@ is not asked when the user has no original inputs: it needs them. What is on by 
 |---|---|---|---|
 | Wiki research | `wiki`, `game_name` | the game's documented rules, numbers and maps in the contract | network access; a longer analysis |
 | Tripo models | `tripo` | characters, weapons, vehicles and props as textured 3D models with preset animations | Tripo credits (tens per model); a Tripo key |
-| Gaussian splat reconstruction | `gaussian_splat_reconstruct = "first"` or `"third"` | the place itself, as Gaussian splats made from the footage | the original inputs, the CV runtime, a splat trainer, a graphics card; half an hour before the first turn |
+| Gaussian splat reconstruction | `gaussian_splat_reconstruct = "first"` or `"third"` | the place itself, as Gaussian splats made from the footage | **GPU-heavy.** An NVIDIA (CUDA) card to train the splats and follow what moves, on this machine or one reached over SSH: 24 GB (RTX 3090, 4090, 5090) is recommended and covers clips up to three minutes at 720p; 16 GB (RTX 4080, 5080) covers about a minute; long 1080p clips want a 40 GB server card (A100, H100). A graphics card on this machine for every replay (in software a replay takes an hour instead of minutes); the game it makes wants a graphics card to play smoothly too. Also the original inputs, the CV runtime and a splat trainer; half an hour before the first turn |
 | Strict completion | `review` | fresh reviewers decide when the build is complete instead of your own record. Before the build, subagents of yours mark the requirements the footage cannot show, which leaves them out (the contract audit); then the build is replayed beside the footage, and subagents that never saw your notes read every comparison sheet and grade every requirement | your tokens for the audit's subagents once and for each review's (a scene critic and three graders); a review takes tens of minutes |
 | How complete | `target` | the share of requirements that must pass for the build to count as complete | default 100 |
 
 Recommend from what you saw: a named game with documented rules wants Wiki research; people, weapons or vehicles
 close to the camera want Tripo models; a recording with inputs in first or third person wants the reconstruction.
-Say what each chosen option will cost before the user agrees to it.
+Say what each chosen option will cost before the user agrees to it; for the reconstruction, say first that it is
+GPU-heavy and what it needs of the graphics card.
 
 ## 5. Ready, and the user's yes
 
