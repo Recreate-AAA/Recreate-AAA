@@ -33,10 +33,10 @@ authors:
     given-names: Junbo
   - family-names: Zhang
     given-names: Xuan
-  - family-names: Xiao
-    given-names: Yunze
   - family-names: Xuan
     given-names: Weihao
+  - family-names: Xiao
+    given-names: Yunze
   - family-names: Tian
     given-names: Juanxi
 version: 0.1.0

@@ -170,7 +170,7 @@ All of this is on without asking:
 If you use Recreate-AAA in your work, please cite the repository:
 
 Weijia Zhang\*, Runkun Chen\*, Wayne Chi\*, Tianyi Zhang, Zeyi Liu, Tianyi Ma, Yinting Chen, Shuheng Cao, Haozhe Wang,
-Kunlun Zhu, Hongyi Du, Ruiqi Chen, Seth Karten, Junbo Zou, Xuan Zhang, Yunze Xiao, Weihao Xuan, Juanxi Tian
+Kunlun Zhu, Hongyi Du, Ruiqi Chen, Seth Karten, Junbo Zou, Xuan Zhang, Weihao Xuan, Yunze Xiao, Juanxi Tian
 
 <sub>\* Co-lead</sub>
 
@@ -179,7 +179,7 @@ Kunlun Zhu, Hongyi Du, Ruiqi Chen, Seth Karten, Junbo Zou, Xuan Zhang, Yunze Xia
   author       = {Zhang, Weijia and Chen, Runkun and Chi, Wayne and Zhang, Tianyi and Liu, Zeyi and
                   Ma, Tianyi and Chen, Yinting and Cao, Shuheng and Wang, Haozhe and Zhu, Kunlun and
                   Du, Hongyi and Chen, Ruiqi and Karten, Seth and Zou, Junbo and Zhang, Xuan and
-                  Xiao, Yunze and Xuan, Weihao and Tian, Juanxi},
+                  Xuan, Weihao and Xiao, Yunze and Tian, Juanxi},
   title        = {{Recreate-AAA}: Turn a Gameplay Video into a Playable Browser Game},
   year         = {2026},
   howpublished = {\url{https://github.com/Recreate-AAA/Recreate-AAA}},
